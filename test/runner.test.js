@@ -64,6 +64,35 @@ describe('runRules', () => {
   });
 });
 
+describe('runRules with checks that cannot be evaluated (ADR 0008)', () => {
+  const unknown = /** @type {const} */ ({ type: 'eslint-rule', rule: 'no-console' });
+  const source = { 'src/a.ts': '', a: '' };
+
+  it('reports error when a check cannot be evaluated, even next to a pass', async () => {
+    const [result] = await runRules([rule('TS-012', 'must', [exists('a'), unknown])], [], ctx(source));
+    assert.equal(result?.status, 'error');
+    assert.match(result.details.join(' '), /n\/a/);
+  });
+
+  it('lets a definite fail win over an error', async () => {
+    const [result] = await runRules([rule('TS-012', 'must', [exists('missing'), unknown])], [], ctx(source));
+    assert.equal(result?.status, 'fail');
+  });
+
+  it('waives an error like a fail and never calls the waiver unneeded', async () => {
+    const waivers = [{ rule: 'TS-012', reason: 'later', expires: '2027-01-01' }];
+    const [result] = await runRules([rule('TS-012', 'must', [unknown])], waivers, ctx(source));
+    assert.equal(result?.status, 'waived');
+    assert.doesNotMatch(result.details.join(' '), /no longer needed/);
+    assert.match(result.details.join(' '), /n\/a/);
+  });
+
+  it('repeats a detail that several checks share only once', async () => {
+    const [result] = await runRules([rule('TS-012', 'must', [unknown, unknown])], [], ctx(source));
+    assert.equal(result?.details.length, 1);
+  });
+});
+
 describe('exitCode', () => {
   /** @param {import('../src/types.js').Level} level @param {import('../src/types.js').Status} status */
   const result = (level, status) => ({ rule: rule('GEN-001', level, [{ type: 'manual' }]), status, details: [] });
@@ -83,5 +112,12 @@ describe('exitCode', () => {
 
   it('is 0 for waived, manual and skipped rules', () => {
     assert.equal(exitCode([result('must', 'waived'), result('must', 'manual'), result('must', 'skip')], true), 0);
+  });
+
+  it('blocks on a rule that could not be evaluated exactly like on a fail', () => {
+    assert.equal(exitCode([result('must', 'error')], false), 1);
+    assert.equal(exitCode([result('should', 'error')], false), 0);
+    assert.equal(exitCode([result('should', 'error')], true), 1);
+    assert.equal(exitCode([result('proposed', 'error')], true), 0);
   });
 });

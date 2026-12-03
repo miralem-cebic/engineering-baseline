@@ -266,8 +266,28 @@ describe('eslint-rule', () => {
     assert.equal((await runCheck(check, ctx(files, {}))).status, 'fail');
   });
 
-  it('skips when eslint cannot be resolved', async () => {
-    assert.equal((await runCheck(check, ctx(files, null))).status, 'skip');
+  it('reports an error, not a skip, when ESLint cannot be resolved, and says how to fix that', async () => {
+    const result = await runCheck(check, ctx(files, null));
+    assert.equal(result.status, 'error');
+    assert.match(result.detail, /no eslint/);
+    assert.match(result.detail, /install the project's dependencies/i);
+  });
+
+  it('reports an error when ESLint returns no rules for the sample file', async () => {
+    const noRules = { ...ctx(files), eslint: { printConfig: () => Promise.resolve({ ok: /** @type {const} */ (true), value: {} }) } };
+    const result = await runCheck(check, noRules);
+    assert.equal(result.status, 'error');
+    assert.match(result.detail, /src\/a\.ts/);
+  });
+
+  it('keeps only the first line of a multi-line ESLint error', async () => {
+    const noisy = {
+      ...ctx(files),
+      eslint: { printConfig: () => Promise.resolve({ ok: /** @type {const} */ (false), error: "Cannot find module 'eslint'\nRequire stack:\n- /x" }) },
+    };
+    const result = await runCheck(check, noisy);
+    assert.doesNotMatch(result.detail, /\n/);
+    assert.match(result.detail, /Cannot find module 'eslint'/);
   });
 
   it('skips when there is no source file to ask about', async () => {
@@ -352,10 +372,14 @@ describe('repo-setting', () => {
     assert.equal((await runCheck(listed, withGithub({ branchProtection: { requiredChecks: [] } }))).status, 'fail');
   });
 
-  it('skips when there is no GitHub access, instead of guessing', async () => {
+  it('skips when the project names no repo', async () => {
     assert.equal((await runCheck(squash, ctx({}))).status, 'skip');
+  });
+
+  it('reports an error, not a skip, when a named repo cannot be read, and says how to fix that', async () => {
     const denied = await runCheck(squash, withGithub(null));
-    assert.equal(denied.status, 'skip');
+    assert.equal(denied.status, 'error');
     assert.match(denied.detail, /no token/);
+    assert.match(denied.detail, /GITHUB_TOKEN/);
   });
 });

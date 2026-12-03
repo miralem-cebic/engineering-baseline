@@ -69,10 +69,14 @@ export interface Rule {
   readonly hint?: string;
 }
 
-export type Status = 'pass' | 'fail' | 'skip' | 'manual' | 'waived';
+/**
+ * `skip`: the rule does not apply here (no repo named, no source file). `error`: it applies but could not be
+ * evaluated (ESLint not resolvable, GitHub settings unreadable); it blocks like `fail` (ADR 0008).
+ */
+export type Status = 'pass' | 'fail' | 'error' | 'skip' | 'manual' | 'waived';
 
 export interface CheckResult {
-  readonly status: 'pass' | 'fail' | 'skip' | 'manual';
+  readonly status: 'pass' | 'fail' | 'error' | 'skip' | 'manual';
   readonly detail: string;
 }
 
@@ -101,7 +105,7 @@ export interface GithubPort {
 export interface Context {
   readonly fs: Fs;
   readonly eslint: EslintPort;
-  /** Absent when the project names no repo or no token is available; repo-setting checks then skip. */
+  /** Absent when the project names no repo; repo-setting checks then skip. */
   readonly github?: GithubPort;
   readonly now: Date;
 }

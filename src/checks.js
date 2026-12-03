@@ -12,6 +12,15 @@ const pass = (detail) => ({ status: 'pass', detail });
 const fail = (detail) => ({ status: 'fail', detail });
 /** @param {string} detail @returns {CheckResult} */
 const skip = (detail) => ({ status: 'skip', detail });
+/**
+ * The check applies but could not be evaluated; it must not look green (ADR 0008).
+ * @param {string} detail what went wrong and how to make the check evaluable
+ * @returns {CheckResult}
+ */
+const error = (detail) => ({ status: 'error', detail });
+
+/** @param {string} message */
+const firstLine = (message) => message.split('\n', 1)[0] ?? message;
 
 /**
  * @param {unknown} value
@@ -295,9 +304,11 @@ export async function runCheck(check, ctx) {
       const sample = candidates[0];
       if (sample === undefined) return skip('no source file to resolve the ESLint config for');
       const config = await ctx.eslint.printConfig(sample);
-      if (!config.ok) return skip(`ESLint not available: ${config.error}`);
+      if (!config.ok) {
+        return error(`ESLint not available: ${firstLine(config.error)}. Install the project's dependencies (npm ci) so its own ESLint can be resolved`);
+      }
       const rules = config.value['rules'];
-      if (!isRecord(rules)) return skip('ESLint returned no rules');
+      if (!isRecord(rules)) return error(`ESLint returned no rules for ${sample}; make sure the ESLint config covers the source files`);
       return isEnabled(['0', 'off'], rules[check.rule])
         ? pass(`${check.rule} is on`)
         : fail(`${check.rule} is off or not configured`);
@@ -311,9 +322,11 @@ export async function runCheck(check, ctx) {
     }
 
     case 'repo-setting': {
-      if (ctx.github === undefined) return skip('no GitHub access: set "repo" in baseline.json and provide GITHUB_TOKEN');
+      if (ctx.github === undefined) return skip('no repo named: set "repo" in baseline.json to check the repository settings');
       const live = await ctx.github.getSettings();
-      if (!live.ok) return skip(`GitHub settings not available: ${live.error}`);
+      if (!live.ok) {
+        return error(`GitHub settings not available: ${firstLine(live.error)}. Run with a GITHUB_TOKEN that can read the repository settings`);
+      }
       const actual = getPath(live.value, check.path);
       return matches(actual, check.expected)
         ? pass(`${check.path} ok`)

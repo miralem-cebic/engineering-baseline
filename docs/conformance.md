@@ -2,7 +2,8 @@
 
 Measured on 2026-10-25 with baseline 0.1.0 (115 rules) (`baseline fleet`). Profiles: teamtodo and kontor are
 `typescript + react / local-only`; cracms is `typescript + react + postgres / hosted-db`.
-✅ pass · ❌ fail · 👁 needs human review · ⏭ skipped (not measurable) · – rule does not apply to the profile.
+✅ pass · ❌ fail · ⚠️ could not be evaluated (since [ADR 8](adr/0008-fail-closed.md); blocks like ❌) · 👁 needs human
+review · ⏭ skipped (does not apply here) · – rule does not apply to the profile.
 
 Rules whose checks are `manual` show 👁 everywhere; they are listed so they are not forgotten.
 
@@ -29,7 +30,8 @@ Each item was verified against the project's files; the first two columns are fa
 `policy_type_config` may be intentionally global; RLS should still be on (read-only policy). Treat DB-003 as a
 review item, not a verdict.
 
-Repository settings (`REPO-*`) are skipped here: they need a token with read access to each repo.
+Repository settings (`REPO-*`) are skipped here: the fleet file names no `repo`. A project that names one but runs
+without a token with read access shows ⚠️ instead ([ADR 8](adr/0008-fail-closed.md)).
 
 ## Matrix
 

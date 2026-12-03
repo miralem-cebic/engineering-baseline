@@ -99,6 +99,25 @@ describe('check', () => {
     assert.equal(await main(['check'], deps), 2);
     assert.match(err.join('\n'), /ecosystems/);
   });
+
+  it('exits 1 when a must rule cannot be evaluated, instead of passing silently', async () => {
+    const lintRule = JSON.stringify([
+      {
+        id: 'TS-012',
+        title: 'any is forbidden',
+        rationale: 'any switches the type checker off.',
+        level: 'must',
+        since: '0.1.0',
+        ecosystems: ['typescript'],
+        checks: [{ type: 'eslint-rule', rule: '@typescript-eslint/no-explicit-any' }],
+      },
+    ]);
+    const { deps, out } = harness({ project: { 'baseline.json': config, 'src/a.ts': '' } });
+    deps.registryFs = createMemoryFs({ 'rules/registry/typescript.json': lintRule });
+    assert.equal(await main(['check', '--json'], deps), 1);
+    assert.match(out.join(''), /"id":"TS-012","level":"must","status":"error"/);
+    assert.match(out.join(''), /"summary":"1 error"/);
+  });
 });
 
 describe('surface', () => {

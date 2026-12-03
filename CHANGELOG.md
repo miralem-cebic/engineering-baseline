@@ -13,6 +13,11 @@ All notable changes are listed here. The format follows
 - Python rules `PY-006..011` (proposed), measured on the Elementar license key server: Ruff with every rule, `ruff format --check` in the gate, `.python-version`, type-ignore comments with an error code, strict pytest markers and xfails, `pip-audit` over the locked runtime dependencies. The gate rules also accept `scripts/verify.sh` and `azure-pipelines.yml`.
 - `templates/python/` (`pyproject.toml` baseline sections, `.python-version`), tested against the `PY` rules, and `docs/python.md`.
 
+### Changed
+
+- A rule that applies but cannot be evaluated is reported as `error` instead of `skip`, and blocks like `fail`, by level ([ADR 8](docs/adr/0008-fail-closed.md)). This covers ESLint not resolvable or returning no rules (`TS-012`, `REL-003` are `must`) and repository settings that cannot be read although `repo` is named. `skip` now only means "does not apply here" (no source file, no `repo` named). The text report lists such rules with `⚠` and what is missing (install the dependencies, set `GITHUB_TOKEN`); `--json` reports `"status": "error"`; the fleet matrix shows `⚠️` and counts them as not passing in "Must passing". An active waiver covers an `error` like a `fail`. A project whose CI ran the checker without its dependencies installed now fails until it installs them.
+- A rule repeats a detail that several of its checks share only once.
+
 ### Fixed
 
 - `json-value` with several `files`: the first file that sets the key decides, and a file without the key falls through to the next one. Before, the first existing file always decided, so the solution-style `tsconfig.json` of the default Vite layout (`"files": []` plus `references`) failed `TS-001..009` although `tsconfig.app.json` was fully strict. A value that is set but wrong still fails, also when a later file would pass.

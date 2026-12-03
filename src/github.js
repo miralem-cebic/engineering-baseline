@@ -94,7 +94,7 @@ export function createGithubPort({ repo, token, fetch }) {
 
   return {
     getSettings: async () => {
-      if (token === undefined || token === '') return { ok: false, error: 'no token (set GITHUB_TOKEN)' };
+      if (token === undefined || token === '') return { ok: false, error: 'no token' };
       try {
         const main = await get('');
         if (main.status !== 200) {

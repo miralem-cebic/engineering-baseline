@@ -32,8 +32,9 @@ comply yet records a **waiver** with a reason and an expiry date.
 
 Worked example: teamtodo. About 30 minutes for the first pass; the fixes then happen in small PRs.
 
-**1. Prerequisites.** Node 22+, and the project's dependencies installed (`npm ci`). ESLint rules are judged
-against the project's own resolved config, so without `node_modules` those checks are skipped, not passed.
+**1. Prerequisites.** Node 22+, and the project's dependencies installed (`npm ci`, `pnpm install`, `yarn install`).
+ESLint rules are judged against the project's own resolved config, so without `node_modules` those rules report
+`error` and a `must` rule among them fails the run ([ADR 8](docs/adr/0008-fail-closed.md)).
 
 **2. Add `baseline.json`** to the project root (start from [templates/baseline.json](templates/baseline.json)):
 
@@ -62,7 +63,8 @@ npx github:miralem-cebic/engineering-baseline check
 | `✖ [must]` | Violated rule that blocks | 1 |
 | `✖ [should]` | Violated, blocks only with `--strict` | 0 (1 with `--strict`) |
 | `✖ [proposed]` | New or unproven rule, information only | 0 |
-| `skip` | Not measurable here (no ESLint, no token); never counts as passed | 0 |
+| `⚠ [must]` | Could not be evaluated (no ESLint installed, no token for `repo`); blocks like a violation, by level | 1 |
+| `skip` | Does not apply here (no source file, no `repo` named); never counts as passed | 0 |
 | `manual` | Needs a human decision | 0 |
 
 For teamtodo this reports 45 pass, 15 fail: one `must` (TS-010, lint without `--max-warnings 0`), six `should`
