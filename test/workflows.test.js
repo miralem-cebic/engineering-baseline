@@ -36,3 +36,14 @@ test('documented conformance calls pin the workflow to a commit, never to main',
     for (const call of calls) assert.doesNotMatch(call, /@(main|master)\b/, `${path}: ${call}`);
   }
 });
+
+test('conformance workflow installs npm, pnpm and yarn projects from their lockfile without running scripts', () => {
+  // GEN-014 accepts all three lockfiles; without node_modules the ESLint rules cannot be evaluated (ADR 0008).
+  const install = /- name: Install project dependencies\n(?<body>(?: {8,}.*\n)+)/.exec(conformance)?.groups?.['body'] ?? '';
+  assert.ok(install.length > 0, 'install step is missing');
+  assert.match(install, /package-lock\.json[\s\S]*npm ci --ignore-scripts/);
+  assert.match(install, /pnpm-lock\.yaml[\s\S]*pnpm install --frozen-lockfile --ignore-scripts/);
+  assert.match(install, /yarn\.lock[\s\S]*yarn install --frozen-lockfile --ignore-scripts/, 'Yarn 1');
+  assert.match(install, /yarn install --immutable --mode=skip-build/, 'Yarn 2+');
+  assert.match(install, /corepack enable/);
+});

@@ -305,7 +305,7 @@ export async function runCheck(check, ctx) {
       if (sample === undefined) return skip('no source file to resolve the ESLint config for');
       const config = await ctx.eslint.printConfig(sample);
       if (!config.ok) {
-        return error(`ESLint not available: ${firstLine(config.error)}. Install the project's dependencies (npm ci) so its own ESLint can be resolved`);
+        return error(`ESLint not available: ${firstLine(config.error)}. Install the project's dependencies (npm ci, pnpm install or yarn install) so its own ESLint can be resolved`);
       }
       const rules = config.value['rules'];
       if (!isRecord(rules)) return error(`ESLint returned no rules for ${sample}; make sure the ESLint config covers the source files`);
