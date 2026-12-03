@@ -83,7 +83,8 @@ For teamtodo this reports 45 pass, 15 fail: one `must` (TS-010, lint without `--
 "waivers": [{ "rule": "TS-010", "reason": "exhaustive-deps warnings are being cleaned up", "expires": "2026-12-31" }]
 ```
 
-A waiver hides the failure until the date, then the rule fails again and says the waiver expired.
+A waiver hides the failure until the date, then the rule fails again and says the waiver expired. A waiver whose id
+matches no rule of the project's profile (a typo such as `CSH-0O1`) is reported as a warning.
 
 **5. Copy what the templates provide.**
 

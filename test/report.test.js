@@ -47,6 +47,11 @@ describe('formatText', () => {
     assert.doesNotMatch(text, /fix A-003/);
     assert.doesNotMatch(text, /✖/);
   });
+
+  it('prints warnings before the summary', () => {
+    const lines = formatText([result('A-001', 'pass')], ['waiver for X-001 matches no rule']);
+    assert.match(lines, /^warning: waiver for X-001 matches no rule\n1 pass$/m);
+  });
 });
 
 describe('formatMatrix', () => {
@@ -70,6 +75,11 @@ describe('formatMatrix', () => {
   it('ends with a totals row per project', () => {
     const lines = formatMatrix(projects).trimEnd().split('\n');
     assert.match(lines.at(-1) ?? '', /^\| \*\*Must passing\*\* \| \| \| 1\/2 \| 1\/1 \|$/);
+  });
+
+  it('lists warnings of each project under the table', () => {
+    const text = formatMatrix([{ name: 'alpha', results: [result('A-001', 'pass')], warnings: ['waiver for X-001 matches no rule'] }]);
+    assert.match(text, /\| \*\*Must passing\*\* \| \| \| 1\/1 \|\n\nWarnings:\n\n- alpha: waiver for X-001 matches no rule\n$/);
   });
 
   it('gives a rule that could not be evaluated its own symbol and counts it as not passing', () => {

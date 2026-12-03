@@ -14,10 +14,11 @@ export function formatSummary(results) {
 
 /**
  * Failures with their details and the hint how to fix them, then rules that could not be evaluated with what is
- * missing; passing rules stay silent.
+ * missing, then warnings; passing rules stay silent.
  * @param {readonly import('./types.js').RuleResult[]} results
+ * @param {readonly string[]} [warnings]
  */
-export function formatText(results) {
+export function formatText(results, warnings = []) {
   const lines = [];
   for (const { rule, status, details } of results) {
     if (status !== 'fail') continue;
@@ -31,13 +32,14 @@ export function formatText(results) {
     lines.push(`⚠ [${rule.level}] ${rule.id} ${rule.title}: could not be evaluated`);
     for (const detail of details) lines.push(`    ${detail}`);
   }
+  for (const warning of warnings) lines.push(`warning: ${warning}`);
   lines.push(formatSummary(results));
   return lines.join('\n');
 }
 
 /**
- * Rules by projects as a markdown table; `–` marks a rule that does not apply to a project.
- * @param {readonly { name: string; results: readonly import('./types.js').RuleResult[] }[]} projects
+ * Rules by projects as a markdown table; `–` marks a rule that does not apply to a project. Warnings follow the table.
+ * @param {readonly { name: string; results: readonly import('./types.js').RuleResult[]; warnings?: readonly string[] }[]} projects
  */
 export function formatMatrix(projects) {
   /** @type {Map<string, import('./types.js').Rule>} */
@@ -65,5 +67,7 @@ export function formatMatrix(projects) {
     return `${measured.filter((r) => r.status === 'pass').length}/${measured.length}`;
   });
   lines.push(`| **Must passing** | | | ${totals.join(' | ')} |`);
+  const warnings = projects.flatMap((project) => (project.warnings ?? []).map((warning) => `- ${project.name}: ${warning}`));
+  if (warnings.length > 0) lines.push('', 'Warnings:', '', ...warnings);
   return `${lines.join('\n')}\n`;
 }

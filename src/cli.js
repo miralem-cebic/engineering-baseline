@@ -5,7 +5,7 @@ import { renderRuleDocs } from './docs.js';
 import { parseFleet, runFleet } from './fleet.js';
 import { loadRegistry, selectRules } from './registry.js';
 import { formatMatrix, formatSummary, formatText } from './report.js';
-import { exitCode, runRules } from './runner.js';
+import { exitCode, runRules, waiverWarnings } from './runner.js';
 
 const USAGE = `Usage: baseline <command> [options]
 
@@ -127,16 +127,18 @@ export async function main(argv, deps) {
     ...contextFor(deps, values.root, config.value.repo),
     fs,
   });
+  const warnings = waiverWarnings(config.value.waivers, selected, registry.value);
 
   if (values.json) {
     deps.stdout(
       JSON.stringify({
         results: results.map(({ rule, status, details }) => ({ id: rule.id, level: rule.level, status, details })),
+        warnings,
         summary: formatSummary(results),
       }),
     );
   } else {
-    deps.stdout(formatText(results));
+    deps.stdout(formatText(results, warnings));
   }
   return exitCode(results, values.strict);
 }

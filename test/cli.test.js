@@ -100,6 +100,16 @@ describe('check', () => {
     assert.match(err.join('\n'), /ecosystems/);
   });
 
+  it('warns about a waiver that matches no rule without changing the exit code', async () => {
+    const typo = JSON.stringify({ ...JSON.parse(config), waivers: [{ rule: 'GEN-0O1', reason: 'typo', expires: '2027-01-01' }] });
+    const text = harness({ project: { 'baseline.json': typo, 'README.md': '' } });
+    assert.equal(await main(['check'], text.deps), 0);
+    assert.match(text.out.join('\n'), /warning: waiver for GEN-0O1 matches no rule/);
+    const json = harness({ project: { 'baseline.json': typo, 'README.md': '' } });
+    assert.equal(await main(['check', '--json'], json.deps), 0);
+    assert.match(json.out.join(''), /"warnings":\["waiver for GEN-0O1 matches no rule; check the id"\]/);
+  });
+
   it('exits 1 when a must rule cannot be evaluated, instead of passing silently', async () => {
     const lintRule = JSON.stringify([
       {

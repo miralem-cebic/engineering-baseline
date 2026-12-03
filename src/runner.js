@@ -67,3 +67,24 @@ export function exitCode(results, strict) {
   );
   return blocking ? 1 : 0;
 }
+
+/**
+ * Waivers that cannot take effect: the id names no rule (a typo such as `CSH-0O1`), or the rule is not selected for
+ * the profile. They do not block a run: a waiver only ever relaxes a rule, so one without effect leaves every rule as
+ * strict as it was, and a rule removed from the registry must not turn projects red on update (ADR 0004).
+ * @param {readonly import('./types.js').Waiver[]} waivers
+ * @param {readonly import('./types.js').Rule[]} selected
+ * @param {readonly import('./types.js').Rule[]} all
+ * @returns {string[]}
+ */
+export function waiverWarnings(waivers, selected, all) {
+  const known = new Set(all.map((rule) => rule.id));
+  const applies = new Set(selected.map((rule) => rule.id));
+  /** @type {string[]} */
+  const out = [];
+  for (const { rule } of waivers) {
+    if (!known.has(rule)) out.push(`waiver for ${rule} matches no rule; check the id`);
+    else if (!applies.has(rule)) out.push(`waiver for ${rule} has no effect: the rule does not apply to this profile`);
+  }
+  return [...new Set(out)];
+}
