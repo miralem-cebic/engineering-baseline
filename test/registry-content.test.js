@@ -33,7 +33,7 @@ describe('shipped registry', () => {
   });
 
   it('keeps non-TypeScript ecosystems at proposed until a project proves them', () => {
-    const unproven = rules.filter((rule) => rule.ecosystems?.some((e) => ['swift', 'kotlin', 'csharp', 'python'].includes(e)));
+    const unproven = rules.filter((rule) => rule.ecosystems?.some((e) => ['swift', 'kotlin', 'csharp', 'python', 'sqlite', 'sqlcipher', 'mongodb'].includes(e)));
     assert.ok(unproven.length > 0);
     assert.ok(unproven.every((rule) => rule.level === 'proposed'));
   });

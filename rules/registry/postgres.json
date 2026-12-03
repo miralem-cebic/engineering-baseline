@@ -1,0 +1,212 @@
+[
+  {
+    "id": "PG-001",
+    "title": "TLS certificate verification is never turned off",
+    "rationale": "Without verify-full a client encrypts but does not check whom it talks to, so anyone on the network path can pose as the database and read every query and password. libpq defaults to prefer, which even falls back to plaintext, and require does not verify the certificate; rejectUnauthorized: false and Trust Server Certificate=true switch the check off in node-postgres and Npgsql (PostgreSQL: SSL Support, table of protection modes).",
+    "level": "proposed",
+    "since": "0.3.0",
+    "ecosystems": [
+      "postgres"
+    ],
+    "checks": [
+      {
+        "type": "repo-not-contains",
+        "dirs": [
+          "."
+        ],
+        "exts": [
+          ".ts",
+          ".tsx",
+          ".mts",
+          ".cts",
+          ".js",
+          ".jsx",
+          ".mjs",
+          ".cjs",
+          ".py",
+          ".cs",
+          ".kt",
+          ".kts",
+          ".java",
+          ".swift",
+          ".go",
+          ".rs",
+          ".dart",
+          ".json",
+          ".yml",
+          ".yaml",
+          ".toml",
+          ".xml",
+          ".config",
+          ".properties",
+          ".ini",
+          ".tf",
+          "Dockerfile",
+          ".sh",
+          ".ps1"
+        ],
+        "pattern": "(?:PG|\\b)ssl_?\\s*mode['\"]?\\s*[=:]\\s*['\"]?(?:disable|allow|prefer|require|verify-?ca)\\b(?<!(?:localhost|127\\.0\\.0\\.1)[^\"'`\\n]*)|\\brejectUnauthorized['\"]?\\s*:\\s*false\\b|\\bTrust\\s*Server\\s*Certificate\\s*=\\s*true\\b|\\bssl\\s*[:=]\\s*['\"](?:disable|allow|prefer|require)['\"]",
+        "flags": "i",
+        "exclude": [
+          "(^|\\/)(?:[Tt]ests?|__tests__|__mocks__|[Ss]pecs?|e2e|[Ff]ixtures|testdata|androidTest)\\/",
+          "(^|\\/)[^/]+\\.Tests?\\/",
+          "\\.(?:test|spec)\\.[cm]?[jt]sx?$",
+          "(^|\\/)test_[^/]*\\.py$",
+          "_test\\.(?:py|go)$",
+          "Tests?\\.(?:cs|kt|java|swift)$"
+        ]
+      }
+    ],
+    "hint": "Use sslmode=verify-full (Npgsql SSL Mode=VerifyFull, node-postgres ssl: { rejectUnauthorized: true } with the provider CA in ca when it is private). In node-postgres an sslmode in the connection string overrides the ssl object, so keep it out of DATABASE_URL or set it to verify-full there (templates/postgres/db.ts). Local databases on localhost and test folders are not searched."
+  },
+  {
+    "id": "PG-002",
+    "title": "Statements have a server-side time limit",
+    "rationale": "statement_timeout is 0 (no limit) by default, so one slow query or lock wait holds a connection and its locks until the pool is empty and the whole service stalls. A client-side timeout only stops waiting; the server keeps running the query. A limit set on the server ends the work itself (PostgreSQL: Client Connection Defaults).",
+    "level": "proposed",
+    "since": "0.3.0",
+    "ecosystems": [
+      "postgres"
+    ],
+    "checks": [
+      {
+        "type": "repo-contains",
+        "dirs": [
+          "."
+        ],
+        "exts": [
+          ".ts",
+          ".tsx",
+          ".mts",
+          ".cts",
+          ".js",
+          ".jsx",
+          ".mjs",
+          ".cjs",
+          ".py",
+          ".cs",
+          ".kt",
+          ".kts",
+          ".java",
+          ".swift",
+          ".go",
+          ".rs",
+          ".dart",
+          ".json",
+          ".yml",
+          ".yaml",
+          ".toml",
+          ".xml",
+          ".config",
+          ".properties",
+          ".ini",
+          ".tf",
+          "Dockerfile",
+          ".sh",
+          ".ps1",
+          ".sql"
+        ],
+        "pattern": "\\bstatement_timeout\\b"
+      }
+    ],
+    "hint": "ALTER ROLE app_runtime SET statement_timeout = '5s' in a migration (templates/postgres/roles.sql), or statement_timeout in the pool options. Raise it per transaction (SET LOCAL statement_timeout) for the few jobs that need longer. Supabase sets role defaults that can be tightened the same way."
+  },
+  {
+    "id": "PG-003",
+    "title": "Idle transactions are ended by the server",
+    "rationale": "A transaction left open by a crashed request or a forgotten await keeps its row locks and stops VACUUM from removing dead rows, so the tables bloat and other writers block. idle_in_transaction_session_timeout (and transaction_timeout from PostgreSQL 17) is 0 by default and ends such sessions.",
+    "level": "proposed",
+    "since": "0.3.0",
+    "ecosystems": [
+      "postgres"
+    ],
+    "checks": [
+      {
+        "type": "repo-contains",
+        "dirs": [
+          "."
+        ],
+        "exts": [
+          ".ts",
+          ".tsx",
+          ".mts",
+          ".cts",
+          ".js",
+          ".jsx",
+          ".mjs",
+          ".cjs",
+          ".py",
+          ".cs",
+          ".kt",
+          ".kts",
+          ".java",
+          ".swift",
+          ".go",
+          ".rs",
+          ".dart",
+          ".json",
+          ".yml",
+          ".yaml",
+          ".toml",
+          ".xml",
+          ".config",
+          ".properties",
+          ".ini",
+          ".tf",
+          "Dockerfile",
+          ".sh",
+          ".ps1",
+          ".sql"
+        ],
+        "pattern": "\\b(?:idle_in_transaction_session_timeout|transaction_timeout)\\b"
+      }
+    ],
+    "hint": "ALTER ROLE app_runtime SET idle_in_transaction_session_timeout = '10s' (templates/postgres/roles.sql) or set it in the pool options next to statement_timeout."
+  },
+  {
+    "id": "PG-004",
+    "title": "SECURITY DEFINER functions pin search_path",
+    "rationale": "A SECURITY DEFINER function runs with its owner's rights but resolves unqualified names through the caller's search_path, so a caller who can create a function or table in any schema on that path runs code as the owner. The PostgreSQL manual (Writing SECURITY DEFINER Functions Safely) and the Supabase database linter (function_search_path_mutable) require a fixed search_path.",
+    "level": "proposed",
+    "since": "0.3.0",
+    "ecosystems": [
+      "postgres"
+    ],
+    "checks": [
+      {
+        "type": "sql-statements",
+        "dirs": [
+          "."
+        ],
+        "match": "\\bsecurity\\s+definer\\b",
+        "require": "\\bset\\s+search_path\\b",
+        "flags": "i",
+        "exclude": [
+          "(^|\\/)(?:[Tt]ests?|__tests__|__mocks__|[Ss]pecs?|e2e|[Ff]ixtures|testdata|androidTest)\\/",
+          "(^|\\/)[^/]+\\.Tests?\\/",
+          "\\.(?:test|spec)\\.[cm]?[jt]sx?$",
+          "(^|\\/)test_[^/]*\\.py$",
+          "_test\\.(?:py|go)$",
+          "Tests?\\.(?:cs|kt|java|swift)$"
+        ]
+      }
+    ],
+    "hint": "Add SET search_path = '' to the function and schema-qualify every object inside (public.notes, pg_catalog.now()), then REVOKE EXECUTE ... FROM PUBLIC and grant it to the roles that need it (templates/postgres/roles.sql)."
+  },
+  {
+    "id": "PG-005",
+    "title": "The application connects with a least-privilege role",
+    "rationale": "An application that connects as the owner or a superuser turns every injection or leaked connection string into DROP TABLE, COPY ... TO PROGRAM or a bypass of row-level security. A role that can only use the tables and functions the application needs keeps the damage at the size of that need (OWASP Database Security Cheat Sheet).",
+    "level": "proposed",
+    "since": "0.3.0",
+    "ecosystems": [
+      "postgres"
+    ],
+    "checks": [
+      {
+        "type": "manual"
+      }
+    ],
+    "hint": "Create a login role with NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS, grant it only the needed privileges, own the schema with a different role and run migrations with that one (templates/postgres/roles.sql). On Supabase the client uses anon/authenticated with RLS; the service_role key never leaves the server."
+  }
+]

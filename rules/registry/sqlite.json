@@ -1,0 +1,218 @@
+[
+  {
+    "id": "SQLT-001",
+    "title": "Foreign keys are enforced on every connection",
+    "rationale": "SQLite parses REFERENCES clauses but ignores them unless PRAGMA foreign_keys = ON is set, and the setting is per connection, not stored in the file. Without it, deletes leave orphans and inserts accept ids that do not exist, silently (SQLite: Foreign Key Support). A .sql migration that sets it covers only the migration connection, so only source code counts.",
+    "level": "proposed",
+    "since": "0.3.0",
+    "ecosystems": [
+      "sqlite",
+      "sqlcipher"
+    ],
+    "checks": [
+      {
+        "type": "repo-contains",
+        "dirs": [
+          "."
+        ],
+        "exts": [
+          ".ts",
+          ".tsx",
+          ".mts",
+          ".cts",
+          ".js",
+          ".jsx",
+          ".mjs",
+          ".cjs",
+          ".py",
+          ".cs",
+          ".kt",
+          ".kts",
+          ".java",
+          ".swift",
+          ".go",
+          ".rs",
+          ".dart"
+        ],
+        "pattern": "\\bforeign_keys['\"]?\\s*[=:(,]\\s*['\"]?(?:on|1|true|yes)\\b|\\bforeign\\s*keys\\s*=\\s*true\\b|\\bforeignKeysEnabled\\s*=\\s*true\\b|\\benableForeignKeyConstraints['\"]?\\s*:\\s*true\\b|\\bsetForeignKeyConstraintsEnabled\\s*\\(\\s*true\\b",
+        "flags": "i"
+      }
+    ],
+    "hint": "Turn it on where connections are opened: PRAGMA foreign_keys = ON, Foreign Keys=True / ForeignKeys = true (Microsoft.Data.Sqlite), setForeignKeyConstraintsEnabled(true) (Android), foreignKeysEnabled = true (GRDB). Say it explicitly even when the driver defaults to on (better-sqlite3, node:sqlite), so a driver change cannot turn it off (templates/sqlite/SqliteDatabase.cs)."
+  },
+  {
+    "id": "SQLT-002",
+    "title": "The database runs in WAL mode",
+    "rationale": "In the default rollback-journal mode a writer blocks every reader, so a background sync freezes the UI or the request path. Write-ahead logging lets readers continue during a write and is faster for most workloads (SQLite: Write-Ahead Logging). WAL is stored in the file, but a new file starts in rollback mode.",
+    "level": "proposed",
+    "since": "0.3.0",
+    "ecosystems": [
+      "sqlite",
+      "sqlcipher"
+    ],
+    "checks": [
+      {
+        "type": "repo-contains",
+        "dirs": [
+          "."
+        ],
+        "exts": [
+          ".ts",
+          ".tsx",
+          ".mts",
+          ".cts",
+          ".js",
+          ".jsx",
+          ".mjs",
+          ".cjs",
+          ".py",
+          ".cs",
+          ".kt",
+          ".kts",
+          ".java",
+          ".swift",
+          ".go",
+          ".rs",
+          ".dart",
+          ".sql"
+        ],
+        "pattern": "\\bjournal_?mode['\"]?\\s*[=:(,]\\s*['\"]?wal\\b|\\bWRITE_AHEAD_LOGGING\\b|\\bDatabasePool\\b|\\benableWriteAheadLogging\\b",
+        "flags": "i"
+      }
+    ],
+    "hint": "Run PRAGMA journal_mode = WAL when the database is opened (templates/sqlite/SqliteDatabase.cs). Room: setJournalMode(JournalMode.WRITE_AHEAD_LOGGING); GRDB: DatabasePool. Databases on network shares and some WebAssembly file systems cannot use WAL; waive the rule there."
+  },
+  {
+    "id": "SQLT-003",
+    "title": "Connections wait for a lock instead of failing",
+    "rationale": "Without a busy timeout, SQLite returns SQLITE_BUSY the moment another connection holds the write lock, so concurrent work fails at random under load instead of waiting a few milliseconds (SQLite: PRAGMA busy_timeout). The timeout is per connection.",
+    "level": "proposed",
+    "since": "0.3.0",
+    "ecosystems": [
+      "sqlite",
+      "sqlcipher"
+    ],
+    "checks": [
+      {
+        "type": "repo-contains",
+        "dirs": [
+          "."
+        ],
+        "exts": [
+          ".ts",
+          ".tsx",
+          ".mts",
+          ".cts",
+          ".js",
+          ".jsx",
+          ".mjs",
+          ".cjs",
+          ".py",
+          ".cs",
+          ".kt",
+          ".kts",
+          ".java",
+          ".swift",
+          ".go",
+          ".rs",
+          ".dart"
+        ],
+        "pattern": "\\bbusy_?timeout\\b|\\bbusyMode\\b|\\bDefault\\s*Timeout\\s*=|\\bsqlite3\\.connect\\([^)]*\\btimeout\\s*=",
+        "flags": "i"
+      }
+    ],
+    "hint": "PRAGMA busy_timeout = 5000 on every connection (templates/sqlite/SqliteDatabase.cs); Microsoft.Data.Sqlite: Default Timeout; GRDB: configuration.busyMode = .timeout(5); Python: sqlite3.connect(path, timeout=5)."
+  },
+  {
+    "id": "SQLT-004",
+    "title": "Tables are STRICT",
+    "rationale": "An ordinary SQLite column accepts any value: 'abc' lands in an INTEGER column and a number in a TEXT column, and the error shows up far from where the bad value came from. STRICT tables (SQLite 3.37) reject values that do not match the declared type, which is the type safety the rest of the code already has (SQLite: STRICT Tables).",
+    "level": "proposed",
+    "since": "0.3.0",
+    "ecosystems": [
+      "sqlite",
+      "sqlcipher"
+    ],
+    "checks": [
+      {
+        "type": "sql-statements",
+        "dirs": [
+          "."
+        ],
+        "match": "^create\\s+(?:temp(?:orary)?\\s+)?table\\b(?![\\s\\S]*\\bas\\s+select\\b)",
+        "require": "\\bstrict\\b\\s*(?:,\\s*without\\s+rowid\\s*)?$",
+        "flags": "i",
+        "exclude": [
+          "(^|\\/)(?:[Tt]ests?|__tests__|__mocks__|[Ss]pecs?|e2e|[Ff]ixtures|testdata|androidTest)\\/",
+          "(^|\\/)[^/]+\\.Tests?\\/",
+          "\\.(?:test|spec)\\.[cm]?[jt]sx?$",
+          "(^|\\/)test_[^/]*\\.py$",
+          "_test\\.(?:py|go)$",
+          "Tests?\\.(?:cs|kt|java|swift)$"
+        ]
+      }
+    ],
+    "hint": "End every CREATE TABLE with STRICT (or STRICT, WITHOUT ROWID) and use the types INTEGER, REAL, TEXT, BLOB or ANY (templates/sqlite/schema.sql). An existing table becomes STRICT by creating the new table, copying the rows and renaming it in one migration. Only .sql files are checked, without tests and fixtures (a fixture may copy a schema the project does not own); schemas written in code are not."
+  },
+  {
+    "id": "SQLT-005",
+    "title": "Schema upgrades migrate the data on the device",
+    "rationale": "An embedded database lives on the user's machine across every app version, so a schema change must upgrade the file the user already has. Without a stored schema version the app cannot tell which migrations a file needs, and Room's fallbackToDestructiveMigration deletes the user's data when a migration is missing (SQLite: PRAGMA user_version; Android: Migrate your Room database).",
+    "level": "proposed",
+    "since": "0.3.0",
+    "ecosystems": [
+      "sqlite",
+      "sqlcipher"
+    ],
+    "checks": [
+      {
+        "type": "repo-contains",
+        "dirs": [
+          "."
+        ],
+        "exts": [
+          ".ts",
+          ".tsx",
+          ".mts",
+          ".cts",
+          ".js",
+          ".jsx",
+          ".mjs",
+          ".cjs",
+          ".py",
+          ".cs",
+          ".kt",
+          ".kts",
+          ".java",
+          ".swift",
+          ".go",
+          ".rs",
+          ".dart",
+          ".sql"
+        ],
+        "pattern": "\\buser_version\\b|\\bDatabaseMigrator\\b|\\baddMigrations\\s*\\(|\\bAutoMigration\\b|\\.Migrate(?:Async)?\\s*\\(|\\bMigrationBuilder\\b|\\bschema_migrations\\b|__EFMigrationsHistory|\\bmigrate\\s*\\("
+      },
+      {
+        "type": "repo-not-contains",
+        "dirs": [
+          "."
+        ],
+        "exts": [
+          ".kt",
+          ".kts",
+          ".java"
+        ],
+        "pattern": "\\bfallbackToDestructiveMigration\\w*\\s*\\(",
+        "exclude": [
+          "(^|\\/)(?:[Tt]ests?|__tests__|__mocks__|[Ss]pecs?|e2e|[Ff]ixtures|testdata|androidTest)\\/",
+          "(^|\\/)[^/]+\\.Tests?\\/",
+          "\\.(?:test|spec)\\.[cm]?[jt]sx?$",
+          "(^|\\/)test_[^/]*\\.py$",
+          "_test\\.(?:py|go)$",
+          "Tests?\\.(?:cs|kt|java|swift)$"
+        ]
+      }
+    ],
+    "hint": "Store the version in PRAGMA user_version (or use the framework's migrator: GRDB DatabaseMigrator, Room addMigrations/AutoMigration, EF Core Migrate) and apply each step in a transaction (templates/sqlite/SqliteDatabase.cs). Test the upgrade from every released version."
+  }
+]

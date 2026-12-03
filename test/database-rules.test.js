@@ -1,0 +1,249 @@
+import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
+import { describe, it } from 'node:test';
+import { createMemoryFs, createNodeFs } from '../src/fs.js';
+import { loadRegistry, selectRules } from '../src/registry.js';
+import { runRules } from '../src/runner.js';
+
+const loaded = await loadRegistry(createNodeFs(process.cwd()), 'rules/registry');
+if (!loaded.ok) throw new Error(`shipped registry is invalid: ${loaded.error}`);
+const registry = loaded.value;
+
+/** The rules ADR 0009 adds; DB-001..007 are the older Supabase rules and stay as they are. */
+const isDatabaseRule = (/** @type {string} */ id) => /^(?:DB-0(?:0[89]|1\d)|PG-|SQLT-|SQLC-|MONGO-)/.test(id);
+
+/** @typedef {{ ecosystems: import('../src/types.js').Ecosystem[]; topology: import('../src/types.js').Topology }} Profile */
+
+/**
+ * @param {string} name folder below templates/
+ * @param {Record<string, string>} targets template file name to the path a project gives it
+ */
+function template(name, targets) {
+  const dir = new URL(`../templates/${name}/`, import.meta.url);
+  assert.deepEqual(readdirSync(dir).toSorted(), Object.keys(targets).toSorted(), `templates/${name} changed; update the fixture`);
+  /** @type {Record<string, string>} */
+  const files = {};
+  for (const [file, target] of Object.entries(targets)) files[target] = readFileSync(new URL(file, dir), 'utf8');
+  return files;
+}
+
+/** @type {Record<string, { profile: Profile; files: () => Record<string, string> }>} */
+const projects = {
+  postgres: {
+    profile: { ecosystems: ['postgres'], topology: 'hosted-db' },
+    files: () => ({
+      ...template('postgres', { 'db.ts': 'src/db.ts', 'roles.sql': 'db/migrations/0002_roles.sql' }),
+      'db/migrations/0001_notes.sql': 'create table public.notes (id uuid primary key, owner uuid not null, title text not null);\n',
+    }),
+  },
+  sqlite: {
+    profile: { ecosystems: ['sqlite'], topology: 'local-only' },
+    files: () => template('sqlite', { 'SqliteDatabase.cs': 'src/App/Storage/SqliteDatabase.cs', 'schema.sql': 'src/App/Storage/schema.sql' }),
+  },
+  sqlcipher: {
+    profile: { ecosystems: ['sqlite', 'sqlcipher'], topology: 'local-only' },
+    files: () => ({
+      ...template('sqlite', { 'SqliteDatabase.cs': 'src/App/Storage/SqliteDatabase.cs', 'schema.sql': 'src/App/Storage/schema.sql' }),
+      ...template('sqlcipher', { 'EncryptedSqliteDatabase.cs': 'src/App/Storage/EncryptedSqliteDatabase.cs' }),
+      'src/App/App.csproj': [
+        '<Project Sdk="Microsoft.NET.Sdk">',
+        '  <ItemGroup>',
+        '    <PackageReference Include="Microsoft.Data.Sqlite.Core" />',
+        '    <PackageReference Include="SQLitePCLRaw.bundle_zetetic" />',
+        '    <PackageReference Include="System.Security.Cryptography.ProtectedData" />',
+        '  </ItemGroup>',
+        '</Project>',
+        '',
+      ].join('\n'),
+    }),
+  },
+  mongodb: {
+    profile: { ecosystems: ['mongodb'], topology: 'hosted-db' },
+    files: () => template('mongodb', { 'collections.ts': 'src/db/collections.ts', 'atlas.tf': 'infra/atlas.tf' }),
+  },
+};
+
+/**
+ * @param {Profile} profile
+ * @param {Record<string, string>} files
+ * @returns {Promise<Map<string, string>>} rule id to status, for the database rules of the profile
+ */
+async function measure(profile, files) {
+  const rules = selectRules(registry, profile).filter((rule) => isDatabaseRule(rule.id));
+  const ctx = {
+    fs: createMemoryFs(files),
+    eslint: { printConfig: () => Promise.resolve({ ok: /** @type {const} */ (false), error: 'n/a' }) },
+    now: new Date('2026-12-03'),
+  };
+  return new Map((await runRules(rules, [], ctx)).map((result) => [result.rule.id, result.status]));
+}
+
+/** @param {Profile} profile */
+const selected = (profile) => selectRules(registry, profile).map((rule) => rule.id);
+
+describe('database rules (ADR 0009)', () => {
+  const rules = registry.filter((rule) => isDatabaseRule(rule.id));
+
+  it('start as proposed and say how to fix them (ADR 0004)', () => {
+    assert.ok(rules.length >= 25);
+    for (const rule of rules) {
+      assert.equal(rule.level, 'proposed', rule.id);
+      assert.ok((rule.hint ?? '').length > 0, `${rule.id} has no hint`);
+    }
+  });
+
+  it('keep manual checks to the two that cannot be read from a repository', () => {
+    const manual = rules.filter((rule) => rule.checks.every((check) => check.type === 'manual')).map((rule) => rule.id);
+    assert.deepEqual(manual, ['DB-011', 'PG-005']);
+  });
+
+  it('leave DB-001..007 at their levels and on postgres / hosted-db', () => {
+    const old = registry.filter((rule) => /^DB-00[1-7]$/.test(rule.id));
+    assert.deepEqual(old.map((rule) => rule.level), ['must', 'must', 'must', 'should', 'should', 'should', 'should']);
+    for (const rule of old) {
+      assert.deepEqual(rule.ecosystems, ['postgres'], rule.id);
+      assert.deepEqual(rule.topologies, ['hosted-db'], rule.id);
+    }
+  });
+
+  it('give a SQLCipher project the SQLite rules even when it declares only sqlcipher', () => {
+    const ids = selected({ ecosystems: ['sqlcipher'], topology: 'local-only' });
+    assert.ok(ids.includes('SQLT-001') && ids.includes('SQLC-001') && ids.includes('DB-008'));
+    assert.ok(!selected({ ecosystems: ['sqlite'], topology: 'local-only' }).some((id) => id.startsWith('SQLC-')));
+  });
+
+  it('keep the Supabase rules and the Atlas rules on hosted-db only', () => {
+    assert.ok(!selected({ ecosystems: ['sqlite'], topology: 'hosted-db' }).some((id) => /^DB-00[1-7]$/.test(id)));
+    const local = selected({ ecosystems: ['mongodb'], topology: 'local-only' });
+    assert.ok(local.includes('MONGO-001') && !local.includes('MONGO-007') && !local.includes('MONGO-008'));
+  });
+
+  for (const [name, project] of Object.entries(projects)) {
+    it(`are all pass or manual for the ${name} project built from templates/`, async () => {
+      const status = await measure(project.profile, project.files());
+      assert.ok(status.size > 0);
+      const bad = [...status].filter(([, value]) => value !== 'pass' && value !== 'manual');
+      assert.deepEqual(bad, []);
+    });
+  }
+
+  /** @type {readonly (readonly [string, string, string, string | RegExp, string])[]} project, rule, file, from, to */
+  const violations = [
+    ['postgres', 'DB-008', 'src/db.ts', "'SELECT id, title FROM public.notes WHERE owner = $1 LIMIT 100', [owner]", '`SELECT id, title FROM public.notes WHERE owner = ${owner}`'],
+    ['postgres', 'DB-009', 'src/db.ts', "process.env['DATABASE_URL']", "'postgresql://app:Tr0ub4dor@db.example.com:5432/app'"],
+    ['postgres', 'DB-010', 'db/migrations/0001_notes.sql', 'create table', 'select 1; --'],
+    ['postgres', 'PG-001', 'src/db.ts', 'rejectUnauthorized: true', 'rejectUnauthorized: false'],
+    ['postgres', 'PG-002', 'db/migrations/0002_roles.sql', "set statement_timeout = '5s'", "set lock_timeout = '5s'"],
+    ['postgres', 'PG-003', 'db/migrations/0002_roles.sql', 'idle_in_transaction_session_timeout', 'lock_timeout'],
+    ['postgres', 'PG-004', 'db/migrations/0002_roles.sql', "set search_path = ''", ''],
+    ['sqlite', 'DB-008', 'src/App/Storage/SqliteDatabase.cs', '"SELECT count(*) FROM notes WHERE owner = $owner;"', '"SELECT count(*) FROM notes WHERE owner = \'" + owner + "\';"'],
+    ['sqlite', 'SQLT-001', 'src/App/Storage/SqliteDatabase.cs', 'PRAGMA foreign_keys = ON;', 'PRAGMA recursive_triggers = ON;'],
+    ['sqlite', 'SQLT-002', 'src/App/Storage/SqliteDatabase.cs', 'PRAGMA journal_mode = WAL;', 'PRAGMA journal_mode = DELETE;'],
+    ['sqlite', 'SQLT-003', 'src/App/Storage/SqliteDatabase.cs', 'PRAGMA busy_timeout = 5000;', 'PRAGMA cache_size = -2000;'],
+    ['sqlite', 'SQLT-004', 'src/App/Storage/schema.sql', ') STRICT;', ');'],
+    ['sqlite', 'SQLT-005', 'src/App/Storage/SqliteDatabase.cs', 'user_version', 'application_id'],
+    ['sqlcipher', 'DB-009', 'src/App/Storage/EncryptedSqliteDatabase.cs', 'DataSource = path,', 'DataSource = "app.db;Password=hunter2",'],
+    ['sqlcipher', 'SQLC-001', 'src/App/Storage/EncryptedSqliteDatabase.cs', 'raw.sqlite3_key(handle, key);', 'raw.sqlite3_key(handle, key);\n        Execute(connection, "PRAGMA key = \'correct horse battery\';");'],
+    ['sqlcipher', 'SQLC-002', 'src/App/Storage/EncryptedSqliteDatabase.cs', 'ProtectedData.', 'Obfuscator.'],
+    ['sqlcipher', 'SQLC-003', 'src/App/Storage/EncryptedSqliteDatabase.cs', 'PRAGMA cipher_memory_security = ON;', 'PRAGMA cipher_memory_security = OFF;'],
+    ['sqlcipher', 'SQLC-004', 'src/App/Storage/EncryptedSqliteDatabase.cs', 'PRAGMA temp_store = MEMORY;', 'PRAGMA temp_store = MEMORY;\n        PRAGMA kdf_iter = 64000;'],
+    ['sqlcipher', 'SQLC-005', 'src/App/Storage/EncryptedSqliteDatabase.cs', 'PRAGMA temp_store = MEMORY;', 'PRAGMA temp_store = FILE;'],
+    ['sqlcipher', 'SQLC-006', 'src/App/App.csproj', 'Microsoft.Data.Sqlite.Core', 'Microsoft.Data.Sqlite'],
+    ['mongodb', 'DB-009', 'src/db/collections.ts', "process.env['MONGODB_URI']", "'mongodb+srv://app:s3cr3tPass@cluster0.example.mongodb.net'"],
+    ['mongodb', 'MONGO-001', 'src/db/collections.ts', "validationAction: 'error'", "validationAction: 'warn'"],
+    ['mongodb', 'MONGO-002', 'src/db/collections.ts', '.find({ owner: { $eq: owner } }', '.find(req.query'],
+    ['mongodb', 'MONGO-003', 'src/db/collections.ts', '.find({ owner: { $eq: owner } }', '.find({ $where: "this.owner == owner" }'],
+    ['mongodb', 'MONGO-004', 'src/db/collections.ts', /timeoutMS|maxTimeMS/g, 'batchSize'],
+    ['mongodb', 'MONGO-005', 'src/db/collections.ts', '.createIndex(', '.listIndexes('],
+    ['mongodb', 'MONGO-006', 'src/db/collections.ts', 'retryWrites: true,', 'retryWrites: true,\n  tlsAllowInvalidCertificates: true,'],
+    ['mongodb', 'MONGO-007', 'infra/atlas.tf', 'cidr_block = var.app_egress_cidr', 'cidr_block = "0.0.0.0/0"'],
+    ['mongodb', 'MONGO-008', 'infra/atlas.tf', 'role_name     = "readWrite"', 'role_name     = "atlasAdmin"'],
+  ];
+
+  for (const [name, id, file, from, to] of violations) {
+    it(`${id} fails when ${file} changes "${String(from).slice(0, 40)}"`, async () => {
+      const project = projects[name];
+      if (project === undefined) assert.fail(`no project ${name}`);
+      const files = project.files();
+      const text = files[file];
+      const found = typeof from === 'string' ? text?.includes(from) : text !== undefined && from.test(text);
+      if (text === undefined || found !== true) assert.fail(`fixture ${file} does not contain ${String(from)}`);
+      // A string replaces every occurrence, a /g expression every match.
+      files[file] = typeof from === 'string' ? text.replaceAll(from, to) : text.replace(from, to);
+      assert.equal((await measure(project.profile, files)).get(id), 'fail');
+    });
+  }
+});
+
+describe('DB-008 and the string-building patterns', () => {
+  const profile = /** @type {Profile} */ ({ ecosystems: ['postgres', 'sqlite'], topology: 'hosted-db' });
+  /** @param {string} file @param {string} text */
+  const db008 = async (file, text) => (await measure(profile, { 'src/index.ts': 'export {};\n', [file]: text })).get('DB-008');
+
+  /** @type {readonly (readonly [string, string])[]} */
+  const injectable = [
+    ['src/a.ts', 'await db.query(`SELECT * FROM notes WHERE owner = ${owner}`);'],
+    ['src/a.ts', 'await sql.unsafe(`delete from notes where id = ${id}`);'],
+    ['src/A.java', 'stmt.executeQuery("SELECT * FROM notes WHERE owner = \'" + owner + "\'");'],
+    ['app/a.py', 'cur.execute(f"SELECT * FROM notes WHERE owner = \'{owner}\'")'],
+    ['app/a.py', 'cur.execute("SELECT * FROM notes WHERE owner = %s" % owner)'],
+    ['app/a.py', 'cur.execute("""\n  UPDATE notes SET title = \'{}\'\n""".format(title))'],
+    ['src/A.cs', 'conn.Query<Note>($"SELECT * FROM notes WHERE owner = {owner}");'],
+    ['src/A.cs', 'db.Database.ExecuteSqlRaw($"DELETE FROM notes WHERE id = {id}");'],
+    ['src/A.kt', 'db.rawQuery("SELECT * FROM notes WHERE owner = $owner", null)'],
+    ['Sources/A.swift', 'try db.execute(sql: "DELETE FROM notes WHERE id = \\(id)")'],
+    ['cmd/a.go', 'db.Query(fmt.Sprintf("SELECT * FROM notes WHERE owner = %s", owner))'],
+  ];
+  for (const [file, text] of injectable) {
+    it(`fails on ${text.slice(0, 60)}`, async () => {
+      assert.equal(await db008(file, text), 'fail');
+    });
+  }
+
+  /** @type {readonly (readonly [string, string])[]} */
+  const bound = [
+    ['src/a.ts', 'await sql`SELECT * FROM notes WHERE owner = ${owner}`;'],
+    ['src/a.ts', 'await prisma.$queryRaw`SELECT * FROM notes WHERE owner = ${owner}`;'],
+    ['src/a.ts', "await db.query('SELECT * FROM notes WHERE owner = $1', [owner]);"],
+    ['src/a.ts', 'const label = "Select a file from " + folder;'],
+    ['src/A.cs', 'db.Notes.FromSql($"SELECT * FROM notes WHERE owner = {owner}");'],
+    ['src/A.cs', 'await db.Database.ExecuteSqlAsync($"DELETE FROM notes WHERE id = {id}");'],
+    ['app/a.py', 'cur.execute("SELECT * FROM notes WHERE owner = %s", (owner,))'],
+    ['src/A.kt', '@Query("SELECT * FROM notes WHERE owner = :owner")'],
+    ['Sources/A.swift', 'try SQLRequest<Note>("SELECT * FROM notes WHERE owner = \\(owner)").fetchAll(db)'],
+    ['test/a.test.ts', 'await db.query(`DELETE FROM ${table}`);'],
+  ];
+  for (const [file, text] of bound) {
+    it(`passes ${text.slice(0, 60)}`, async () => {
+      assert.equal(await db008(file, text), 'pass');
+    });
+  }
+});
+
+describe('placeholders and local databases', () => {
+  /** @type {readonly (readonly [string, string, string, string])[]} rule, file, text, expected */
+  const cases = [
+    ['DB-009', 'docker-compose.yml', 'DATABASE_URL: postgres://postgres:postgres@localhost:5432/app', 'pass'],
+    ['DB-009', 'src/a.ts', 'const url = `postgres://app:${process.env.PGPASSWORD}@db.example.com/app`;', 'pass'],
+    ['DB-009', 'appsettings.json', '{ "Db": "Host=db.example.com;Username=app;Password=Pr0duction!" }', 'fail'],
+    ['DB-009', 'src/Db.cs', 'new SqliteConnectionStringBuilder { DataSource = path, Password = password }', 'pass'],
+    ['PG-001', '.github/workflows/ci.yml', 'DATABASE_URL: postgres://postgres@localhost:5432/test?sslmode=disable', 'pass'],
+    ['PG-001', 'src/Db.cs', 'var cs = "Host=localhost;SSL Mode=Disable";', 'pass'],
+    ['PG-001', 'src/db.ts', "const url = 'postgres://app@db.example.com/app?sslmode=require';", 'fail'],
+    ['PG-001', 'src/Db.cs', 'var cs = "Host=db.example.com;SSL Mode=Prefer";', 'fail'],
+    ['MONGO-002', 'src/a.ts', 'await notes.find({ owner: { $eq: String(req.query.owner) } }).toArray();', 'pass'],
+    ['MONGO-002', 'src/a.ts', 'await notes.find({ ...req.body, deleted: false }).toArray();', 'fail'],
+    ['MONGO-007', 'infra/net.tf', 'resource "aws_network_acl_rule" "out" {\n  cidr_block = "0.0.0.0/0"\n}', 'pass'],
+    ['MONGO-006', 'compose.yml', 'MONGODB_URI: mongodb://localhost:27017/app?tls=false', 'pass'],
+    ['MONGO-006', 'src/a.ts', "const uri = 'mongodb://db.example.com:27017/app?tls=false';", 'fail'],
+  ];
+  const profile = /** @type {Profile} */ ({ ecosystems: ['postgres', 'sqlite', 'mongodb'], topology: 'hosted-db' });
+
+  for (const [id, file, text, expected] of cases) {
+    it(`${id} is ${expected} for ${text.slice(0, 60)}`, async () => {
+      // A source file keeps every check of the rule measurable, so a pass is not just "nothing to search".
+      const files = { 'src/index.ts': 'export {};\n', [file]: text };
+      assert.equal((await measure(profile, files)).get(id), expected);
+    });
+  }
+});

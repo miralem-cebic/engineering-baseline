@@ -150,5 +150,429 @@
         ]
       }
     ]
+  },
+  {
+    "id": "DB-008",
+    "title": "SQL is never built from strings",
+    "rationale": "A value spliced into SQL text is code the database runs: one quote in a name, a search box or an imported file turns into injection. Bound parameters keep data and code apart in every driver, and tagged-template or interpolation APIs that bind (postgres.js sql``, Prisma $queryRaw``, EF Core FromSql($\"...\"), GRDB literals) are the same thing with nicer syntax. This is the top defense in the OWASP SQL Injection Prevention Cheat Sheet.",
+    "level": "proposed",
+    "since": "0.3.0",
+    "ecosystems": [
+      "postgres",
+      "sqlite",
+      "sqlcipher"
+    ],
+    "checks": [
+      {
+        "type": "repo-not-contains",
+        "dirs": [
+          "."
+        ],
+        "exts": [
+          ".ts",
+          ".tsx",
+          ".mts",
+          ".cts",
+          ".js",
+          ".jsx",
+          ".mjs",
+          ".cjs"
+        ],
+        "pattern": "(?<![\\w$.)\\]])`\\s*(?:SELECT\\b[^`]*?\\bFROM|select\\b[^`]*?\\bfrom|INSERT\\s+INTO|insert\\s+into|UPDATE\\s+[\\w.\"]+\\s+SET|update\\s+[\\w.\"]+\\s+set|DELETE\\s+FROM|delete\\s+from|WITH\\s+\\w+\\s+AS\\s*\\(|with\\s+\\w+\\s+as\\s*\\()\\b[^`]*\\$\\{",
+        "exclude": [
+          "(^|\\/)(?:[Tt]ests?|__tests__|__mocks__|[Ss]pecs?|e2e|[Ff]ixtures|testdata|androidTest)\\/",
+          "(^|\\/)[^/]+\\.Tests?\\/",
+          "\\.(?:test|spec)\\.[cm]?[jt]sx?$",
+          "(^|\\/)test_[^/]*\\.py$",
+          "_test\\.(?:py|go)$",
+          "Tests?\\.(?:cs|kt|java|swift)$"
+        ]
+      },
+      {
+        "type": "repo-not-contains",
+        "dirs": [
+          "."
+        ],
+        "exts": [
+          ".ts",
+          ".tsx",
+          ".mts",
+          ".cts",
+          ".js",
+          ".jsx",
+          ".mjs",
+          ".cjs",
+          ".py",
+          ".cs",
+          ".kt",
+          ".kts",
+          ".java",
+          ".swift",
+          ".go",
+          ".rs",
+          ".dart"
+        ],
+        "pattern": "([\"'])\\s*(?:SELECT\\b(?:(?!\\1)[^\\n])*?\\bFROM|select\\b(?:(?!\\1)[^\\n])*?\\bfrom|INSERT\\s+INTO|insert\\s+into|UPDATE\\s+[\\w.\"]+\\s+SET|update\\s+[\\w.\"]+\\s+set|DELETE\\s+FROM|delete\\s+from|WITH\\s+\\w+\\s+AS\\s*\\(|with\\s+\\w+\\s+as\\s*\\()\\b(?:(?!\\1)[^\\n])*\\1\\s*(?:\\+\\s*[\\w$(]|%\\s*[\\w(]|\\.format\\s*\\()",
+        "exclude": [
+          "(^|\\/)(?:[Tt]ests?|__tests__|__mocks__|[Ss]pecs?|e2e|[Ff]ixtures|testdata|androidTest)\\/",
+          "(^|\\/)[^/]+\\.Tests?\\/",
+          "\\.(?:test|spec)\\.[cm]?[jt]sx?$",
+          "(^|\\/)test_[^/]*\\.py$",
+          "_test\\.(?:py|go)$",
+          "Tests?\\.(?:cs|kt|java|swift)$"
+        ]
+      },
+      {
+        "type": "repo-not-contains",
+        "dirs": [
+          "."
+        ],
+        "exts": [
+          ".ts",
+          ".tsx",
+          ".mts",
+          ".cts",
+          ".js",
+          ".jsx",
+          ".mjs",
+          ".cjs",
+          ".py",
+          ".cs",
+          ".kt",
+          ".kts",
+          ".java",
+          ".swift",
+          ".go",
+          ".rs",
+          ".dart"
+        ],
+        "pattern": "\\b(?:Sprintf|[Ff]ormat)\\s*\\(\\s*(?:[\\w.]+\\s*,\\s*)?[$@]*\"\\s*(?:SELECT\\b[^\"]*?\\bFROM|select\\b[^\"]*?\\bfrom|INSERT\\s+INTO|insert\\s+into|UPDATE\\s+[\\w.\"]+\\s+SET|update\\s+[\\w.\"]+\\s+set|DELETE\\s+FROM|delete\\s+from|WITH\\s+\\w+\\s+AS\\s*\\(|with\\s+\\w+\\s+as\\s*\\()\\b",
+        "exclude": [
+          "(^|\\/)(?:[Tt]ests?|__tests__|__mocks__|[Ss]pecs?|e2e|[Ff]ixtures|testdata|androidTest)\\/",
+          "(^|\\/)[^/]+\\.Tests?\\/",
+          "\\.(?:test|spec)\\.[cm]?[jt]sx?$",
+          "(^|\\/)test_[^/]*\\.py$",
+          "_test\\.(?:py|go)$",
+          "Tests?\\.(?:cs|kt|java|swift)$"
+        ]
+      },
+      {
+        "type": "repo-not-contains",
+        "dirs": [
+          "."
+        ],
+        "exts": [
+          ".py"
+        ],
+        "pattern": "\\b(?:[rRbB]?[fF]|[fF][rRbB])(\"\"\"|'''|\"|')\\s*(?:SELECT\\b(?:(?!\\1)[\\s\\S])*?\\bFROM|select\\b(?:(?!\\1)[\\s\\S])*?\\bfrom|INSERT\\s+INTO|insert\\s+into|UPDATE\\s+[\\w.\"]+\\s+SET|update\\s+[\\w.\"]+\\s+set|DELETE\\s+FROM|delete\\s+from|WITH\\s+\\w+\\s+AS\\s*\\(|with\\s+\\w+\\s+as\\s*\\()\\b(?:(?!\\1)[\\s\\S])*?\\{(?!\\{)",
+        "exclude": [
+          "(^|\\/)(?:[Tt]ests?|__tests__|__mocks__|[Ss]pecs?|e2e|[Ff]ixtures|testdata|androidTest)\\/",
+          "(^|\\/)[^/]+\\.Tests?\\/",
+          "\\.(?:test|spec)\\.[cm]?[jt]sx?$",
+          "(^|\\/)test_[^/]*\\.py$",
+          "_test\\.(?:py|go)$",
+          "Tests?\\.(?:cs|kt|java|swift)$"
+        ]
+      },
+      {
+        "type": "repo-not-contains",
+        "dirs": [
+          "."
+        ],
+        "exts": [
+          ".py"
+        ],
+        "pattern": "(\"\"\"|''')\\s*(?:SELECT\\b(?:(?!\\1)[\\s\\S])*?\\bFROM|select\\b(?:(?!\\1)[\\s\\S])*?\\bfrom|INSERT\\s+INTO|insert\\s+into|UPDATE\\s+[\\w.\"]+\\s+SET|update\\s+[\\w.\"]+\\s+set|DELETE\\s+FROM|delete\\s+from|WITH\\s+\\w+\\s+AS\\s*\\(|with\\s+\\w+\\s+as\\s*\\()\\b(?:(?!\\1)[\\s\\S])*?\\1\\s*(?:%\\s*[\\w(]|\\.format\\s*\\()",
+        "exclude": [
+          "(^|\\/)(?:[Tt]ests?|__tests__|__mocks__|[Ss]pecs?|e2e|[Ff]ixtures|testdata|androidTest)\\/",
+          "(^|\\/)[^/]+\\.Tests?\\/",
+          "\\.(?:test|spec)\\.[cm]?[jt]sx?$",
+          "(^|\\/)test_[^/]*\\.py$",
+          "_test\\.(?:py|go)$",
+          "Tests?\\.(?:cs|kt|java|swift)$"
+        ]
+      },
+      {
+        "type": "repo-not-contains",
+        "dirs": [
+          "."
+        ],
+        "exts": [
+          ".cs"
+        ],
+        "pattern": "(?<!\\b(?:FromSql|FromSqlInterpolated|ExecuteSql|ExecuteSqlAsync|ExecuteSqlInterpolated|ExecuteSqlInterpolatedAsync|SqlQuery)(?:<[^<>()]*>)?\\(\\s*)(?:\\$+@?|@\\$+)\"+\\s*(?:SELECT\\b[^\"]*?\\bFROM|select\\b[^\"]*?\\bfrom|INSERT\\s+INTO|insert\\s+into|UPDATE\\s+[\\w.\"]+\\s+SET|update\\s+[\\w.\"]+\\s+set|DELETE\\s+FROM|delete\\s+from|WITH\\s+\\w+\\s+AS\\s*\\(|with\\s+\\w+\\s+as\\s*\\()\\b[^\"]*\\{(?!\\{)",
+        "exclude": [
+          "(^|\\/)(?:[Tt]ests?|__tests__|__mocks__|[Ss]pecs?|e2e|[Ff]ixtures|testdata|androidTest)\\/",
+          "(^|\\/)[^/]+\\.Tests?\\/",
+          "\\.(?:test|spec)\\.[cm]?[jt]sx?$",
+          "(^|\\/)test_[^/]*\\.py$",
+          "_test\\.(?:py|go)$",
+          "Tests?\\.(?:cs|kt|java|swift)$"
+        ]
+      },
+      {
+        "type": "repo-not-contains",
+        "dirs": [
+          "."
+        ],
+        "exts": [
+          ".kt",
+          ".kts"
+        ],
+        "pattern": "\"\\s*(?:SELECT\\b[^\"]*?\\bFROM|select\\b[^\"]*?\\bfrom|INSERT\\s+INTO|insert\\s+into|UPDATE\\s+[\\w.\"]+\\s+SET|update\\s+[\\w.\"]+\\s+set|DELETE\\s+FROM|delete\\s+from|WITH\\s+\\w+\\s+AS\\s*\\(|with\\s+\\w+\\s+as\\s*\\()\\b[^\"]*\\$\\{?[A-Za-z_]",
+        "exclude": [
+          "(^|\\/)(?:[Tt]ests?|__tests__|__mocks__|[Ss]pecs?|e2e|[Ff]ixtures|testdata|androidTest)\\/",
+          "(^|\\/)[^/]+\\.Tests?\\/",
+          "\\.(?:test|spec)\\.[cm]?[jt]sx?$",
+          "(^|\\/)test_[^/]*\\.py$",
+          "_test\\.(?:py|go)$",
+          "Tests?\\.(?:cs|kt|java|swift)$"
+        ]
+      },
+      {
+        "type": "repo-not-contains",
+        "dirs": [
+          "."
+        ],
+        "exts": [
+          ".swift"
+        ],
+        "pattern": "(?<!(?:\\bliteral:|\\bSQLRequest(?:<[^<>()]*>)?\\(|\\bSQL\\()\\s*)\"\\s*(?:SELECT\\b[^\"]*?\\bFROM|select\\b[^\"]*?\\bfrom|INSERT\\s+INTO|insert\\s+into|UPDATE\\s+[\\w.\"]+\\s+SET|update\\s+[\\w.\"]+\\s+set|DELETE\\s+FROM|delete\\s+from|WITH\\s+\\w+\\s+AS\\s*\\(|with\\s+\\w+\\s+as\\s*\\()\\b[^\"]*\\\\\\(",
+        "exclude": [
+          "(^|\\/)(?:[Tt]ests?|__tests__|__mocks__|[Ss]pecs?|e2e|[Ff]ixtures|testdata|androidTest)\\/",
+          "(^|\\/)[^/]+\\.Tests?\\/",
+          "\\.(?:test|spec)\\.[cm]?[jt]sx?$",
+          "(^|\\/)test_[^/]*\\.py$",
+          "_test\\.(?:py|go)$",
+          "Tests?\\.(?:cs|kt|java|swift)$"
+        ]
+      }
+    ],
+    "hint": "Pass values as parameters ($1, ?, @name, :name) or through an API that binds template holes (postgres.js and Drizzle sql``, Prisma $queryRaw``, EF Core FromSql/ExecuteSql with $\"...\", GRDB SQL literals). Identifiers come from an allow-list and are quoted by the driver (pg-format %I, quote_ident). Tests and fixtures are not searched."
+  },
+  {
+    "id": "DB-009",
+    "title": "Connection strings in the repository carry no credentials",
+    "rationale": "A password in a committed connection string is readable by everyone with repository access and stays in the history after it is removed, so rotating it is the only fix. It also ties every environment to one account. Credentials belong in the environment or a secret store (OWASP Secrets Management Cheat Sheet); SQLCipher keys in a Microsoft.Data.Sqlite Password= keyword are covered too.",
+    "level": "proposed",
+    "since": "0.3.0",
+    "ecosystems": [
+      "postgres",
+      "sqlite",
+      "sqlcipher",
+      "mongodb"
+    ],
+    "checks": [
+      {
+        "type": "repo-not-contains",
+        "dirs": [
+          "."
+        ],
+        "exts": [
+          ".ts",
+          ".tsx",
+          ".mts",
+          ".cts",
+          ".js",
+          ".jsx",
+          ".mjs",
+          ".cjs",
+          ".py",
+          ".cs",
+          ".kt",
+          ".kts",
+          ".java",
+          ".swift",
+          ".go",
+          ".rs",
+          ".dart",
+          ".json",
+          ".yml",
+          ".yaml",
+          ".toml",
+          ".xml",
+          ".config",
+          ".properties",
+          ".ini",
+          ".tf",
+          "Dockerfile",
+          ".sh",
+          ".ps1",
+          ".sql"
+        ],
+        "pattern": "\\b(?:postgres(?:ql)?|mongodb(?:\\+srv)?):\\/\\/[^\\s:/@\"'`]+:(?![^\\s@\"'`]*(?:[$<{]|%s|%\\())(?!(?:password|pass|secret|\\*+|x{3,})@)[^\\s/@\"'`]+@(?!localhost\\b|127\\.0\\.0\\.1\\b|\\[::1\\])",
+        "flags": "i",
+        "exclude": [
+          "(^|\\/)(?:[Tt]ests?|__tests__|__mocks__|[Ss]pecs?|e2e|[Ff]ixtures|testdata|androidTest)\\/",
+          "(^|\\/)[^/]+\\.Tests?\\/",
+          "\\.(?:test|spec)\\.[cm]?[jt]sx?$",
+          "(^|\\/)test_[^/]*\\.py$",
+          "_test\\.(?:py|go)$",
+          "Tests?\\.(?:cs|kt|java|swift)$"
+        ]
+      },
+      {
+        "type": "repo-not-contains",
+        "dirs": [
+          "."
+        ],
+        "exts": [
+          ".ts",
+          ".tsx",
+          ".mts",
+          ".cts",
+          ".js",
+          ".jsx",
+          ".mjs",
+          ".cjs",
+          ".py",
+          ".cs",
+          ".kt",
+          ".kts",
+          ".java",
+          ".swift",
+          ".go",
+          ".rs",
+          ".dart",
+          ".json",
+          ".yml",
+          ".yaml",
+          ".toml",
+          ".xml",
+          ".config",
+          ".properties",
+          ".ini",
+          ".tf",
+          "Dockerfile"
+        ],
+        "pattern": "[;\"'`][ \\t]*(?:Password|Pwd)[ \\t]*=[ \\t]*(?!\\*+[;\"'`])[^;\"'`{$<%\\s]",
+        "flags": "i",
+        "exclude": [
+          "(^|\\/)(?:[Tt]ests?|__tests__|__mocks__|[Ss]pecs?|e2e|[Ff]ixtures|testdata|androidTest)\\/",
+          "(^|\\/)[^/]+\\.Tests?\\/",
+          "\\.(?:test|spec)\\.[cm]?[jt]sx?$",
+          "(^|\\/)test_[^/]*\\.py$",
+          "_test\\.(?:py|go)$",
+          "Tests?\\.(?:cs|kt|java|swift)$"
+        ]
+      },
+      {
+        "type": "repo-not-contains",
+        "dirs": [
+          "."
+        ],
+        "exts": [
+          ".ts",
+          ".tsx",
+          ".mts",
+          ".cts",
+          ".js",
+          ".jsx",
+          ".mjs",
+          ".cjs",
+          ".py",
+          ".cs",
+          ".kt",
+          ".kts",
+          ".java",
+          ".swift",
+          ".go",
+          ".rs",
+          ".dart",
+          ".json",
+          ".yml",
+          ".yaml",
+          ".toml",
+          ".xml",
+          ".config",
+          ".properties",
+          ".ini",
+          ".tf",
+          "Dockerfile",
+          ".sh",
+          ".ps1"
+        ],
+        "pattern": "[?&](?:password|pwd)=(?![$<{]|%s)[^&\\s\"'`]+",
+        "flags": "i",
+        "exclude": [
+          "(^|\\/)(?:[Tt]ests?|__tests__|__mocks__|[Ss]pecs?|e2e|[Ff]ixtures|testdata|androidTest)\\/",
+          "(^|\\/)[^/]+\\.Tests?\\/",
+          "\\.(?:test|spec)\\.[cm]?[jt]sx?$",
+          "(^|\\/)test_[^/]*\\.py$",
+          "_test\\.(?:py|go)$",
+          "Tests?\\.(?:cs|kt|java|swift)$"
+        ]
+      }
+    ],
+    "hint": "Read the connection string or its password from the environment or a secret store (Key Vault, AWS Secrets Manager, Doppler, the platform settings) and keep only placeholders in the repository. A credential that was committed is rotated, not just deleted. Local throwaway databases on localhost and test folders are not searched."
+  },
+  {
+    "id": "DB-010",
+    "title": "The schema is created by code in the repository",
+    "rationale": "A table created by hand in a console exists in one database only: it cannot be reviewed, reproduced for a test or a new environment, or applied to the databases already on users' devices. When the schema lives next to the code, every change goes through review and the same history as the code that uses it.",
+    "level": "proposed",
+    "since": "0.3.0",
+    "ecosystems": [
+      "postgres",
+      "sqlite",
+      "sqlcipher"
+    ],
+    "checks": [
+      {
+        "type": "repo-contains",
+        "dirs": [
+          "."
+        ],
+        "exts": [
+          ".ts",
+          ".tsx",
+          ".mts",
+          ".cts",
+          ".js",
+          ".jsx",
+          ".mjs",
+          ".cjs",
+          ".py",
+          ".cs",
+          ".kt",
+          ".kts",
+          ".java",
+          ".swift",
+          ".go",
+          ".rs",
+          ".dart",
+          ".sql",
+          ".xml",
+          ".yml",
+          ".yaml",
+          ".json"
+        ],
+        "pattern": "\\bcreate\\s+(?:temp(?:orary)?\\s+)?table\\b|\\bcreate_?table\\s*\\(|\\bCreateModel\\s*\\(|<createTable\\b|\\bcreate\\s*\\(\\s*table\\s*:",
+        "flags": "i"
+      }
+    ],
+    "hint": "Keep DDL in versioned migrations in the repository: .sql files (Supabase, Flyway, dbmate, Prisma and Drizzle output) or a migration framework (EF Core migrationBuilder.CreateTable, Alembic op.create_table, Django, Knex, GRDB DatabaseMigrator). DB-002 additionally checks the numbering of Supabase migrations."
+  },
+  {
+    "id": "DB-011",
+    "title": "Restores from backup are tested",
+    "rationale": "A backup that was never restored is a hope, not a backup: missing permissions, a wrong region, an expired retention window or an encryption key nobody has turns up only on the day it is needed. Only a timed restore proves the recovery point and recovery time the service promises.",
+    "level": "proposed",
+    "since": "0.3.0",
+    "ecosystems": [
+      "postgres",
+      "sqlite",
+      "sqlcipher",
+      "mongodb"
+    ],
+    "topologies": [
+      "hosted-db"
+    ],
+    "checks": [
+      {
+        "type": "manual"
+      }
+    ],
+    "hint": "Restore the latest backup or a point in time into a scratch database on a schedule (at least quarterly), run a smoke query, record how long it took, and write the steps down next to the runbook. Managed services (Supabase PITR, Atlas Cloud Backup, Azure, RDS) restore to a new instance."
   }
 ]

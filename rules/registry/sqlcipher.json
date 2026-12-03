@@ -1,0 +1,299 @@
+[
+  {
+    "id": "SQLC-001",
+    "title": "The encryption key is not in the source",
+    "rationale": "A key compiled into the app is in every copy of the binary and in the repository history; anyone who has either can decrypt every user's database, and the encryption protects nothing. Device-bound keys also make a copied database file useless on another machine.",
+    "level": "proposed",
+    "since": "0.3.0",
+    "ecosystems": [
+      "sqlcipher"
+    ],
+    "checks": [
+      {
+        "type": "repo-not-contains",
+        "dirs": [
+          "."
+        ],
+        "exts": [
+          ".ts",
+          ".tsx",
+          ".mts",
+          ".cts",
+          ".js",
+          ".jsx",
+          ".mjs",
+          ".cjs",
+          ".py",
+          ".cs",
+          ".kt",
+          ".kts",
+          ".java",
+          ".swift",
+          ".go",
+          ".rs",
+          ".dart",
+          ".c",
+          ".cc",
+          ".cpp",
+          ".h",
+          ".m",
+          ".mm",
+          ".sql"
+        ],
+        "pattern": "PRAGMA\\s+(?:re)?key\\s*=\\s*[\"'](?:x')?[^\"'\\s$\\\\{%+?]{4,}|\\busePassphrase\\s*\\(\\s*\"|\\bsqlite3_(?:re)?key(?:_v2)?\\s*\\([^)\\n]*\"|\\b(?:SupportFactory|SupportOpenHelperFactory)\\s*\\(\\s*(?:SQLiteDatabase\\.getBytes\\s*\\(\\s*)?\"",
+        "flags": "i",
+        "exclude": [
+          "(^|\\/)(?:[Tt]ests?|__tests__|__mocks__|[Ss]pecs?|e2e|[Ff]ixtures|testdata|androidTest)\\/",
+          "(^|\\/)[^/]+\\.Tests?\\/",
+          "\\.(?:test|spec)\\.[cm]?[jt]sx?$",
+          "(^|\\/)test_[^/]*\\.py$",
+          "_test\\.(?:py|go)$",
+          "Tests?\\.(?:cs|kt|java|swift)$"
+        ]
+      }
+    ],
+    "hint": "Generate a random 256-bit key on first start and keep it in the OS key store (SQLC-002); pass it as bytes (sqlite3_key, SupportOpenHelperFactory(byte[])) and wipe the buffer afterwards. Connection-string passwords (Password=) are covered by DB-009. Tests and fixtures are not searched."
+  },
+  {
+    "id": "SQLC-002",
+    "title": "The key is kept in the OS key store",
+    "rationale": "The key has to be stored somewhere on the device. The OS key store (Keychain, Android Keystore, Windows DPAPI, the Secret Service on Linux) binds it to the user or the hardware and keeps it out of backups and other apps; a key in a file or preference next to the database sits right beside what it protects.",
+    "level": "proposed",
+    "since": "0.3.0",
+    "ecosystems": [
+      "sqlcipher"
+    ],
+    "checks": [
+      {
+        "type": "repo-contains",
+        "dirs": [
+          "."
+        ],
+        "exts": [
+          ".ts",
+          ".tsx",
+          ".mts",
+          ".cts",
+          ".js",
+          ".jsx",
+          ".mjs",
+          ".cjs",
+          ".py",
+          ".cs",
+          ".kt",
+          ".kts",
+          ".java",
+          ".swift",
+          ".go",
+          ".rs",
+          ".dart",
+          ".c",
+          ".cc",
+          ".cpp",
+          ".h",
+          ".m",
+          ".mm"
+        ],
+        "pattern": "\\bKeychain|\\bSecItem(?:CopyMatching|Add|Update)\\b|\\bAndroidKeyStore\\b|\\bKeyStore\\.getInstance\\b|\\bProtectedData\\.(?:Protect|Unprotect)\\b|\\bPasswordVault\\b|\\bCredRead\\w*\\b|\\bEncryptedSharedPreferences\\b|\\bsafeStorage\\b|\\bkeytar\\b|\\bkeyring\\b|flutter_secure_storage|expo-secure-store|react-native-keychain|\\blibsecret\\b"
+      }
+    ],
+    "hint": "Apple: Keychain (SecItemAdd, kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly); Android: a Keystore key that wraps the database key; Windows: ProtectedData (DPAPI, CurrentUser); Electron: safeStorage; Python: keyring (templates/sqlcipher/EncryptedSqliteDatabase.cs)."
+  },
+  {
+    "id": "SQLC-003",
+    "title": "Memory security is on",
+    "rationale": "SQLCipher wipes only its own crypto buffers by default; decrypted pages and query results stay in freed heap memory, where a crash dump, swap file or memory scraper can read them. PRAGMA cipher_memory_security = ON zeroes and locks all memory the library allocates. It is off by default because it costs speed (SQLCipher API).",
+    "level": "proposed",
+    "since": "0.3.0",
+    "ecosystems": [
+      "sqlcipher"
+    ],
+    "checks": [
+      {
+        "type": "repo-contains",
+        "dirs": [
+          "."
+        ],
+        "exts": [
+          ".ts",
+          ".tsx",
+          ".mts",
+          ".cts",
+          ".js",
+          ".jsx",
+          ".mjs",
+          ".cjs",
+          ".py",
+          ".cs",
+          ".kt",
+          ".kts",
+          ".java",
+          ".swift",
+          ".go",
+          ".rs",
+          ".dart",
+          ".c",
+          ".cc",
+          ".cpp",
+          ".h",
+          ".m",
+          ".mm",
+          ".sql"
+        ],
+        "pattern": "\\bcipher_memory_security['\"]?\\s*[=:(,]\\s*['\"]?(?:on|1|true)\\b",
+        "flags": "i"
+      }
+    ],
+    "hint": "Run PRAGMA cipher_memory_security = ON right after keying the connection (templates/sqlcipher/EncryptedSqliteDatabase.cs). Measure the cost; if it is too high for a hot path, waive the rule with the numbers."
+  },
+  {
+    "id": "SQLC-004",
+    "title": "Cipher settings are not weakened",
+    "rationale": "SQLCipher 4 defaults to 256,000 PBKDF2-HMAC-SHA512 iterations and a per-page HMAC. Lowering kdf_iter, switching HMAC off, falling back to SHA1 or running in SQLCipher 1-3 compatibility mode makes brute force cheaper and tampering undetectable. Old databases are upgraded with PRAGMA cipher_migrate instead (SQLCipher API).",
+    "level": "proposed",
+    "since": "0.3.0",
+    "ecosystems": [
+      "sqlcipher"
+    ],
+    "checks": [
+      {
+        "type": "repo-not-contains",
+        "dirs": [
+          "."
+        ],
+        "exts": [
+          ".ts",
+          ".tsx",
+          ".mts",
+          ".cts",
+          ".js",
+          ".jsx",
+          ".mjs",
+          ".cjs",
+          ".py",
+          ".cs",
+          ".kt",
+          ".kts",
+          ".java",
+          ".swift",
+          ".go",
+          ".rs",
+          ".dart",
+          ".c",
+          ".cc",
+          ".cpp",
+          ".h",
+          ".m",
+          ".mm",
+          ".sql"
+        ],
+        "pattern": "\\b(?:cipher_default_)?kdf_iter['\"]?\\s*[=:(,]\\s*['\"]?(?:\\d{1,5}|1\\d{5}|2[0-4]\\d{4}|25[0-5]\\d{3})\\b|\\bcipher_(?:default_)?compatibility['\"]?\\s*[=:(,]\\s*['\"]?[1-3]\\b|\\bcipher_(?:default_)?use_hmac['\"]?\\s*[=:(,]\\s*['\"]?(?:off|0|false|no)\\b|\\bcipher_(?:default_)?(?:hmac|kdf)_algorithm['\"]?\\s*[=:(,]\\s*['\"]?(?:PBKDF2_)?HMAC_SHA1\\b",
+        "flags": "i",
+        "exclude": [
+          "(^|\\/)(?:[Tt]ests?|__tests__|__mocks__|[Ss]pecs?|e2e|[Ff]ixtures|testdata|androidTest)\\/",
+          "(^|\\/)[^/]+\\.Tests?\\/",
+          "\\.(?:test|spec)\\.[cm]?[jt]sx?$",
+          "(^|\\/)test_[^/]*\\.py$",
+          "_test\\.(?:py|go)$",
+          "Tests?\\.(?:cs|kt|java|swift)$"
+        ]
+      }
+    ],
+    "hint": "Remove the overrides and keep the SQLCipher 4 defaults; open legacy files once with PRAGMA cipher_migrate. A raw 256-bit key (x'...') skips the KDF legitimately and is not affected."
+  },
+  {
+    "id": "SQLC-005",
+    "title": "Temporary data stays in memory",
+    "rationale": "SQLCipher encrypts the database, its journals and the WAL, but not other transient files: temporary tables and indexes, sort and statement files are written in plaintext unless temporary storage is kept in memory (SQLCipher Design). PRAGMA temp_store = MEMORY keeps them off the disk whatever default the build has.",
+    "level": "proposed",
+    "since": "0.3.0",
+    "ecosystems": [
+      "sqlcipher"
+    ],
+    "checks": [
+      {
+        "type": "repo-contains",
+        "dirs": [
+          "."
+        ],
+        "exts": [
+          ".ts",
+          ".tsx",
+          ".mts",
+          ".cts",
+          ".js",
+          ".jsx",
+          ".mjs",
+          ".cjs",
+          ".py",
+          ".cs",
+          ".kt",
+          ".kts",
+          ".java",
+          ".swift",
+          ".go",
+          ".rs",
+          ".dart",
+          ".c",
+          ".cc",
+          ".cpp",
+          ".h",
+          ".m",
+          ".mm",
+          ".sql"
+        ],
+        "pattern": "\\btemp_store['\"]?\\s*[=:(,]\\s*['\"]?(?:memory|2)\\b",
+        "flags": "i"
+      }
+    ],
+    "hint": "Run PRAGMA temp_store = MEMORY after keying the connection (templates/sqlcipher/EncryptedSqliteDatabase.cs), and build or buy a SQLCipher with SQLITE_TEMP_STORE=2 or 3."
+  },
+  {
+    "id": "SQLC-006",
+    "title": "Only the SQLCipher build of SQLite is linked",
+    "rationale": "When the plain SQLite library is linked next to SQLCipher, the process can resolve sqlite3_* to the plain one: PRAGMA key is then silently ignored and the database is written unencrypted. In .NET, Microsoft.Data.Sqlite and Microsoft.EntityFrameworkCore.Sqlite bring the plain e_sqlite3 bundle; on Apple platforms it is libsqlite3 (Microsoft.Data.Sqlite: Encryption; SQLCipher iOS integration).",
+    "level": "proposed",
+    "since": "0.3.0",
+    "ecosystems": [
+      "sqlcipher"
+    ],
+    "checks": [
+      {
+        "type": "repo-not-contains",
+        "dirs": [
+          "."
+        ],
+        "exts": [
+          ".csproj",
+          ".fsproj",
+          ".vbproj",
+          ".props",
+          ".targets"
+        ],
+        "pattern": "\\bInclude\\s*=\\s*\"(?:Microsoft\\.Data\\.Sqlite|Microsoft\\.EntityFrameworkCore\\.Sqlite|SQLitePCLRaw\\.bundle_(?:e_sqlite3|green|sqlite3|winsqlite3)|SQLitePCLRaw\\.lib\\.e_sqlite3|sqlite-net-pcl)\""
+      },
+      {
+        "type": "repo-not-contains",
+        "dirs": [
+          "."
+        ],
+        "exts": [
+          ".pbxproj",
+          "Podfile"
+        ],
+        "pattern": "\\blibsqlite3\\.(?:tbd|dylib)\\b|\\bpod\\s+['\"](?:GRDB\\.swift|SQLite\\.swift)['\"]"
+      },
+      {
+        "type": "repo-not-contains",
+        "dirs": [
+          "."
+        ],
+        "exts": [
+          "package.json"
+        ],
+        "pattern": "\"(?:better-sqlite3|sqlite3)\"\\s*:"
+      }
+    ],
+    "hint": ".NET: reference Microsoft.Data.Sqlite.Core (or Microsoft.EntityFrameworkCore.Sqlite.Core) plus one SQLCipher provider; the free SQLitePCLRaw.bundle_e_sqlcipher is deprecated since SQLitePCLRaw 3.0, so use Zetetic's packages (SQLitePCLRaw.bundle_zetetic with their native library) or a build of your own (docs/databases.md). Apple: drop libsqlite3 and use the SQLCipher pod or package (GRDB.swift/SQLCipher). Node: one SQLCipher-enabled driver only."
+  }
+]

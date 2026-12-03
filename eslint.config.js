@@ -4,7 +4,8 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig(
-  { ignores: ['node_modules', 'coverage', 'rules/generated'] },
+  // templates/ is copied into other projects and imports their dependencies (pg, mongodb), which this repo does not have.
+  { ignores: ['node_modules', 'coverage', 'rules/generated', 'templates'] },
   js.configs.recommended,
   ...tseslint.configs.strictTypeChecked,
   {
