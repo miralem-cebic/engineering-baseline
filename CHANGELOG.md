@@ -14,6 +14,7 @@ All notable changes are listed here. The format follows
 - `templates/python/` (`pyproject.toml` baseline sections, `.python-version`), tested against the `PY` rules, and `docs/python.md`.
 - `check` and `fleet` warn about a waiver that cannot take effect: its id matches no rule (a typo such as `CSH-0O1`), or the rule does not apply to the profile. The text report prints `warning:` lines, `--json` has a `warnings` list, and the fleet matrix lists them under the table. Warnings do not change the exit code.
 - Releases carry a CycloneDX SBOM (`engineering-baseline-<tag>.cdx.json`), generated with npm's built-in `npm sbom --omit dev` (`SEC-002`). It lists what ships, so it also records that the package has no runtime dependencies.
+- Property-based tests with `fast-check` (dev dependency, `TDD-002`, reason in `docs/dependencies.md`): `parseJsonc` never throws on any input, agrees with `JSON.parse` on every JSON text and ignores added comments and trailing commas; the node `Fs` never reads, lists or walks outside its root for any path, also through symlinks that point out of it.
 
 ### Changed
 
