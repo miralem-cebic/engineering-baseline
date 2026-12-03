@@ -12,9 +12,27 @@ All notable changes are listed here. The format follows
 - `templates/delphi/` (`.gitignore`, `.gitattributes`), tested against the `DEL` rules, and `docs/delphi.md`.
 - Python rules `PY-006..011` (proposed), measured on the Elementar license key server: Ruff with every rule, `ruff format --check` in the gate, `.python-version`, type-ignore comments with an error code, strict pytest markers and xfails, `pip-audit` over the locked runtime dependencies. The gate rules also accept `scripts/verify.sh` and `azure-pipelines.yml`.
 - `templates/python/` (`pyproject.toml` baseline sections, `.python-version`), tested against the `PY` rules, and `docs/python.md`.
+- `check` and `fleet` warn about a waiver that cannot take effect: its id matches no rule (a typo such as `CSH-0O1`), or the rule does not apply to the profile. The text report prints `warning:` lines, `--json` has a `warnings` list, and the fleet matrix lists them under the table. Warnings do not change the exit code.
+- Releases carry a CycloneDX SBOM (`engineering-baseline-<tag>.cdx.json`), generated with npm's built-in `npm sbom --omit dev` (`SEC-002`). It lists what ships, so it also records that the package has no runtime dependencies.
+- Property-based tests with `fast-check` (dev dependency, `TDD-002`, reason in `docs/dependencies.md`): `parseJsonc` never throws on any input, agrees with `JSON.parse` on every JSON text and ignores added comments and trailing commas; the node `Fs` never reads, lists or walks outside its root for any path, also through symlinks that point out of it.
+
+### Changed
+
+- A rule that applies but cannot be evaluated is reported as `error` instead of `skip`, and blocks like `fail`, by level ([ADR 8](docs/adr/0008-fail-closed.md)). This covers ESLint not resolvable or returning no rules (`TS-012`, `REL-003` are `must`) and repository settings that cannot be read although `repo` is named. `skip` now only means "does not apply here" (no source file, no `repo` named). The text report lists such rules with `⚠` and what is missing (install the dependencies, set `GITHUB_TOKEN`); `--json` reports `"status": "error"`; the fleet matrix shows `⚠️` and counts them as not passing in "Must passing". An active waiver covers an `error` like a `fail`. A project whose CI ran the checker without its dependencies installed now fails until it installs them.
+- A rule repeats a detail that several of its checks share only once.
+- The `Ecosystem`, `Topology` and `Surface` types are derived from the lists in `src/config.js`, so a new ecosystem is added in one place (the `delphi` ecosystem needed a follow-up fix for the second list).
+- The workflows of this repository, including the reusable `conformance.yml`, pin `actions/checkout` and `actions/setup-node` to a commit SHA with the version in a comment (`SEC-004`), as the README asks of callers. Dependabot keeps both current; a test fails on an unpinned `uses:`.
+- Faster runs: `eslint-rule` walks the whole project for a sample file only when `src` has none, and the GitHub settings are read once per run instead of once per `repo-setting` check (four API requests each, about 60 per run before).
 
 ### Fixed
 
+- `conformance.yml` installs pnpm (`pnpm-lock.yaml`) and Yarn (`yarn.lock`, Yarn 1 and 2+) projects too, through corepack, from the frozen lockfile and without install scripts (`--skip-builds` on Yarn 2, `--mode=skip-build` from Yarn 3); Yarn 2+ installs into `node_modules` so the project's ESLint can be resolved. Before, only `package-lock.json` projects were installed, so the ESLint rules of every other project were never evaluated.
+- `eslint-rule` asks the project's ESLint about the first source file it actually lints, skipping ignored files such as generated code (`src/__generated__`) or build output (`.next`). Before, it asked about the first file found, and an ignored one ended the check with a misleading "ESLint not available". A project whose ESLint lints none of its source files gets `error` with that reason, not the advice to install dependencies.
+- `SEC-004` no longer fails on a `uses:` example inside a YAML comment, such as the usage note at the top of `conformance.yml`; it only reads `uses:` keys. Its level is unchanged.
+- `docs --check` also fails on a page in the generated folder that `baseline docs` no longer produces, such as the page of a removed rule family. It names the files to delete; `baseline docs` does not delete anything itself.
+- `docs/csharp.md` no longer claims that `GEN-014` only looks at the repository root; it finds per-project `packages.lock.json` files since 0.2.0.
+- The registry rejects the regex flags `g` and `y` in `file-contains`, `file-not-contains` and `repo-contains`. `RegExp#test` keeps `lastIndex` with them, so a check over several files would skip text in the later files. No shipped rule used them.
+- `json-value` with several `files`: the first file that sets the key decides, and a file without the key falls through to the next one. Before, the first existing file always decided, so the solution-style `tsconfig.json` of the default Vite layout (`"files": []` plus `references`) failed `TS-001..009` although `tsconfig.app.json` was fully strict. A value that is set but wrong still fails, also when a later file would pass.
 - `PY-001` no longer passes on pytest's `--strict-markers` or `xfail_strict`; it requires `strict = true` or pyright's `strict` mode.
 - `AI-003` accepts `uv run pytest`, `uv run mypy` and `uv run ruff`.
 

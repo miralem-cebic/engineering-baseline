@@ -46,6 +46,7 @@ Put `"repo": "owner/name"` in `baseline.json` and run with a token that can read
 GITHUB_TOKEN=... npx github:miralem-cebic/engineering-baseline check
 ```
 
-Without a token the `REPO-*` rules are reported as skipped, never as passed. The token is only sent to
+Without a token the `REPO-*` rules are reported as `error` (could not be evaluated), never as passed
+([ADR 8](adr/0008-fail-closed.md)); they are `proposed`, so that does not fail the run. The token is only sent to
 `api.github.com`. Limits: classic branch protection is read; repositories that use rulesets instead need the
 rulesets endpoint (not implemented yet). Private repositories on the free plan cannot have branch protection.

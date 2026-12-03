@@ -13,7 +13,7 @@ export function createEslintPort(root) {
   // createRequire and ESLint's cwd both need an absolute path.
   const absoluteRoot = resolve(root);
   return {
-    printConfig: async (sampleFile) => {
+    printConfig: async (candidates) => {
       try {
         const entry = createRequire(join(absoluteRoot, 'package.json')).resolve('eslint');
         const mod = /** @type {unknown} */ (await import(pathToFileURL(entry).href));
@@ -24,9 +24,13 @@ export function createEslintPort(root) {
         /** @type {unknown} */
         const calculate = Reflect.get(instance, 'calculateConfigForFile');
         if (typeof calculate !== 'function') return { ok: false, error: 'eslint cannot calculate configs' };
-        /** @type {unknown} */
-        const config = await Reflect.apply(calculate, instance, [sampleFile]);
-        return isRecord(config) ? { ok: true, value: config } : { ok: false, error: 'eslint found no config for the file' };
+        // An ignored file (generated code, build output) has no config; the next candidate may.
+        for (const file of candidates) {
+          /** @type {unknown} */
+          const config = await Reflect.apply(calculate, instance, [file]);
+          if (isRecord(config)) return { ok: true, value: { file, config } };
+        }
+        return { ok: true, value: null };
       } catch (error) {
         return { ok: false, error: error instanceof Error ? error.message : String(error) };
       }

@@ -68,6 +68,31 @@ describe('GEN-014 lock files', () => {
   });
 });
 
+describe('SEC-004 actions are pinned to a commit', () => {
+  /** @param {string} workflow */
+  async function sec004(workflow) {
+    const rule = rules.find((r) => r.id === 'SEC-004');
+    assert.ok(rule);
+    const ctx = {
+      fs: createMemoryFs({ '.github/workflows/ci.yml': workflow }),
+      eslint: { printConfig: () => Promise.resolve({ ok: /** @type {const} */ (false), error: 'n/a' }) },
+      now: new Date('2026-12-03'),
+    };
+    return (await runRules([rule], [], ctx))[0]?.status;
+  }
+  const sha = '3d3c42e5aac5ba805825da76410c181273ba90b1';
+
+  it('fails on a tag and passes on a commit, as a list item or a plain key', async () => {
+    assert.equal(await sec004('steps:\n  - uses: actions/checkout@v7\n'), 'fail');
+    assert.equal(await sec004('jobs:\n  c:\n    uses: o/r/.github/workflows/x.yml@main\n'), 'fail');
+    assert.equal(await sec004(`steps:\n  - uses: actions/checkout@${sha} # v7.0.1\n`), 'pass');
+  });
+
+  it('ignores a usage example in a comment', async () => {
+    assert.equal(await sec004(`#   uses: o/r/.github/workflows/x.yml@<commit-sha> # v1\nsteps:\n  - uses: actions/checkout@${sha}\n`), 'pass');
+  });
+});
+
 describe('GEN-021 third-party libraries sit behind an adapter', () => {
   const rule = rules.find((r) => r.id === 'GEN-021');
 

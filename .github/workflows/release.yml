@@ -13,14 +13,20 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
       - run: npm ci
       # The tag must point at a commit that passes every gate.
       - run: npm run verify
+      # SEC-002: a CycloneDX bill of materials of what ships. Runtime dependencies only: the dev tooling is not part
+      # of the package, and npm would list it as required.
+      - name: Generate SBOM
+        env:
+          TAG: ${{ github.ref_name }}
+        run: npm sbom --omit dev --sbom-format cyclonedx --sbom-type library > "engineering-baseline-$TAG.cdx.json"
       - name: Create GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -32,3 +38,4 @@ jobs:
           else
             gh release create "$TAG" --title "$TAG" --generate-notes --verify-tag
           fi
+          gh release upload "$TAG" "engineering-baseline-$TAG.cdx.json" --clobber

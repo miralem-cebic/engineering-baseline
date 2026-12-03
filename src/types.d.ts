@@ -1,11 +1,14 @@
+import type { ECOSYSTEMS, SURFACES, TOPOLOGIES } from './config.js';
+
 export type Level = 'must' | 'should' | 'proposed';
 
-export type Ecosystem = 'typescript' | 'react' | 'postgres' | 'swift' | 'kotlin' | 'csharp' | 'python' | 'delphi';
+// The lists in config.js are the single source: they validate input at run time and define these types.
+export type Ecosystem = (typeof ECOSYSTEMS)[number];
 
-export type Topology = 'local-only' | 'hosted-no-db' | 'hosted-db';
+export type Topology = (typeof TOPOLOGIES)[number];
 
 /** What a hosted project serves: browser content (`web`) or only an HTTP API (`api`). ADR 0007. */
-export type Surface = 'web' | 'api';
+export type Surface = (typeof SURFACES)[number];
 
 export type Result<T, E = string> =
   | { readonly ok: true; readonly value: T }
@@ -69,10 +72,14 @@ export interface Rule {
   readonly hint?: string;
 }
 
-export type Status = 'pass' | 'fail' | 'skip' | 'manual' | 'waived';
+/**
+ * `skip`: the rule does not apply here (no repo named, no source file). `error`: it applies but could not be
+ * evaluated (ESLint not resolvable, GitHub settings unreadable); it blocks like `fail` (ADR 0008).
+ */
+export type Status = 'pass' | 'fail' | 'error' | 'skip' | 'manual' | 'waived';
 
 export interface CheckResult {
-  readonly status: 'pass' | 'fail' | 'skip' | 'manual';
+  readonly status: 'pass' | 'fail' | 'error' | 'skip' | 'manual';
   readonly detail: string;
 }
 
@@ -90,7 +97,13 @@ export interface Fs {
 }
 
 export interface EslintPort {
-  printConfig(sampleFile: string): Promise<Result<Record<string, unknown>>>;
+  /**
+   * The effective config of the first candidate that ESLint lints, skipping ignored files; `null` when it lints none
+   * of them. An error means the project's ESLint itself is not usable.
+   */
+  printConfig(
+    candidates: readonly string[],
+  ): Promise<Result<{ readonly file: string; readonly config: Record<string, unknown> } | null>>;
 }
 
 export interface GithubPort {
@@ -101,7 +114,7 @@ export interface GithubPort {
 export interface Context {
   readonly fs: Fs;
   readonly eslint: EslintPort;
-  /** Absent when the project names no repo or no token is available; repo-setting checks then skip. */
+  /** Absent when the project names no repo; repo-setting checks then skip. */
   readonly github?: GithubPort;
   readonly now: Date;
 }

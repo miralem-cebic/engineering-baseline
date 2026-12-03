@@ -31,14 +31,31 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
-      # ESLint rules are judged against the project's own resolved config, so its dependencies must exist.
+      # ESLint rules are judged against the project's own resolved config, so its dependencies must exist; without
+      # them those rules report "could not be evaluated" and a must rule fails the run (ADR 0008). Every manager
+      # installs exactly the lockfile and runs no install scripts.
       - name: Install project dependencies
+        env:
+          COREPACK_ENABLE_DOWNLOAD_PROMPT: '0'
         run: |
-          if [ -f package-lock.json ]; then npm ci --ignore-scripts; fi
+          if [ -f package-lock.json ]; then
+            npm ci --ignore-scripts
+          elif [ -f pnpm-lock.yaml ]; then
+            corepack enable
+            pnpm install --frozen-lockfile --ignore-scripts
+          elif [ -f yarn.lock ]; then
+            corepack enable
+            # Yarn 2+ installs into node_modules instead of Plug'n'Play, so the project's ESLint can be resolved.
+            case "$(yarn --version)" in
+              1.*) yarn install --frozen-lockfile --ignore-scripts ;;
+              2.*) YARN_NODE_LINKER=node-modules yarn install --immutable --skip-builds ;;
+              *) YARN_NODE_LINKER=node-modules yarn install --immutable --mode=skip-build ;;
+            esac
+          fi
       - name: Run baseline check
         env:
           STRICT: ${{ inputs.strict }}

@@ -92,36 +92,42 @@ export function createGithubPort({ repo, token, fetch }) {
     return { status: response.status, body: parseBody(await response.text()) };
   }
 
-  return {
-    getSettings: async () => {
-      if (token === undefined || token === '') return { ok: false, error: 'no token (set GITHUB_TOKEN)' };
-      try {
-        const main = await get('');
-        if (main.status !== 200) {
-          const hint = main.status === 401 || main.status === 403 ? ' (token missing rights?)' : main.status === 404 ? ' (repo not found or no access)' : '';
-          return { ok: false, error: `GitHub answered ${main.status} for the repository${hint}` };
-        }
-        const branch = isRecord(main.body) && typeof main.body['default_branch'] === 'string' ? main.body['default_branch'] : 'main';
-        const [protection, alerts, permissions] = await Promise.all([
-          get(`/branches/${encodeURIComponent(branch)}/protection`),
-          get('/vulnerability-alerts'),
-          get('/actions/permissions/workflow'),
-        ]);
-        if (protection.status !== 200 && protection.status !== 404) {
-          return { ok: false, error: `GitHub answered ${protection.status} for branch protection` };
-        }
-        return {
-          ok: true,
-          value: normalizeSettings({
-            repo: main.body,
-            protection: protection.status === 200 ? protection.body : null,
-            vulnerabilityAlerts: alerts.status === 204,
-            workflowPermissions: permissions.status === 200 ? permissions.body : null,
-          }),
-        };
-      } catch (error) {
-        return { ok: false, error: error instanceof Error ? error.message : String(error) };
+  /** @returns {Promise<import('./types.js').Result<Record<string, unknown>>>} */
+  async function readSettings() {
+    if (token === undefined || token === '') return { ok: false, error: 'no token' };
+    try {
+      const main = await get('');
+      if (main.status !== 200) {
+        const hint = main.status === 401 || main.status === 403 ? ' (token missing rights?)' : main.status === 404 ? ' (repo not found or no access)' : '';
+        return { ok: false, error: `GitHub answered ${main.status} for the repository${hint}` };
       }
-    },
+      const branch = isRecord(main.body) && typeof main.body['default_branch'] === 'string' ? main.body['default_branch'] : 'main';
+      const [protection, alerts, permissions] = await Promise.all([
+        get(`/branches/${encodeURIComponent(branch)}/protection`),
+        get('/vulnerability-alerts'),
+        get('/actions/permissions/workflow'),
+      ]);
+      if (protection.status !== 200 && protection.status !== 404) {
+        return { ok: false, error: `GitHub answered ${protection.status} for branch protection` };
+      }
+      return {
+        ok: true,
+        value: normalizeSettings({
+          repo: main.body,
+          protection: protection.status === 200 ? protection.body : null,
+          vulnerabilityAlerts: alerts.status === 204,
+          workflowPermissions: permissions.status === 200 ? permissions.body : null,
+        }),
+      };
+    } catch (error) {
+      return { ok: false, error: error instanceof Error ? error.message : String(error) };
+    }
+  }
+
+  // Every repo-setting check reads the same settings; one run asks GitHub once. readSettings never rejects.
+  /** @type {Promise<import('./types.js').Result<Record<string, unknown>>> | undefined} */
+  let settings;
+  return {
+    getSettings: () => (settings ??= readSettings()),
   };
 }

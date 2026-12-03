@@ -12,6 +12,15 @@ const pass = (detail) => ({ status: 'pass', detail });
 const fail = (detail) => ({ status: 'fail', detail });
 /** @param {string} detail @returns {CheckResult} */
 const skip = (detail) => ({ status: 'skip', detail });
+/**
+ * The check applies but could not be evaluated; it must not look green (ADR 0008).
+ * @param {string} detail what went wrong and how to make the check evaluable
+ * @returns {CheckResult}
+ */
+const error = (detail) => ({ status: 'error', detail });
+
+/** @param {string} message */
+const firstLine = (message) => message.split('\n', 1)[0] ?? message;
 
 /**
  * @param {unknown} value
@@ -203,16 +212,23 @@ export async function runCheck(check, ctx) {
     }
 
     case 'json-value': {
-      let lastError = `none of ${check.files.join(', ')} found`;
+      // The first file that sets the key decides; a file without it (a solution-style tsconfig.json) falls through.
+      /** @type {string[]} */
+      const read = [];
       for (const file of check.files) {
         if (!(await fs.exists(file))) continue;
         const found = await lookup(fs, file, check.path, check.resolveExtends === true, new Set());
         if (!found.ok) return fail(found.error);
-        if (matches(found.value, check.expected)) return pass(`${file}: ${check.path}`);
-        lastError = `${file}: ${check.path} is ${found.value === undefined ? 'absent' : JSON.stringify(found.value)}, expected ${JSON.stringify(check.expected)}`;
-        return fail(lastError);
+        if (found.value === undefined) {
+          read.push(file);
+          continue;
+        }
+        return matches(found.value, check.expected)
+          ? pass(`${file}: ${check.path}`)
+          : fail(`${file}: ${check.path} is ${JSON.stringify(found.value)}, expected ${JSON.stringify(check.expected)}`);
       }
-      return fail(lastError);
+      if (read.length === 0) return fail(`none of ${check.files.join(', ')} found`);
+      return fail(`${check.path} is absent in ${read.join(', ')}, expected ${JSON.stringify(check.expected)}`);
     }
 
     case 'package-script': {
@@ -284,16 +300,26 @@ export async function runCheck(check, ctx) {
     }
 
     case 'eslint-rule': {
-      const candidates = [...(await fs.walk('src', SOURCE_EXTS)), ...(await fs.walk('.', SOURCE_EXTS))];
-      const sample = candidates[0];
-      if (sample === undefined) return skip('no source file to resolve the ESLint config for');
-      const config = await ctx.eslint.printConfig(sample);
-      if (!config.ok) return skip(`ESLint not available: ${config.error}`);
-      const rules = config.value['rules'];
-      if (!isRecord(rules)) return skip('ESLint returned no rules');
-      return isEnabled(['0', 'off'], rules[check.rule])
-        ? pass(`${check.rule} is on`)
-        : fail(`${check.rule} is off or not configured`);
+      // Ask about src first and walk the whole tree only when src has no file that ESLint lints.
+      let anySource = false;
+      for (const dir of ['src', '.']) {
+        const candidates = await fs.walk(dir, SOURCE_EXTS);
+        if (candidates.length === 0) continue;
+        anySource = true;
+        const found = await ctx.eslint.printConfig(candidates);
+        if (!found.ok) {
+          return error(`ESLint not available: ${firstLine(found.error)}. Install the project's dependencies (npm ci, pnpm install or yarn install) so its own ESLint can be resolved`);
+        }
+        if (found.value === null) continue;
+        const rules = found.value.config['rules'];
+        if (!isRecord(rules)) return error(`ESLint returned no rules for ${found.value.file}; make sure the ESLint config covers the source files`);
+        return isEnabled(['0', 'off'], rules[check.rule])
+          ? pass(`${check.rule} is on`)
+          : fail(`${check.rule} is off or not configured`);
+      }
+      return anySource
+        ? error('ESLint lints none of the source files (all ignored or not matched); make sure the ESLint config covers them')
+        : skip('no source file to resolve the ESLint config for');
     }
 
     case 'max-lines': {
@@ -304,9 +330,11 @@ export async function runCheck(check, ctx) {
     }
 
     case 'repo-setting': {
-      if (ctx.github === undefined) return skip('no GitHub access: set "repo" in baseline.json and provide GITHUB_TOKEN');
+      if (ctx.github === undefined) return skip('no repo named: set "repo" in baseline.json to check the repository settings');
       const live = await ctx.github.getSettings();
-      if (!live.ok) return skip(`GitHub settings not available: ${live.error}`);
+      if (!live.ok) {
+        return error(`GitHub settings not available: ${firstLine(live.error)}. Run with a GITHUB_TOKEN that can read the repository settings`);
+      }
       const actual = getPath(live.value, check.path);
       return matches(actual, check.expected)
         ? pass(`${check.path} ok`)

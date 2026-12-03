@@ -112,6 +112,15 @@ describe('createGithubPort', () => {
     assert.equal(result.value['vulnerabilityAlerts'], false);
   });
 
+  it('asks GitHub once per run, however many checks read the settings', async () => {
+    const { fetch, calls } = fakeFetch(full);
+    const port = createGithubPort({ repo: 'o/r', token: 't', fetch });
+    const [first, second] = await Promise.all([port.getSettings(), port.getSettings()]);
+    await port.getSettings();
+    assert.deepEqual(first, second);
+    assert.equal(calls.length, 4);
+  });
+
   it('fails without a token, without calling the network', async () => {
     const { fetch, calls } = fakeFetch(full);
     const result = await createGithubPort({ repo: 'o/r', token: undefined, fetch }).getSettings();

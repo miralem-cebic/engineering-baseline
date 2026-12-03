@@ -43,7 +43,15 @@ function harness({ project = {}, others = {}, existing = {} } = {}) {
   };
   const deps = {
     registryFs: createMemoryFs({ 'rules/registry/general.json': registry }),
-    createFs: (/** @type {string} */ root) => createMemoryFs(root === '.' ? project : (others[root] ?? {})),
+    createFs: (/** @type {string} */ root) => {
+      if (root === '.') return createMemoryFs(project);
+      const nested = others[root];
+      if (nested !== undefined) return createMemoryFs(nested);
+      // Any other root sees the files written or present below it, like an output folder on disk.
+      const prefix = `${root}/`;
+      const below = Object.entries({ ...existing, ...written }).filter(([path]) => path.startsWith(prefix));
+      return createMemoryFs(Object.fromEntries(below.map(([path, text]) => [path.slice(prefix.length), text])));
+    },
     createGithub: (/** @type {string} */ repo) => {
       githubRepos.push(repo);
       return github;
@@ -98,6 +106,35 @@ describe('check', () => {
     const { deps, err } = harness({ project: { 'baseline.json': '{"baseline":"0.1.0"}' } });
     assert.equal(await main(['check'], deps), 2);
     assert.match(err.join('\n'), /ecosystems/);
+  });
+
+  it('warns about a waiver that matches no rule without changing the exit code', async () => {
+    const typo = JSON.stringify({ ...JSON.parse(config), waivers: [{ rule: 'GEN-0O1', reason: 'typo', expires: '2027-01-01' }] });
+    const text = harness({ project: { 'baseline.json': typo, 'README.md': '' } });
+    assert.equal(await main(['check'], text.deps), 0);
+    assert.match(text.out.join('\n'), /warning: waiver for GEN-0O1 matches no rule/);
+    const json = harness({ project: { 'baseline.json': typo, 'README.md': '' } });
+    assert.equal(await main(['check', '--json'], json.deps), 0);
+    assert.match(json.out.join(''), /"warnings":\["waiver for GEN-0O1 matches no rule; check the id"\]/);
+  });
+
+  it('exits 1 when a must rule cannot be evaluated, instead of passing silently', async () => {
+    const lintRule = JSON.stringify([
+      {
+        id: 'TS-012',
+        title: 'any is forbidden',
+        rationale: 'any switches the type checker off.',
+        level: 'must',
+        since: '0.1.0',
+        ecosystems: ['typescript'],
+        checks: [{ type: 'eslint-rule', rule: '@typescript-eslint/no-explicit-any' }],
+      },
+    ]);
+    const { deps, out } = harness({ project: { 'baseline.json': config, 'src/a.ts': '' } });
+    deps.registryFs = createMemoryFs({ 'rules/registry/typescript.json': lintRule });
+    assert.equal(await main(['check', '--json'], deps), 1);
+    assert.match(out.join(''), /"id":"TS-012","level":"must","status":"error"/);
+    assert.match(out.join(''), /"summary":"1 error"/);
   });
 });
 
@@ -177,6 +214,15 @@ describe('docs', () => {
     const { deps, err } = harness({ existing: { 'out/README.md': 'old', 'out/gen.md': 'old' } });
     assert.equal(await main(['docs', '--out', 'out', '--check'], deps), 1);
     assert.match(err.join('\n'), /out of date/);
+  });
+
+  it('--check fails on a page that the registry no longer produces, but ignores files that are not pages', async () => {
+    const { deps, err, written } = harness({ existing: { 'out/old.md': 'a removed rule family', 'out/.DS_Store': '' } });
+    await main(['docs', '--out', 'out'], deps);
+    assert.ok(written['out/gen.md']);
+    assert.equal(await main(['docs', '--out', 'out', '--check'], deps), 1);
+    assert.match(err.join('\n'), /no longer produces[^\n]*out\/old\.md/);
+    assert.doesNotMatch(err.join('\n'), /DS_Store/);
   });
 
   it('--check passes when the files are current', async () => {

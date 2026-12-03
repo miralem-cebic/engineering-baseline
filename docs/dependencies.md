@@ -10,6 +10,7 @@ Development dependencies, each with the native alternative that was considered:
 | `typescript` | Strict type check of the JSDoc-typed JavaScript | None: Node strips types but does not check them |
 | `eslint`, `@eslint/js`, `typescript-eslint`, `globals` | Zero-warning lint with type-aware rules | None; the type-aware rules are the point |
 | `@types/node` | Types for Node built-ins | None |
+| `fast-check` | Property-based tests (`TDD-002`): `parseJsonc` never throws and agrees with `JSON.parse`; the node `Fs` never reads outside its root, also through symlinks | None: `node:test` has no generators or shrinking, and hand-written generators would need their own tests |
 
 The tool loads the **project's own** ESLint at run time (never a bundled one), so it adds no dependency for the
 projects it checks.

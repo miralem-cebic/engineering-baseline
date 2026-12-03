@@ -21,7 +21,9 @@ function ctx(files, eslintRules = null) {
     eslint: {
       printConfig: () =>
         Promise.resolve(
-          eslintRules === null ? { ok: /** @type {const} */ (false), error: 'no eslint' } : { ok: /** @type {const} */ (true), value: { rules: eslintRules } },
+          eslintRules === null
+            ? { ok: /** @type {const} */ (false), error: 'no eslint' }
+            : { ok: /** @type {const} */ (true), value: { file: 'src/a.ts', config: { rules: eslintRules } } },
         ),
     },
     now: new Date('2026-10-25'),
@@ -127,6 +129,45 @@ describe('json-value', () => {
     assert.equal((await runCheck(strict, ctx({}))).status, 'fail');
     assert.equal((await runCheck(strict, ctx({ 'tsconfig.json': '{' }))).status, 'fail');
   });
+
+  describe('with several files', () => {
+    const both = { ...strict, files: ['tsconfig.json', 'tsconfig.app.json'], resolveExtends: true };
+    // The default Vite layout: tsconfig.json only references the real configs.
+    const solution = '{ "files": [], "references": [{ "path": "./tsconfig.app.json" }, { "path": "./tsconfig.node.json" }] }';
+
+    it('looks past a file that lacks the key, such as a solution-style tsconfig.json', async () => {
+      const files = { 'tsconfig.json': solution, 'tsconfig.app.json': '{"compilerOptions":{"strict":true}}' };
+      const result = await runCheck(both, ctx(files));
+      assert.equal(result.status, 'pass');
+      assert.match(result.detail, /tsconfig\.app\.json/);
+    });
+
+    it('lets the first file that sets the key decide, even when a later file would pass', async () => {
+      const files = {
+        'tsconfig.json': '{"compilerOptions":{"strict":false}}',
+        'tsconfig.app.json': '{"compilerOptions":{"strict":true}}',
+      };
+      const result = await runCheck(both, ctx(files));
+      assert.equal(result.status, 'fail');
+      assert.match(result.detail, /tsconfig\.json: compilerOptions\.strict is false/);
+    });
+
+    it('counts a key inherited through extends as set', async () => {
+      const files = {
+        'tsconfig.json': '{"extends":"./base.json"}',
+        'base.json': '{"compilerOptions":{"strict":false}}',
+        'tsconfig.app.json': '{"compilerOptions":{"strict":true}}',
+      };
+      assert.equal((await runCheck(both, ctx(files))).status, 'fail');
+    });
+
+    it('fails and names every file it read when no file sets the key', async () => {
+      const files = { 'tsconfig.json': solution, 'tsconfig.app.json': '{"compilerOptions":{}}' };
+      const result = await runCheck(both, ctx(files));
+      assert.equal(result.status, 'fail');
+      assert.match(result.detail, /compilerOptions\.strict is absent in tsconfig\.json, tsconfig\.app\.json/);
+    });
+  });
 });
 
 describe('package-script / package-dependency', () => {
@@ -227,12 +268,80 @@ describe('eslint-rule', () => {
     assert.equal((await runCheck(check, ctx(files, {}))).status, 'fail');
   });
 
-  it('skips when eslint cannot be resolved', async () => {
-    assert.equal((await runCheck(check, ctx(files, null))).status, 'skip');
+  it('reports an error, not a skip, when ESLint cannot be resolved, and says how to fix that', async () => {
+    const result = await runCheck(check, ctx(files, null));
+    assert.equal(result.status, 'error');
+    assert.match(result.detail, /no eslint/);
+    assert.match(result.detail, /install the project's dependencies/i);
+  });
+
+  it('reports an error when ESLint returns no rules for the sample file', async () => {
+    const noRules = {
+      ...ctx(files),
+      eslint: { printConfig: () => Promise.resolve({ ok: /** @type {const} */ (true), value: { file: 'src/a.ts', config: {} } }) },
+    };
+    const result = await runCheck(check, noRules);
+    assert.equal(result.status, 'error');
+    assert.match(result.detail, /src\/a\.ts/);
+  });
+
+  it('reports an error with config advice, not install advice, when ESLint lints none of the source files', async () => {
+    const ignoresAll = { ...ctx(files), eslint: { printConfig: () => Promise.resolve({ ok: /** @type {const} */ (true), value: null }) } };
+    const result = await runCheck(check, ignoresAll);
+    assert.equal(result.status, 'error');
+    assert.match(result.detail, /lints none of/);
+    assert.doesNotMatch(result.detail, /install/i);
+  });
+
+  it('asks about the whole project when ESLint lints none of the files in src, such as generated code', async () => {
+    /** @type {string[][]} */
+    const asked = [];
+    const linted = /** @type {const} */ ({ file: 'app/main.ts', config: { rules: { '@typescript-eslint/no-explicit-any': 'error' } } });
+    const generatedSrc = {
+      ...ctx({ 'src/__generated__/a.ts': '', 'app/main.ts': '' }),
+      eslint: {
+        /** @param {readonly string[]} candidates */
+        printConfig: (candidates) => {
+          asked.push([...candidates]);
+          return Promise.resolve({ ok: /** @type {const} */ (true), value: candidates.includes('app/main.ts') ? linted : null });
+        },
+      },
+    };
+    assert.equal((await runCheck(check, generatedSrc)).status, 'pass');
+    assert.deepEqual(asked, [['src/__generated__/a.ts'], ['app/main.ts', 'src/__generated__/a.ts']]);
+  });
+
+  it('keeps only the first line of a multi-line ESLint error', async () => {
+    const noisy = {
+      ...ctx(files),
+      eslint: { printConfig: () => Promise.resolve({ ok: /** @type {const} */ (false), error: "Cannot find module 'eslint'\nRequire stack:\n- /x" }) },
+    };
+    const result = await runCheck(check, noisy);
+    assert.doesNotMatch(result.detail, /\n/);
+    assert.match(result.detail, /Cannot find module 'eslint'/);
   });
 
   it('skips when there is no source file to ask about', async () => {
     assert.equal((await runCheck(check, ctx({}, {}))).status, 'skip');
+  });
+
+  it('walks only src when it has a source file, and the whole project otherwise', async () => {
+    /** @param {Record<string, string>} tree */
+    const spy = (tree) => {
+      const inner = createMemoryFs(tree);
+      /** @type {string[]} */
+      const walked = [];
+      /** @type {import('../src/types.js').Fs} */
+      const fs = { ...inner, walk: (dir, exts) => (walked.push(dir), inner.walk(dir, exts)) };
+      return { fs, walked };
+    };
+    const on = { '@typescript-eslint/no-explicit-any': 'error' };
+    const withSrc = spy({ 'src/a.ts': '', 'scripts/b.ts': '' });
+    assert.equal((await runCheck(check, { ...ctx({}, on), fs: withSrc.fs })).status, 'pass');
+    assert.deepEqual(withSrc.walked, ['src']);
+    const flat = spy({ 'index.ts': '' });
+    assert.equal((await runCheck(check, { ...ctx({}, on), fs: flat.fs })).status, 'pass');
+    assert.deepEqual(flat.walked, ['src', '.']);
   });
 });
 
@@ -313,10 +422,14 @@ describe('repo-setting', () => {
     assert.equal((await runCheck(listed, withGithub({ branchProtection: { requiredChecks: [] } }))).status, 'fail');
   });
 
-  it('skips when there is no GitHub access, instead of guessing', async () => {
+  it('skips when the project names no repo', async () => {
     assert.equal((await runCheck(squash, ctx({}))).status, 'skip');
+  });
+
+  it('reports an error, not a skip, when a named repo cannot be read, and says how to fix that', async () => {
     const denied = await runCheck(squash, withGithub(null));
-    assert.equal(denied.status, 'skip');
+    assert.equal(denied.status, 'error');
     assert.match(denied.detail, /no token/);
+    assert.match(denied.detail, /GITHUB_TOKEN/);
   });
 });

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 
 const conformance = readFileSync(new URL('../.github/workflows/conformance.yml', import.meta.url), 'utf8');
 
@@ -35,4 +35,39 @@ test('documented conformance calls pin the workflow to a commit, never to main',
     assert.ok(calls.length > 0, `${path} shows no conformance.yml call`);
     for (const call of calls) assert.doesNotMatch(call, /@(main|master)\b/, `${path}: ${call}`);
   }
+});
+
+test('conformance workflow installs npm, pnpm and yarn projects from their lockfile without running scripts', () => {
+  // GEN-014 accepts all three lockfiles; without node_modules the ESLint rules cannot be evaluated (ADR 0008).
+  const install = /- name: Install project dependencies\n(?<body>(?: {8,}.*\n)+)/.exec(conformance)?.groups?.['body'] ?? '';
+  assert.ok(install.length > 0, 'install step is missing');
+  assert.match(install, /package-lock\.json[\s\S]*npm ci --ignore-scripts/);
+  assert.match(install, /pnpm-lock\.yaml[\s\S]*pnpm install --frozen-lockfile --ignore-scripts/);
+  assert.match(install, /yarn\.lock[\s\S]*yarn install --frozen-lockfile --ignore-scripts/, 'Yarn 1');
+  // Yarn 2 knows only --skip-builds; Yarn 3 renamed it to --mode=skip-build and rejects the old flag.
+  assert.match(install, /2\.\*\)[^\n]*yarn install --immutable --skip-builds/, 'Yarn 2');
+  assert.match(install, /\*\)[^\n]*yarn install --immutable --mode=skip-build/, 'Yarn 3+');
+  assert.match(install, /corepack enable/);
+});
+
+test('own workflows pin every action to a full commit SHA with its version in a comment (SEC-004)', () => {
+  const dir = new URL('../.github/workflows/', import.meta.url);
+  for (const name of readdirSync(dir).filter((file) => file.endsWith('.yml'))) {
+    const steps = readFileSync(new URL(name, dir), 'utf8')
+      .split('\n')
+      .filter((line) => /^\s*-?\s*uses:/.test(line));
+    for (const line of steps) {
+      assert.match(line, /uses: [\w.-]+\/[\w./-]+@[0-9a-f]{40} # v\d+\.\d+\.\d+$/, `${name}: ${line.trim()}`);
+    }
+  }
+});
+
+test('release workflow attaches a CycloneDX SBOM of what ships, built with npm itself (SEC-002)', () => {
+  const release = readFileSync(new URL('../.github/workflows/release.yml', import.meta.url), 'utf8');
+  // Dev tooling is not part of the package; without --omit dev, npm lists it as required components.
+  const generate = /npm sbom (?<flags>.*) > "(?<file>[^"]+)"/.exec(release)?.groups;
+  assert.ok(generate, 'no npm sbom step');
+  assert.match(generate['flags'] ?? '', /--omit dev/);
+  assert.match(generate['flags'] ?? '', /--sbom-format cyclonedx/);
+  assert.ok(release.includes(`gh release upload "$TAG" "${generate['file'] ?? ''}" --clobber`), 'SBOM is not attached');
 });

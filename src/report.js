@@ -1,6 +1,6 @@
-const ORDER = /** @type {const} */ (['pass', 'fail', 'waived', 'manual', 'skip']);
+const ORDER = /** @type {const} */ (['pass', 'fail', 'error', 'waived', 'manual', 'skip']);
 
-const SYMBOL = /** @type {const} */ ({ pass: '✅', fail: '❌', waived: '🟡', manual: '👁', skip: '⏭' });
+const SYMBOL = /** @type {const} */ ({ pass: '✅', fail: '❌', error: '⚠️', waived: '🟡', manual: '👁', skip: '⏭' });
 
 /**
  * @param {readonly import('./types.js').RuleResult[]} results
@@ -13,10 +13,12 @@ export function formatSummary(results) {
 }
 
 /**
- * Failures with their details and the hint how to fix them; passing rules stay silent.
+ * Failures with their details and the hint how to fix them, then rules that could not be evaluated with what is
+ * missing, then warnings; passing rules stay silent.
  * @param {readonly import('./types.js').RuleResult[]} results
+ * @param {readonly string[]} [warnings]
  */
-export function formatText(results) {
+export function formatText(results, warnings = []) {
   const lines = [];
   for (const { rule, status, details } of results) {
     if (status !== 'fail') continue;
@@ -24,13 +26,20 @@ export function formatText(results) {
     for (const detail of details) lines.push(`    ${detail}`);
     if (rule.hint !== undefined) lines.push(`    → ${rule.hint}`);
   }
+  // The rule's hint says how to fix a violation; here the detail says how to make the rule measurable.
+  for (const { rule, status, details } of results) {
+    if (status !== 'error') continue;
+    lines.push(`⚠ [${rule.level}] ${rule.id} ${rule.title}: could not be evaluated`);
+    for (const detail of details) lines.push(`    ${detail}`);
+  }
+  for (const warning of warnings) lines.push(`warning: ${warning}`);
   lines.push(formatSummary(results));
   return lines.join('\n');
 }
 
 /**
- * Rules by projects as a markdown table; `–` marks a rule that does not apply to a project.
- * @param {readonly { name: string; results: readonly import('./types.js').RuleResult[] }[]} projects
+ * Rules by projects as a markdown table; `–` marks a rule that does not apply to a project. Warnings follow the table.
+ * @param {readonly { name: string; results: readonly import('./types.js').RuleResult[]; warnings?: readonly string[] }[]} projects
  */
 export function formatMatrix(projects) {
   /** @type {Map<string, import('./types.js').Rule>} */
@@ -50,10 +59,15 @@ export function formatMatrix(projects) {
     });
     lines.push(`| ${rule.id} | ${rule.level} | ${rule.title} | ${cells.join(' | ')} |`);
   }
+  // A must rule that could not be evaluated counts against the total: it was not shown to pass.
   const totals = projects.map((project) => {
-    const measurable = project.results.filter((r) => r.rule.level === 'must' && (r.status === 'pass' || r.status === 'fail'));
-    return `${measurable.filter((r) => r.status === 'pass').length}/${measurable.length}`;
+    const measured = project.results.filter(
+      (r) => r.rule.level === 'must' && (r.status === 'pass' || r.status === 'fail' || r.status === 'error'),
+    );
+    return `${measured.filter((r) => r.status === 'pass').length}/${measured.length}`;
   });
   lines.push(`| **Must passing** | | | ${totals.join(' | ')} |`);
+  const warnings = projects.flatMap((project) => (project.warnings ?? []).map((warning) => `- ${project.name}: ${warning}`));
+  if (warnings.length > 0) lines.push('', 'Warnings:', '', ...warnings);
   return `${lines.join('\n')}\n`;
 }
