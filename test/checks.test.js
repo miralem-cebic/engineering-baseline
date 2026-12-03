@@ -21,7 +21,9 @@ function ctx(files, eslintRules = null) {
     eslint: {
       printConfig: () =>
         Promise.resolve(
-          eslintRules === null ? { ok: /** @type {const} */ (false), error: 'no eslint' } : { ok: /** @type {const} */ (true), value: { rules: eslintRules } },
+          eslintRules === null
+            ? { ok: /** @type {const} */ (false), error: 'no eslint' }
+            : { ok: /** @type {const} */ (true), value: { file: 'src/a.ts', config: { rules: eslintRules } } },
         ),
     },
     now: new Date('2026-10-25'),
@@ -274,10 +276,39 @@ describe('eslint-rule', () => {
   });
 
   it('reports an error when ESLint returns no rules for the sample file', async () => {
-    const noRules = { ...ctx(files), eslint: { printConfig: () => Promise.resolve({ ok: /** @type {const} */ (true), value: {} }) } };
+    const noRules = {
+      ...ctx(files),
+      eslint: { printConfig: () => Promise.resolve({ ok: /** @type {const} */ (true), value: { file: 'src/a.ts', config: {} } }) },
+    };
     const result = await runCheck(check, noRules);
     assert.equal(result.status, 'error');
     assert.match(result.detail, /src\/a\.ts/);
+  });
+
+  it('reports an error with config advice, not install advice, when ESLint lints none of the source files', async () => {
+    const ignoresAll = { ...ctx(files), eslint: { printConfig: () => Promise.resolve({ ok: /** @type {const} */ (true), value: null }) } };
+    const result = await runCheck(check, ignoresAll);
+    assert.equal(result.status, 'error');
+    assert.match(result.detail, /lints none of/);
+    assert.doesNotMatch(result.detail, /install/i);
+  });
+
+  it('asks about the whole project when ESLint lints none of the files in src, such as generated code', async () => {
+    /** @type {string[][]} */
+    const asked = [];
+    const linted = /** @type {const} */ ({ file: 'app/main.ts', config: { rules: { '@typescript-eslint/no-explicit-any': 'error' } } });
+    const generatedSrc = {
+      ...ctx({ 'src/__generated__/a.ts': '', 'app/main.ts': '' }),
+      eslint: {
+        /** @param {readonly string[]} candidates */
+        printConfig: (candidates) => {
+          asked.push([...candidates]);
+          return Promise.resolve({ ok: /** @type {const} */ (true), value: candidates.includes('app/main.ts') ? linted : null });
+        },
+      },
+    };
+    assert.equal((await runCheck(check, generatedSrc)).status, 'pass');
+    assert.deepEqual(asked, [['src/__generated__/a.ts'], ['app/main.ts', 'src/__generated__/a.ts']]);
   });
 
   it('keeps only the first line of a multi-line ESLint error', async () => {

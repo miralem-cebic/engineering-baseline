@@ -97,7 +97,13 @@ export interface Fs {
 }
 
 export interface EslintPort {
-  printConfig(sampleFile: string): Promise<Result<Record<string, unknown>>>;
+  /**
+   * The effective config of the first candidate that ESLint lints, skipping ignored files; `null` when it lints none
+   * of them. An error means the project's ESLint itself is not usable.
+   */
+  printConfig(
+    candidates: readonly string[],
+  ): Promise<Result<{ readonly file: string; readonly config: Record<string, unknown> } | null>>;
 }
 
 export interface GithubPort {

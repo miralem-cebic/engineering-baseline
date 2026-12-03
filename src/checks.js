@@ -300,18 +300,26 @@ export async function runCheck(check, ctx) {
     }
 
     case 'eslint-rule': {
-      // Any source file will do; the whole tree is walked only when src has none.
-      const sample = (await fs.walk('src', SOURCE_EXTS))[0] ?? (await fs.walk('.', SOURCE_EXTS))[0];
-      if (sample === undefined) return skip('no source file to resolve the ESLint config for');
-      const config = await ctx.eslint.printConfig(sample);
-      if (!config.ok) {
-        return error(`ESLint not available: ${firstLine(config.error)}. Install the project's dependencies (npm ci, pnpm install or yarn install) so its own ESLint can be resolved`);
+      // Ask about src first and walk the whole tree only when src has no file that ESLint lints.
+      let anySource = false;
+      for (const dir of ['src', '.']) {
+        const candidates = await fs.walk(dir, SOURCE_EXTS);
+        if (candidates.length === 0) continue;
+        anySource = true;
+        const found = await ctx.eslint.printConfig(candidates);
+        if (!found.ok) {
+          return error(`ESLint not available: ${firstLine(found.error)}. Install the project's dependencies (npm ci, pnpm install or yarn install) so its own ESLint can be resolved`);
+        }
+        if (found.value === null) continue;
+        const rules = found.value.config['rules'];
+        if (!isRecord(rules)) return error(`ESLint returned no rules for ${found.value.file}; make sure the ESLint config covers the source files`);
+        return isEnabled(['0', 'off'], rules[check.rule])
+          ? pass(`${check.rule} is on`)
+          : fail(`${check.rule} is off or not configured`);
       }
-      const rules = config.value['rules'];
-      if (!isRecord(rules)) return error(`ESLint returned no rules for ${sample}; make sure the ESLint config covers the source files`);
-      return isEnabled(['0', 'off'], rules[check.rule])
-        ? pass(`${check.rule} is on`)
-        : fail(`${check.rule} is off or not configured`);
+      return anySource
+        ? error('ESLint lints none of the source files (all ignored or not matched); make sure the ESLint config covers them')
+        : skip('no source file to resolve the ESLint config for');
     }
 
     case 'max-lines': {
