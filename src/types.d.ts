@@ -1,11 +1,14 @@
+import type { ECOSYSTEMS, SURFACES, TOPOLOGIES } from './config.js';
+
 export type Level = 'must' | 'should' | 'proposed';
 
-export type Ecosystem = 'typescript' | 'react' | 'postgres' | 'swift' | 'kotlin' | 'csharp' | 'python' | 'delphi';
+// The lists in config.js are the single source: they validate input at run time and define these types.
+export type Ecosystem = (typeof ECOSYSTEMS)[number];
 
-export type Topology = 'local-only' | 'hosted-no-db' | 'hosted-db';
+export type Topology = (typeof TOPOLOGIES)[number];
 
 /** What a hosted project serves: browser content (`web`) or only an HTTP API (`api`). ADR 0007. */
-export type Surface = 'web' | 'api';
+export type Surface = (typeof SURFACES)[number];
 
 export type Result<T, E = string> =
   | { readonly ok: true; readonly value: T }
