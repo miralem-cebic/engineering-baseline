@@ -59,3 +59,13 @@ test('own workflows pin every action to a full commit SHA with its version in a 
     }
   }
 });
+
+test('release workflow attaches a CycloneDX SBOM of what ships, built with npm itself (SEC-002)', () => {
+  const release = readFileSync(new URL('../.github/workflows/release.yml', import.meta.url), 'utf8');
+  // Dev tooling is not part of the package; without --omit dev, npm lists it as required components.
+  const generate = /npm sbom (?<flags>.*) > "(?<file>[^"]+)"/.exec(release)?.groups;
+  assert.ok(generate, 'no npm sbom step');
+  assert.match(generate['flags'] ?? '', /--omit dev/);
+  assert.match(generate['flags'] ?? '', /--sbom-format cyclonedx/);
+  assert.ok(release.includes(`gh release upload "$TAG" "${generate['file'] ?? ''}" --clobber`), 'SBOM is not attached');
+});

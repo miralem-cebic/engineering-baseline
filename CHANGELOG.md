@@ -13,6 +13,7 @@ All notable changes are listed here. The format follows
 - Python rules `PY-006..011` (proposed), measured on the Elementar license key server: Ruff with every rule, `ruff format --check` in the gate, `.python-version`, type-ignore comments with an error code, strict pytest markers and xfails, `pip-audit` over the locked runtime dependencies. The gate rules also accept `scripts/verify.sh` and `azure-pipelines.yml`.
 - `templates/python/` (`pyproject.toml` baseline sections, `.python-version`), tested against the `PY` rules, and `docs/python.md`.
 - `check` and `fleet` warn about a waiver that cannot take effect: its id matches no rule (a typo such as `CSH-0O1`), or the rule does not apply to the profile. The text report prints `warning:` lines, `--json` has a `warnings` list, and the fleet matrix lists them under the table. Warnings do not change the exit code.
+- Releases carry a CycloneDX SBOM (`engineering-baseline-<tag>.cdx.json`), generated with npm's built-in `npm sbom --omit dev` (`SEC-002`). It lists what ships, so it also records that the package has no runtime dependencies.
 
 ### Changed
 

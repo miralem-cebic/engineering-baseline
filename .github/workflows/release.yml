@@ -21,6 +21,12 @@ jobs:
       - run: npm ci
       # The tag must point at a commit that passes every gate.
       - run: npm run verify
+      # SEC-002: a CycloneDX bill of materials of what ships. Runtime dependencies only: the dev tooling is not part
+      # of the package, and npm would list it as required.
+      - name: Generate SBOM
+        env:
+          TAG: ${{ github.ref_name }}
+        run: npm sbom --omit dev --sbom-format cyclonedx --sbom-type library > "engineering-baseline-$TAG.cdx.json"
       - name: Create GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -32,3 +38,4 @@ jobs:
           else
             gh release create "$TAG" --title "$TAG" --generate-notes --verify-tag
           fi
+          gh release upload "$TAG" "engineering-baseline-$TAG.cdx.json" --clobber
