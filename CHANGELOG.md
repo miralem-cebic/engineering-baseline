@@ -27,6 +27,7 @@ All notable changes are listed here. The format follows
 ### Fixed
 
 - `conformance.yml` installs pnpm (`pnpm-lock.yaml`) and Yarn (`yarn.lock`, Yarn 1 and 2+) projects too, through corepack, from the frozen lockfile and without install scripts; Yarn 2+ installs into `node_modules` so the project's ESLint can be resolved. Before, only `package-lock.json` projects were installed, so the ESLint rules of every other project were never evaluated.
+- `SEC-004` no longer fails on a `uses:` example inside a YAML comment, such as the usage note at the top of `conformance.yml`; it only reads `uses:` keys. Its level is unchanged.
 - `docs --check` also fails on a page in the generated folder that `baseline docs` no longer produces, such as the page of a removed rule family. It names the files to delete; `baseline docs` does not delete anything itself.
 - `docs/csharp.md` no longer claims that `GEN-014` only looks at the repository root; it finds per-project `packages.lock.json` files since 0.2.0.
 - The registry rejects the regex flags `g` and `y` in `file-contains`, `file-not-contains` and `repo-contains`. `RegExp#test` keeps `lastIndex` with them, so a check over several files would skip text in the later files. No shipped rule used them.

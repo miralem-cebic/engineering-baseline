@@ -75,7 +75,8 @@
           ".github/workflows/release.yml",
           ".github/workflows/conformance.yml"
         ],
-        "pattern": "uses:\\s*[\\w.-]+/[\\w./-]+@(?![0-9a-f]{40}\\b)"
+        "pattern": "^\\s*(?:-\\s+)?uses:\\s*[\\w.-]+/[\\w./-]+@(?![0-9a-f]{40}\\b)",
+        "flags": "m"
       }
     ],
     "hint": "Pin with the full commit SHA and keep the tag in a comment; Dependabot updates both."
