@@ -15,6 +15,7 @@ All notable changes are listed here. The format follows
 
 ### Fixed
 
+- `json-value` with several `files`: the first file that sets the key decides, and a file without the key falls through to the next one. Before, the first existing file always decided, so the solution-style `tsconfig.json` of the default Vite layout (`"files": []` plus `references`) failed `TS-001..009` although `tsconfig.app.json` was fully strict. A value that is set but wrong still fails, also when a later file would pass.
 - `PY-001` no longer passes on pytest's `--strict-markers` or `xfail_strict`; it requires `strict = true` or pyright's `strict` mode.
 - `AI-003` accepts `uv run pytest`, `uv run mypy` and `uv run ruff`.
 

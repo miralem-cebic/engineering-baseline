@@ -127,6 +127,45 @@ describe('json-value', () => {
     assert.equal((await runCheck(strict, ctx({}))).status, 'fail');
     assert.equal((await runCheck(strict, ctx({ 'tsconfig.json': '{' }))).status, 'fail');
   });
+
+  describe('with several files', () => {
+    const both = { ...strict, files: ['tsconfig.json', 'tsconfig.app.json'], resolveExtends: true };
+    // The default Vite layout: tsconfig.json only references the real configs.
+    const solution = '{ "files": [], "references": [{ "path": "./tsconfig.app.json" }, { "path": "./tsconfig.node.json" }] }';
+
+    it('looks past a file that lacks the key, such as a solution-style tsconfig.json', async () => {
+      const files = { 'tsconfig.json': solution, 'tsconfig.app.json': '{"compilerOptions":{"strict":true}}' };
+      const result = await runCheck(both, ctx(files));
+      assert.equal(result.status, 'pass');
+      assert.match(result.detail, /tsconfig\.app\.json/);
+    });
+
+    it('lets the first file that sets the key decide, even when a later file would pass', async () => {
+      const files = {
+        'tsconfig.json': '{"compilerOptions":{"strict":false}}',
+        'tsconfig.app.json': '{"compilerOptions":{"strict":true}}',
+      };
+      const result = await runCheck(both, ctx(files));
+      assert.equal(result.status, 'fail');
+      assert.match(result.detail, /tsconfig\.json: compilerOptions\.strict is false/);
+    });
+
+    it('counts a key inherited through extends as set', async () => {
+      const files = {
+        'tsconfig.json': '{"extends":"./base.json"}',
+        'base.json': '{"compilerOptions":{"strict":false}}',
+        'tsconfig.app.json': '{"compilerOptions":{"strict":true}}',
+      };
+      assert.equal((await runCheck(both, ctx(files))).status, 'fail');
+    });
+
+    it('fails and names every file it read when no file sets the key', async () => {
+      const files = { 'tsconfig.json': solution, 'tsconfig.app.json': '{"compilerOptions":{}}' };
+      const result = await runCheck(both, ctx(files));
+      assert.equal(result.status, 'fail');
+      assert.match(result.detail, /compilerOptions\.strict is absent in tsconfig\.json, tsconfig\.app\.json/);
+    });
+  });
 });
 
 describe('package-script / package-dependency', () => {

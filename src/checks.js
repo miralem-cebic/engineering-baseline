@@ -203,16 +203,23 @@ export async function runCheck(check, ctx) {
     }
 
     case 'json-value': {
-      let lastError = `none of ${check.files.join(', ')} found`;
+      // The first file that sets the key decides; a file without it (a solution-style tsconfig.json) falls through.
+      /** @type {string[]} */
+      const read = [];
       for (const file of check.files) {
         if (!(await fs.exists(file))) continue;
         const found = await lookup(fs, file, check.path, check.resolveExtends === true, new Set());
         if (!found.ok) return fail(found.error);
-        if (matches(found.value, check.expected)) return pass(`${file}: ${check.path}`);
-        lastError = `${file}: ${check.path} is ${found.value === undefined ? 'absent' : JSON.stringify(found.value)}, expected ${JSON.stringify(check.expected)}`;
-        return fail(lastError);
+        if (found.value === undefined) {
+          read.push(file);
+          continue;
+        }
+        return matches(found.value, check.expected)
+          ? pass(`${file}: ${check.path}`)
+          : fail(`${file}: ${check.path} is ${JSON.stringify(found.value)}, expected ${JSON.stringify(check.expected)}`);
       }
-      return fail(lastError);
+      if (read.length === 0) return fail(`none of ${check.files.join(', ')} found`);
+      return fail(`${check.path} is absent in ${read.join(', ')}, expected ${JSON.stringify(check.expected)}`);
     }
 
     case 'package-script': {
