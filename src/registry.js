@@ -34,6 +34,19 @@ function stringList(raw, field) {
 }
 
 /**
+ * Optional `exclude`: regular expressions over file paths that a search leaves out (tests, fixtures).
+ * @param {Record<string, unknown>} raw
+ * @returns {import('./types.js').Result<string[] | undefined>}
+ */
+function parseExclude(raw) {
+  if (raw['exclude'] === undefined) return { ok: true, value: undefined };
+  const exclude = stringList(raw, 'exclude');
+  if (!exclude) return { ok: false, error: 'exclude must be a non-empty list of patterns' };
+  const problem = exclude.map((entry) => regexError(entry, undefined)).find((error) => error !== null);
+  return problem === undefined ? { ok: true, value: exclude } : { ok: false, error: `invalid exclude: ${problem}` };
+}
+
+/**
  * @param {unknown} value
  * @returns {import('./types.js').Result<Check>}
  */
@@ -132,6 +145,38 @@ export function parseCheck(value) {
       const problem = regexError(pattern, flags);
       if (problem !== null) return { ok: false, error: `check ${type}: invalid pattern: ${problem}` };
       return { ok: true, value: flags === undefined ? { type, dirs, exts, pattern } : { type, dirs, exts, pattern, flags } };
+    }
+    case 'repo-not-contains': {
+      const dirs = stringList(value, 'dirs');
+      const exts = stringList(value, 'exts');
+      const pattern = value['pattern'];
+      if (!dirs) return missing('dirs');
+      if (!exts) return missing('exts');
+      if (!isNonEmptyString(pattern)) return missing('pattern');
+      const problem = regexError(pattern, flags);
+      if (problem !== null) return { ok: false, error: `check ${type}: invalid pattern: ${problem}` };
+      const exclude = parseExclude(value);
+      if (!exclude.ok) return { ok: false, error: `check ${type}: ${exclude.error}` };
+      return {
+        ok: true,
+        value: { type, dirs, exts, pattern, ...(flags === undefined ? {} : { flags }), ...(exclude.value === undefined ? {} : { exclude: exclude.value }) },
+      };
+    }
+    case 'sql-statements': {
+      const dirs = stringList(value, 'dirs');
+      const match = value['match'];
+      const require = value['require'];
+      if (!dirs) return missing('dirs');
+      if (!isNonEmptyString(match)) return missing('match');
+      if (!isNonEmptyString(require)) return missing('require');
+      const problem = regexError(match, flags) ?? regexError(require, flags);
+      if (problem !== null) return { ok: false, error: `check ${type}: invalid pattern: ${problem}` };
+      const exclude = parseExclude(value);
+      if (!exclude.ok) return { ok: false, error: `check ${type}: ${exclude.error}` };
+      return {
+        ok: true,
+        value: { type, dirs, match, require, ...(flags === undefined ? {} : { flags }), ...(exclude.value === undefined ? {} : { exclude: exclude.value }) },
+      };
     }
     default:
       return { ok: false, error: `unknown check type "${type}"` };

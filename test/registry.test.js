@@ -93,8 +93,37 @@ describe('parseRule', () => {
       { type: 'repo-setting', path: 'allowSquashMerge', expected: true },
       { type: 'repo-contains', dirs: ['src'], exts: ['.ts'], pattern: 'x' },
       { type: 'file-named', names: ['packages.lock.json'], dirs: ['.'] },
+      { type: 'repo-not-contains', dirs: ['.'], exts: ['.ts'], pattern: 'x', exclude: ['(^|/)test/'] },
+      { type: 'sql-statements', dirs: ['.'], match: 'security definer', require: 'search_path', flags: 'i' },
     ];
     assert.equal(parseRule({ ...base, checks }).ok, true);
+  });
+});
+
+describe('parseCheck repo-not-contains / sql-statements', () => {
+  it('rejects the stateful flags g and y, which would skip text in later files', () => {
+    for (const flags of ['g', 'iy']) {
+      const repo = parseCheck({ type: 'repo-not-contains', dirs: ['.'], exts: ['.ts'], pattern: 'x', flags });
+      const sql = parseCheck({ type: 'sql-statements', dirs: ['.'], match: 'x', require: 'y', flags });
+      assert.equal(repo.ok, false, `repo-not-contains accepted ${flags}`);
+      assert.equal(sql.ok, false, `sql-statements accepted ${flags}`);
+    }
+  });
+
+  it('validates exclude as a list of regular expressions', () => {
+    const check = { type: 'repo-not-contains', dirs: ['.'], exts: ['.ts'], pattern: 'x' };
+    assert.equal(parseCheck({ ...check, exclude: ['('] }).ok, false);
+    assert.equal(parseCheck({ ...check, exclude: [] }).ok, false);
+    assert.equal(parseCheck({ ...check, exclude: 'test/' }).ok, false);
+    const sql = { type: 'sql-statements', dirs: ['.'], match: 'x', require: 'y' };
+    assert.equal(parseCheck({ ...sql, exclude: ['('] }).ok, false);
+    assert.deepEqual(parseCheck({ ...sql, exclude: ['^test/'] }), { ok: true, value: { ...sql, exclude: ['^test/'] } });
+  });
+
+  it('needs match and require for sql-statements, both valid expressions', () => {
+    assert.equal(parseCheck({ type: 'sql-statements', dirs: ['.'], match: 'x' }).ok, false);
+    assert.equal(parseCheck({ type: 'sql-statements', dirs: ['.'], require: 'x' }).ok, false);
+    assert.equal(parseCheck({ type: 'sql-statements', dirs: ['.'], match: '(', require: 'x' }).ok, false);
   });
 });
 

@@ -15,6 +15,8 @@ All notable changes are listed here. The format follows
 - `check` and `fleet` warn about a waiver that cannot take effect: its id matches no rule (a typo such as `CSH-0O1`), or the rule does not apply to the profile. The text report prints `warning:` lines, `--json` has a `warnings` list, and the fleet matrix lists them under the table. Warnings do not change the exit code.
 - Releases carry a CycloneDX SBOM (`engineering-baseline-<tag>.cdx.json`), generated with npm's built-in `npm sbom --omit dev` (`SEC-002`). It lists what ships, so it also records that the package has no runtime dependencies.
 - Property-based tests with `fast-check` (dev dependency, `TDD-002`, reason in `docs/dependencies.md`): `parseJsonc` never throws on any input, agrees with `JSON.parse` on every JSON text and ignores added comments and trailing commas; the node `Fs` never reads, lists or walks outside its root for any path, also through symlinks that point out of it.
+- `repo-not-contains` check: no file below `dirs` with one of `exts` matches a pattern (the counterpart of `repo-contains`, for "nowhere in the code" rules). A failure names each file and line but not the matched text, which can be a password; with no file to search the check is skipped.
+- `sql-statements` check: every SQL statement below `dirs` that matches `match` also matches `require`. Statements are split outside strings, quoted names, dollar-quoted bodies and comments; SQLite trigger bodies end at `END;`. Both new checks take optional `exclude` path patterns that leave tests and fixtures out. A listed file that cannot be read makes either check `error` (ADR 8), unless another file already fails it.
 
 ### Changed
 

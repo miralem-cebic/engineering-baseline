@@ -369,6 +369,154 @@ describe('repo-contains', () => {
   });
 });
 
+describe('repo-not-contains', () => {
+  const check = chk({ type: 'repo-not-contains', dirs: ['.'], exts: ['.ts'], pattern: 'rejectUnauthorized:\\s*false' });
+
+  it('passes when no file matches', async () => {
+    const result = await runCheck(check, ctx({ 'src/db.ts': 'ssl: { rejectUnauthorized: true }' }));
+    assert.equal(result.status, 'pass');
+  });
+
+  it('is an error when a listed file cannot be read, and a found match still fails (ADR 8)', async () => {
+    /** @param {Record<string, string>} files */
+    const withUnreadable = (files) => {
+      const base = ctx(files);
+      return { ...base, fs: { ...base.fs, readText: (/** @type {string} */ path) => (path === 'src/locked.ts' ? Promise.resolve(null) : base.fs.readText(path)) } };
+    };
+    const unknown = await runCheck(check, withUnreadable({ 'src/locked.ts': '', 'src/ok.ts': 'export {}' }));
+    assert.equal(unknown.status, 'error');
+    assert.match(unknown.detail, /src\/locked\.ts/);
+    const found = await runCheck(check, withUnreadable({ 'src/locked.ts': '', 'src/bad.ts': 'rejectUnauthorized: false' }));
+    assert.equal(found.status, 'fail');
+  });
+
+  it('fails and names every matching file with the line of its first match', async () => {
+    const files = {
+      'src/db.ts': 'import pg from "pg";\n\nconst ssl = { rejectUnauthorized: false };\n',
+      'scripts/seed.ts': 'connect({ rejectUnauthorized:false })',
+      'src/ok.ts': 'export {}',
+    };
+    const result = await runCheck(check, ctx(files));
+    assert.equal(result.status, 'fail');
+    assert.match(result.detail, /scripts\/seed\.ts:1/);
+    assert.match(result.detail, /src\/db\.ts:3/);
+    assert.doesNotMatch(result.detail, /ok\.ts/);
+  });
+
+  it('does not echo the matched text, which may be a secret', async () => {
+    const secret = chk({ type: 'repo-not-contains', dirs: ['.'], exts: ['.ts'], pattern: 'postgres://\\w+:\\w+@' });
+    const result = await runCheck(secret, ctx({ 'src/db.ts': 'const url = "postgres://app:hunter2@db";' }));
+    assert.equal(result.status, 'fail');
+    assert.doesNotMatch(result.detail, /hunter2/);
+  });
+
+  it('ignores other extensions and paths matched by exclude', async () => {
+    const scoped = chk({ ...check, exclude: ['(^|/)tests?/', '\\.test\\.ts$'] });
+    const files = {
+      'README.md': 'rejectUnauthorized: false',
+      'test/db.ts': 'rejectUnauthorized: false',
+      'src/db.test.ts': 'rejectUnauthorized: false',
+      'src/db.ts': 'export {}',
+    };
+    assert.equal((await runCheck(scoped, ctx(files))).status, 'pass');
+  });
+
+  it('reports a file once when the directories overlap', async () => {
+    const overlapping = chk({ ...check, dirs: ['src', '.'] });
+    const result = await runCheck(overlapping, ctx({ 'src/db.ts': 'rejectUnauthorized: false' }));
+    assert.equal(result.detail.match(/src\/db\.ts/g)?.length, 1);
+  });
+
+  it('respects regex flags', async () => {
+    const insensitive = chk({ type: 'repo-not-contains', dirs: ['.'], exts: ['.ts'], pattern: 'sslmode=disable', flags: 'i' });
+    assert.equal((await runCheck(insensitive, ctx({ 'a.ts': 'SSLMODE=DISABLE' }))).status, 'fail');
+  });
+
+  it('skips when there is no file with the extensions to search', async () => {
+    assert.equal((await runCheck(check, ctx({ 'main.py': 'rejectUnauthorized: false' }))).status, 'skip');
+  });
+});
+
+describe('sql-statements', () => {
+  const check = chk({
+    type: 'sql-statements',
+    dirs: ['db'],
+    match: 'security\\s+definer',
+    require: 'set\\s+search_path',
+    flags: 'i',
+  });
+
+  it('passes when every matching statement has the required part', async () => {
+    const sql = [
+      'create table notes (id int);',
+      'create function f() returns int language sql security definer set search_path = \'\' as $$ select 1; $$;',
+    ].join('\n');
+    assert.equal((await runCheck(check, ctx({ 'db/a.sql': sql }))).status, 'pass');
+  });
+
+  it('fails and names the file and line of each statement without it', async () => {
+    const sql = [
+      'create table notes (id int);',
+      '',
+      'CREATE FUNCTION leak() RETURNS int',
+      '  LANGUAGE plpgsql SECURITY DEFINER',
+      '  AS $$ BEGIN RETURN 1; END $$;',
+    ].join('\n');
+    const result = await runCheck(check, ctx({ 'db/a.sql': sql }));
+    assert.equal(result.status, 'fail');
+    assert.match(result.detail, /db\/a\.sql:3/);
+  });
+
+  it('keeps a statement whole across semicolons in bodies, strings and quoted names', async () => {
+    const sql = [
+      'create function f() returns text language plpgsql security definer as $body$',
+      "begin perform 1; return 'a;b'; end",
+      '$body$',
+      'set search_path = pg_catalog;',
+      'create function "g;" () returns int language sql security definer set search_path = \'\' as $$ select 1; $$;',
+    ].join('\n');
+    assert.equal((await runCheck(check, ctx({ 'db/a.sql': sql }))).status, 'pass');
+  });
+
+  it('does not count the required part in a comment', async () => {
+    const sql = 'create function f() returns int -- set search_path = x\n language sql security definer /* set search_path */ as $$ select 1 $$;';
+    assert.equal((await runCheck(check, ctx({ 'db/a.sql': sql }))).status, 'fail');
+  });
+
+  it('keeps a SQLite trigger body together until END', async () => {
+    const strict = chk({ type: 'sql-statements', dirs: ['db'], match: '^create\\s+table\\b', require: '\\bstrict\\s*$', flags: 'i' });
+    const sql = [
+      'create table a (id integer primary key) strict;',
+      'create trigger t after insert on a begin',
+      '  insert into a (id) values (1);',
+      '  create table b (id int);',
+      'end;',
+    ].join('\n');
+    assert.equal((await runCheck(strict, ctx({ 'db/s.sql': sql }))).status, 'pass');
+    const loose = await runCheck(strict, ctx({ 'db/s.sql': 'create table a (id integer) strict;\ncreate table b (id int);' }));
+    assert.equal(loose.status, 'fail');
+    assert.match(loose.detail, /db\/s\.sql:2/);
+  });
+
+  it('skips without SQL files', async () => {
+    assert.equal((await runCheck(check, ctx({ 'db/readme.md': 'security definer' }))).status, 'skip');
+  });
+
+  it('is an error, not a pass, when a listed SQL file cannot be read (ADR 8)', async () => {
+    const base = ctx({ 'db/a.sql': 'select 1;', 'db/b.sql': 'create function f() security definer as $$ $$;' });
+    const unreadable = { ...base, fs: { ...base.fs, readText: (/** @type {string} */ path) => (path === 'db/b.sql' ? Promise.resolve(null) : base.fs.readText(path)) } };
+    const result = await runCheck(check, unreadable);
+    assert.equal(result.status, 'error');
+    assert.match(result.detail, /db\/b\.sql/);
+  });
+
+  it('leaves out files matched by exclude, such as fixtures of a foreign schema', async () => {
+    const files = { 'db/a.sql': 'create function f() security definer as $$ $$;', 'db/b.sql': 'select 1;' };
+    assert.equal((await runCheck({ ...check, exclude: ['(^|/)a\\.sql$'] }, ctx(files))).status, 'pass');
+    assert.equal((await runCheck({ ...check, exclude: ['^db/'] }, ctx(files))).status, 'skip');
+  });
+});
+
 describe('file-named', () => {
   const check = chk({ type: 'file-named', names: ['packages.lock.json'], dirs: ['.'] });
 

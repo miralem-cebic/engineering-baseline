@@ -55,6 +55,25 @@ export type Check =
       readonly exts: readonly string[];
       readonly pattern: string;
       readonly flags?: string;
+    }
+  /** No file below `dirs` with one of `exts` matches; skipped when there is no such file. */
+  | {
+      readonly type: 'repo-not-contains';
+      readonly dirs: readonly string[];
+      readonly exts: readonly string[];
+      readonly pattern: string;
+      readonly flags?: string;
+      /** Regular expressions over the file path; matching files (tests, fixtures) are not searched. */
+      readonly exclude?: readonly string[];
+    }
+  /** Every SQL statement below `dirs` that matches `match` also matches `require`; comments do not count. */
+  | {
+      readonly type: 'sql-statements';
+      readonly dirs: readonly string[];
+      readonly match: string;
+      readonly require: string;
+      readonly flags?: string;
+      readonly exclude?: readonly string[];
     };
 
 export type CheckType = Check['type'];
