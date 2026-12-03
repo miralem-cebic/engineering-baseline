@@ -19,6 +19,7 @@ updates:
       # Types must match the Node version CI and `engines` run on (22).
       - dependency-name: '@types/node'
         update-types: ['version-update:semver-major']
+  # Workflows pin actions to a commit SHA with the version in a comment (SEC-004); Dependabot bumps both.
   - package-ecosystem: github-actions
     directory: /
     schedule:

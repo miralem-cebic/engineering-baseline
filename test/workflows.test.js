@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 
 const conformance = readFileSync(new URL('../.github/workflows/conformance.yml', import.meta.url), 'utf8');
 
@@ -46,4 +46,16 @@ test('conformance workflow installs npm, pnpm and yarn projects from their lockf
   assert.match(install, /yarn\.lock[\s\S]*yarn install --frozen-lockfile --ignore-scripts/, 'Yarn 1');
   assert.match(install, /yarn install --immutable --mode=skip-build/, 'Yarn 2+');
   assert.match(install, /corepack enable/);
+});
+
+test('own workflows pin every action to a full commit SHA with its version in a comment (SEC-004)', () => {
+  const dir = new URL('../.github/workflows/', import.meta.url);
+  for (const name of readdirSync(dir).filter((file) => file.endsWith('.yml'))) {
+    const steps = readFileSync(new URL(name, dir), 'utf8')
+      .split('\n')
+      .filter((line) => /^\s*-?\s*uses:/.test(line));
+    for (const line of steps) {
+      assert.match(line, /uses: [\w.-]+\/[\w./-]+@[0-9a-f]{40} # v\d+\.\d+\.\d+$/, `${name}: ${line.trim()}`);
+    }
+  }
 });
