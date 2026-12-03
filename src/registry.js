@@ -13,6 +13,8 @@ const ID = /^[A-Z]{2,5}-\d{3}$/;
  * @returns {string | null} an error message, or null when the expression compiles
  */
 function regexError(pattern, flags) {
+  // RegExp#test with g or y keeps lastIndex, so a check over several files would skip text in the later ones.
+  if (typeof flags === 'string' && /[gy]/.test(flags)) return `flags g and y are not allowed, got "${flags}"`;
   try {
     new RegExp(pattern, typeof flags === 'string' ? flags : undefined);
     return null;

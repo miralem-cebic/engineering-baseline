@@ -50,6 +50,21 @@ describe('parseRule', () => {
     assert.equal(parseRule({ ...base, checks }).ok, false);
   });
 
+  it('rejects the stateful flags g and y, which carry lastIndex from one file to the next', () => {
+    for (const flags of ['g', 'gi', 'y', 'my']) {
+      for (const check of [
+        { type: 'file-contains', paths: ['a'], pattern: 'x', flags },
+        { type: 'file-not-contains', paths: ['a'], pattern: 'x', flags },
+        { type: 'repo-contains', dirs: ['.'], exts: ['.ts'], pattern: 'x', flags },
+      ]) {
+        const result = parseCheck(check);
+        assert.equal(result.ok, false, `${check.type} /${flags}`);
+        assert.match(result.error, /flag/);
+      }
+    }
+    assert.equal(parseCheck({ type: 'file-contains', paths: ['a'], pattern: 'x', flags: 'imsu' }).ok, true);
+  });
+
   it('rejects unknown ecosystems and topologies', () => {
     assert.equal(parseRule({ ...base, ecosystems: ['cobol'] }).ok, false);
     assert.equal(parseRule({ ...base, topologies: ['moon'] }).ok, false);
