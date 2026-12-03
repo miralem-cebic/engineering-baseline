@@ -18,12 +18,14 @@ All notable changes are listed here. The format follows
 
 - A rule that applies but cannot be evaluated is reported as `error` instead of `skip`, and blocks like `fail`, by level ([ADR 8](docs/adr/0008-fail-closed.md)). This covers ESLint not resolvable or returning no rules (`TS-012`, `REL-003` are `must`) and repository settings that cannot be read although `repo` is named. `skip` now only means "does not apply here" (no source file, no `repo` named). The text report lists such rules with `⚠` and what is missing (install the dependencies, set `GITHUB_TOKEN`); `--json` reports `"status": "error"`; the fleet matrix shows `⚠️` and counts them as not passing in "Must passing". An active waiver covers an `error` like a `fail`. A project whose CI ran the checker without its dependencies installed now fails until it installs them.
 - A rule repeats a detail that several of its checks share only once.
+- The `Ecosystem`, `Topology` and `Surface` types are derived from the lists in `src/config.js`, so a new ecosystem is added in one place (the `delphi` ecosystem needed a follow-up fix for the second list).
 - Faster runs: `eslint-rule` walks the whole project for a sample file only when `src` has none, and the GitHub settings are read once per run instead of once per `repo-setting` check (four API requests each, about 60 per run before).
 
 ### Fixed
 
 - `conformance.yml` installs pnpm (`pnpm-lock.yaml`) and Yarn (`yarn.lock`, Yarn 1 and 2+) projects too, through corepack, from the frozen lockfile and without install scripts; Yarn 2+ installs into `node_modules` so the project's ESLint can be resolved. Before, only `package-lock.json` projects were installed, so the ESLint rules of every other project were never evaluated.
 - `docs --check` also fails on a page in the generated folder that `baseline docs` no longer produces, such as the page of a removed rule family. It names the files to delete; `baseline docs` does not delete anything itself.
+- `docs/csharp.md` no longer claims that `GEN-014` only looks at the repository root; it finds per-project `packages.lock.json` files since 0.2.0.
 - The registry rejects the regex flags `g` and `y` in `file-contains`, `file-not-contains` and `repo-contains`. `RegExp#test` keeps `lastIndex` with them, so a check over several files would skip text in the later files. No shipped rule used them.
 - `json-value` with several `files`: the first file that sets the key decides, and a file without the key falls through to the next one. Before, the first existing file always decided, so the solution-style `tsconfig.json` of the default Vite layout (`"files": []` plus `references`) failed `TS-001..009` although `tsconfig.app.json` was fully strict. A value that is set but wrong still fails, also when a later file would pass.
 - `PY-001` no longer passes on pytest's `--strict-markers` or `xfail_strict`; it requires `strict = true` or pyright's `strict` mode.

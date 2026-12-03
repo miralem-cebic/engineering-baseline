@@ -92,8 +92,6 @@ settings depends on the hosting model; a request against the deployed function s
 
 ## Not measurable with the current checks
 
-- NuGet lock files exist per project (`src/App/packages.lock.json`). `GEN-014` only looks at the repository root, so a
-  C# solution fails it although it is locked. `CSH-012` checks the setting instead.
 - `win-x64` publish settings, device-specific banned APIs (serial ports, files, processes outside adapter projects) and
   fitness tests are project decisions, not baseline rules. INI-Korrektur keeps them in its own
   `BannedSymbols.Core.txt` and engineering-rules document.
