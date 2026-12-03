@@ -44,7 +44,9 @@ test('conformance workflow installs npm, pnpm and yarn projects from their lockf
   assert.match(install, /package-lock\.json[\s\S]*npm ci --ignore-scripts/);
   assert.match(install, /pnpm-lock\.yaml[\s\S]*pnpm install --frozen-lockfile --ignore-scripts/);
   assert.match(install, /yarn\.lock[\s\S]*yarn install --frozen-lockfile --ignore-scripts/, 'Yarn 1');
-  assert.match(install, /yarn install --immutable --mode=skip-build/, 'Yarn 2+');
+  // Yarn 2 knows only --skip-builds; Yarn 3 renamed it to --mode=skip-build and rejects the old flag.
+  assert.match(install, /2\.\*\)[^\n]*yarn install --immutable --skip-builds/, 'Yarn 2');
+  assert.match(install, /\*\)[^\n]*yarn install --immutable --mode=skip-build/, 'Yarn 3+');
   assert.match(install, /corepack enable/);
 });
 

@@ -49,12 +49,12 @@ jobs:
             pnpm install --frozen-lockfile --ignore-scripts
           elif [ -f yarn.lock ]; then
             corepack enable
-            if yarn --version | grep -q '^1\.'; then
-              yarn install --frozen-lockfile --ignore-scripts
-            else
-              # Yarn 2+: node_modules instead of Plug'n'Play, so the project's ESLint can be resolved.
-              YARN_NODE_LINKER=node-modules yarn install --immutable --mode=skip-build
-            fi
+            # Yarn 2+ installs into node_modules instead of Plug'n'Play, so the project's ESLint can be resolved.
+            case "$(yarn --version)" in
+              1.*) yarn install --frozen-lockfile --ignore-scripts ;;
+              2.*) YARN_NODE_LINKER=node-modules yarn install --immutable --skip-builds ;;
+              *) YARN_NODE_LINKER=node-modules yarn install --immutable --mode=skip-build ;;
+            esac
           fi
       - name: Run baseline check
         env:

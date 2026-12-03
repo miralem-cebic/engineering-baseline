@@ -26,7 +26,7 @@ All notable changes are listed here. The format follows
 
 ### Fixed
 
-- `conformance.yml` installs pnpm (`pnpm-lock.yaml`) and Yarn (`yarn.lock`, Yarn 1 and 2+) projects too, through corepack, from the frozen lockfile and without install scripts; Yarn 2+ installs into `node_modules` so the project's ESLint can be resolved. Before, only `package-lock.json` projects were installed, so the ESLint rules of every other project were never evaluated.
+- `conformance.yml` installs pnpm (`pnpm-lock.yaml`) and Yarn (`yarn.lock`, Yarn 1 and 2+) projects too, through corepack, from the frozen lockfile and without install scripts (`--skip-builds` on Yarn 2, `--mode=skip-build` from Yarn 3); Yarn 2+ installs into `node_modules` so the project's ESLint can be resolved. Before, only `package-lock.json` projects were installed, so the ESLint rules of every other project were never evaluated.
 - `eslint-rule` asks the project's ESLint about the first source file it actually lints, skipping ignored files such as generated code (`src/__generated__`) or build output (`.next`). Before, it asked about the first file found, and an ignored one ended the check with a misleading "ESLint not available". A project whose ESLint lints none of its source files gets `error` with that reason, not the advice to install dependencies.
 - `SEC-004` no longer fails on a `uses:` example inside a YAML comment, such as the usage note at the top of `conformance.yml`; it only reads `uses:` keys. Its level is unchanged.
 - `docs --check` also fails on a page in the generated folder that `baseline docs` no longer produces, such as the page of a removed rule family. It names the files to delete; `baseline docs` does not delete anything itself.
