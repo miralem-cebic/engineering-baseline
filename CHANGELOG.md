@@ -22,6 +22,7 @@ All notable changes are listed here. The format follows
 ### Fixed
 
 - `conformance.yml` installs pnpm (`pnpm-lock.yaml`) and Yarn (`yarn.lock`, Yarn 1 and 2+) projects too, through corepack, from the frozen lockfile and without install scripts; Yarn 2+ installs into `node_modules` so the project's ESLint can be resolved. Before, only `package-lock.json` projects were installed, so the ESLint rules of every other project were never evaluated.
+- `docs --check` also fails on a page in the generated folder that `baseline docs` no longer produces, such as the page of a removed rule family. It names the files to delete; `baseline docs` does not delete anything itself.
 - The registry rejects the regex flags `g` and `y` in `file-contains`, `file-not-contains` and `repo-contains`. `RegExp#test` keeps `lastIndex` with them, so a check over several files would skip text in the later files. No shipped rule used them.
 - `json-value` with several `files`: the first file that sets the key decides, and a file without the key falls through to the next one. Before, the first existing file always decided, so the solution-style `tsconfig.json` of the default Vite layout (`"files": []` plus `references`) failed `TS-001..009` although `tsconfig.app.json` was fully strict. A value that is set but wrong still fails, also when a later file would pass.
 - `PY-001` no longer passes on pytest's `--strict-markers` or `xfail_strict`; it requires `strict = true` or pyright's `strict` mode.

@@ -89,10 +89,14 @@ export async function main(argv, deps) {
       for (const [name, content] of Object.entries(files)) {
         if ((await deps.readFile(`${values.out}/${name}`)) !== content) stale.push(`${values.out}/${name}`);
       }
-      if (stale.length > 0) {
-        deps.stderr(`generated docs are out of date (run \`baseline docs\`): ${stale.join(', ')}`);
-        return 1;
-      }
+      // A page for a family that no longer exists would keep documenting rules that are gone.
+      const orphans = ((await deps.createFs(values.out).list('.')) ?? [])
+        .filter((name) => name.endsWith('.md') && !Object.hasOwn(files, name))
+        .toSorted()
+        .map((name) => `${values.out}/${name}`);
+      if (stale.length > 0) deps.stderr(`generated docs are out of date (run \`baseline docs\`): ${stale.join(', ')}`);
+      if (orphans.length > 0) deps.stderr(`\`baseline docs\` no longer produces these files; delete them: ${orphans.join(', ')}`);
+      if (stale.length > 0 || orphans.length > 0) return 1;
       deps.stdout('docs are current');
       return 0;
     }

@@ -43,7 +43,15 @@ function harness({ project = {}, others = {}, existing = {} } = {}) {
   };
   const deps = {
     registryFs: createMemoryFs({ 'rules/registry/general.json': registry }),
-    createFs: (/** @type {string} */ root) => createMemoryFs(root === '.' ? project : (others[root] ?? {})),
+    createFs: (/** @type {string} */ root) => {
+      if (root === '.') return createMemoryFs(project);
+      const nested = others[root];
+      if (nested !== undefined) return createMemoryFs(nested);
+      // Any other root sees the files written or present below it, like an output folder on disk.
+      const prefix = `${root}/`;
+      const below = Object.entries({ ...existing, ...written }).filter(([path]) => path.startsWith(prefix));
+      return createMemoryFs(Object.fromEntries(below.map(([path, text]) => [path.slice(prefix.length), text])));
+    },
     createGithub: (/** @type {string} */ repo) => {
       githubRepos.push(repo);
       return github;
@@ -206,6 +214,15 @@ describe('docs', () => {
     const { deps, err } = harness({ existing: { 'out/README.md': 'old', 'out/gen.md': 'old' } });
     assert.equal(await main(['docs', '--out', 'out', '--check'], deps), 1);
     assert.match(err.join('\n'), /out of date/);
+  });
+
+  it('--check fails on a page that the registry no longer produces, but ignores files that are not pages', async () => {
+    const { deps, err, written } = harness({ existing: { 'out/old.md': 'a removed rule family', 'out/.DS_Store': '' } });
+    await main(['docs', '--out', 'out'], deps);
+    assert.ok(written['out/gen.md']);
+    assert.equal(await main(['docs', '--out', 'out', '--check'], deps), 1);
+    assert.match(err.join('\n'), /no longer produces[^\n]*out\/old\.md/);
+    assert.doesNotMatch(err.join('\n'), /DS_Store/);
   });
 
   it('--check passes when the files are current', async () => {
