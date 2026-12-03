@@ -18,6 +18,7 @@ All notable changes are listed here. The format follows
 
 - A rule that applies but cannot be evaluated is reported as `error` instead of `skip`, and blocks like `fail`, by level ([ADR 8](docs/adr/0008-fail-closed.md)). This covers ESLint not resolvable or returning no rules (`TS-012`, `REL-003` are `must`) and repository settings that cannot be read although `repo` is named. `skip` now only means "does not apply here" (no source file, no `repo` named). The text report lists such rules with `⚠` and what is missing (install the dependencies, set `GITHUB_TOKEN`); `--json` reports `"status": "error"`; the fleet matrix shows `⚠️` and counts them as not passing in "Must passing". An active waiver covers an `error` like a `fail`. A project whose CI ran the checker without its dependencies installed now fails until it installs them.
 - A rule repeats a detail that several of its checks share only once.
+- Faster runs: `eslint-rule` walks the whole project for a sample file only when `src` has none, and the GitHub settings are read once per run instead of once per `repo-setting` check (four API requests each, about 60 per run before).
 
 ### Fixed
 

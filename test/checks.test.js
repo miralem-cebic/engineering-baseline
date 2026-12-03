@@ -293,6 +293,25 @@ describe('eslint-rule', () => {
   it('skips when there is no source file to ask about', async () => {
     assert.equal((await runCheck(check, ctx({}, {}))).status, 'skip');
   });
+
+  it('walks only src when it has a source file, and the whole project otherwise', async () => {
+    /** @param {Record<string, string>} tree */
+    const spy = (tree) => {
+      const inner = createMemoryFs(tree);
+      /** @type {string[]} */
+      const walked = [];
+      /** @type {import('../src/types.js').Fs} */
+      const fs = { ...inner, walk: (dir, exts) => (walked.push(dir), inner.walk(dir, exts)) };
+      return { fs, walked };
+    };
+    const on = { '@typescript-eslint/no-explicit-any': 'error' };
+    const withSrc = spy({ 'src/a.ts': '', 'scripts/b.ts': '' });
+    assert.equal((await runCheck(check, { ...ctx({}, on), fs: withSrc.fs })).status, 'pass');
+    assert.deepEqual(withSrc.walked, ['src']);
+    const flat = spy({ 'index.ts': '' });
+    assert.equal((await runCheck(check, { ...ctx({}, on), fs: flat.fs })).status, 'pass');
+    assert.deepEqual(flat.walked, ['src', '.']);
+  });
 });
 
 describe('max-lines', () => {

@@ -300,8 +300,8 @@ export async function runCheck(check, ctx) {
     }
 
     case 'eslint-rule': {
-      const candidates = [...(await fs.walk('src', SOURCE_EXTS)), ...(await fs.walk('.', SOURCE_EXTS))];
-      const sample = candidates[0];
+      // Any source file will do; the whole tree is walked only when src has none.
+      const sample = (await fs.walk('src', SOURCE_EXTS))[0] ?? (await fs.walk('.', SOURCE_EXTS))[0];
       if (sample === undefined) return skip('no source file to resolve the ESLint config for');
       const config = await ctx.eslint.printConfig(sample);
       if (!config.ok) {
