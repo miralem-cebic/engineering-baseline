@@ -369,6 +369,27 @@ describe('repo-contains', () => {
   it('fails when nothing matches and ignores other extensions', async () => {
     assert.equal((await runCheck(check, ctx({ 'src/x.ts': 'nope', 'src/y.md': 'ErrorBoundary' }))).status, 'fail');
   });
+
+  describe('with when', () => {
+    // A requirement that only applies where a precondition shows up, such as a .NET project that uses SQLite.
+    const conditional = chk({ type: 'repo-contains', dirs: ['.'], exts: ['.csproj', '.props'], pattern: 'Include="sqlcipher-windows"', when: 'Include="Microsoft\\.Data\\.Sqlite', flags: 'i' });
+
+    it('skips when no searched file matches when, also when there are files', async () => {
+      assert.equal((await runCheck(conditional, ctx({ 'App.csproj': '<PackageReference Include="Serilog" />' }))).status, 'skip');
+      assert.equal((await runCheck(conditional, ctx({ 'Package.swift': '' }))).status, 'skip');
+    });
+
+    it('passes when when matches and the pattern matches in any searched file', async () => {
+      const files = { 'src/App/App.csproj': '<PackageReference Include="Microsoft.Data.Sqlite.Core" />', 'Directory.Packages.props': '<PackageVersion Include="SQLCipher-Windows" Version="4.12.0" />' };
+      assert.equal((await runCheck(conditional, ctx(files))).status, 'pass');
+    });
+
+    it('fails when when matches and the pattern does not, and says what made it apply', async () => {
+      const result = await runCheck(conditional, ctx({ 'App.csproj': '<PackageReference Include="Microsoft.Data.Sqlite.Core" />' }));
+      assert.equal(result.status, 'fail');
+      assert.match(result.detail, /App\.csproj/);
+    });
+  });
 });
 
 describe('repo-not-contains', () => {

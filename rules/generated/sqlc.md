@@ -56,8 +56,28 @@ SQLCipher encrypts the database, its journals and the WAL, but not other transie
 
 **Level:** proposed · **Applies to:** ecosystems: sqlcipher · **Since:** 0.3.0
 
-When the plain SQLite library is linked next to SQLCipher, the process can resolve sqlite3_* to the plain one: PRAGMA key is then silently ignored and the database is written unencrypted. In .NET, Microsoft.Data.Sqlite and Microsoft.EntityFrameworkCore.Sqlite bring the plain e_sqlite3 bundle; on Apple platforms it is libsqlite3 (Microsoft.Data.Sqlite: Encryption; SQLCipher iOS integration).
+When the plain SQLite library is linked next to SQLCipher, the process can resolve sqlite3_* to the plain one: PRAGMA key is then silently ignored and the database is written unencrypted. In .NET, Microsoft.Data.Sqlite, Microsoft.EntityFrameworkCore.Sqlite and System.Data.SQLite bring a plain SQLite build, and Zetetic lists the e_sqlite3 packages as conflicts that can override its library; on Apple platforms it is libsqlite3 (Microsoft.Data.Sqlite: Encryption; SQLCipher for .NET; SQLCipher iOS integration).
 
 **Verified by:** `repo-not-contains`
 
-**How to fix:** .NET: reference Microsoft.Data.Sqlite.Core (or Microsoft.EntityFrameworkCore.Sqlite.Core) plus one SQLCipher provider; the free SQLitePCLRaw.bundle_e_sqlcipher is deprecated since SQLitePCLRaw 3.0, so use Zetetic's packages (SQLitePCLRaw.bundle_zetetic with their native library) or a build of your own (docs/databases.md). Apple: drop libsqlite3 and use the SQLCipher pod or package (GRDB.swift/SQLCipher). Node: one SQLCipher-enabled driver only.
+**How to fix:** .NET: reference Microsoft.Data.Sqlite.Core (or Microsoft.EntityFrameworkCore.Sqlite.Core) and Zetetic's packages (SQLC-007); keep a transitive plain bundle out with ExcludeAssets="All" as Zetetic documents it. Apple: drop libsqlite3 and use the SQLCipher pod or package (GRDB.swift/SQLCipher). Node: one SQLCipher-enabled driver only.
+
+## SQLC-007 A .NET project uses Zetetic's SQLCipher packages
+
+**Level:** proposed · **Applies to:** ecosystems: sqlcipher · **Since:** 0.3.0
+
+Every .NET project uses one SQLCipher build: Zetetic's commercial packages, which ship the current SQLCipher with its security fixes and vendor support (owner decision, issue #30). The free SQLitePCLRaw.bundle_e_sqlcipher is deprecated since SQLitePCLRaw 3.0 and carries independently built, outdated SQLCipher binaries that Zetetic never supported; SQLite3 Multiple Ciphers is a different implementation. A second provider in the same process can also override Zetetic's native library (SQLitePCLRaw: encryption options; SQLCipher for .NET).
+
+**Verified by:** `repo-contains`, `repo-not-contains`
+
+**How to fix:** Reference the Zetetic native package in the application project (sqlcipher-windows, sqlcipher-android or sqlcipher-ios, or a -fips variant), SQLitePCLRaw.provider.sqlcipher (SQLitePCLRaw.provider.internal on iOS) and Microsoft.Data.Sqlite.Core or Microsoft.EntityFrameworkCore.Sqlite.Core; for sqlite-net and System.Data.SQLite use sqlcipher-sqlite-net-base and sqlcipher-System.Data.SQLite. Call SQLitePCL.raw.SetProvider(new SQLite3Provider_sqlcipher()) at start-up. Remove bundle_e_sqlcipher, sqlite-net-sqlcipher and SQLite3MC.* (docs/databases.md).
+
+## SQLC-008 The SQLCipher license code is not in the repository
+
+**Level:** proposed · **Applies to:** ecosystems: sqlcipher · **Since:** 0.3.0
+
+Zetetic's commercial builds refuse to encrypt without a license code (SQLITE_AUTH). The code is a paid credential tied to the license holder: committed, it sits in every clone and in the history for good, anyone with read access can use it, and taking it back means a new code and a new release. Each SQLCipher upgrade also brings a new code, so it belongs to the release configuration, not to the source (owner decision, issue #30; SQLCipher license codes).
+
+**Verified by:** `repo-not-contains`
+
+**How to fix:** Supply the code at run time: SQLCipher 4.10+ reads it from the CIPHER_LICENSE or CIPHER_LICENSE_FILE environment variable or from a cipher_license file next to the library or the executable, which the release pipeline writes from a secret; older builds run PRAGMA cipher_license = '...' once per process with a value read from configuration. Keep cipher_license in .gitignore. Tests are searched too; the finding names file and line, never the code.

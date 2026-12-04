@@ -90,6 +90,17 @@ place: an `IFunctionsWorkerMiddleware` (Azure Functions, isolated worker), ASP.N
 `extensions.http.customHeaders` and `hsts` in the Functions `host.json`. Whether the host applies the `host.json`
 settings depends on the hosting model; a request against the deployed function shows it.
 
+## Encrypted SQLite
+
+A project that encrypts its SQLite database declares `["csharp", "sqlcipher"]` and uses Zetetic's commercial SQLCipher
+packages, no other provider (`SQLC-006`, `SQLC-007`). The free `SQLitePCLRaw.bundle_e_sqlcipher` is deprecated, and
+SQLite3 Multiple Ciphers is not an option. Reference `sqlcipher-windows` (or the Android, iOS or FIPS package) in the
+application project, with `SQLitePCLRaw.provider.sqlcipher` and `Microsoft.Data.Sqlite.Core`, and keep the versions in
+`Directory.Packages.props` (`CSH-005`). Zetetic's license code stays out of the repository (`SQLC-008`): the release
+pipeline writes it from a secret into a `cipher_license` file next to the library. Package list, conflict exclusions
+and the key handling: [docs/databases.md](databases.md#sqlcipher-in-net), template
+`templates/sqlcipher/EncryptedSqliteDatabase.cs`.
+
 ## Not measurable with the current checks
 
 - `win-x64` publish settings, device-specific banned APIs (serial ports, files, processes outside adapter projects) and

@@ -55,6 +55,8 @@ export type Check =
       readonly exts: readonly string[];
       readonly pattern: string;
       readonly flags?: string;
+      /** The check applies only when a searched file matches this expression; skipped otherwise. */
+      readonly when?: string;
     }
   /** No file below `dirs` with one of `exts` matches; skipped when there is no such file. */
   | {

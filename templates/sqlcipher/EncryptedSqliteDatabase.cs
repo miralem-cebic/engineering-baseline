@@ -1,7 +1,10 @@
 // Opens a SQLCipher database whose key never leaves the machine: a random 256-bit key, created on first start and
 // stored with DPAPI for the current Windows user. Apple platforms and Android use their own key store the same way.
-// Needs Microsoft.Data.Sqlite.Core, a SQLCipher provider for SQLitePCLRaw (docs/databases.md) and
-// System.Security.Cryptography.ProtectedData. The comments name the rules each line serves.
+// Needs Microsoft.Data.Sqlite.Core, SQLitePCLRaw.provider.sqlcipher, Zetetic's sqlcipher-windows package in the
+// application project (SQLC-006, SQLC-007, docs/databases.md) and System.Security.Cryptography.ProtectedData.
+// The license code of Zetetic's build is not in the code (SQLC-008): SQLCipher 4.10+ reads it from a cipher_license
+// file next to the library, which the release pipeline writes from a secret, or from CIPHER_LICENSE during
+// development. The comments name the rules each line serves.
 using System.Runtime.Versioning;
 using System.Security.Cryptography;
 using Microsoft.Data.Sqlite;
@@ -14,6 +17,10 @@ internal sealed class EncryptedSqliteDatabase
 {
     private readonly string _connectionString;
     private readonly string _keyFile;
+
+    // Zetetic's runtime activation: route SQLitePCLRaw to the SQLCipher library. Call once at start-up, before the
+    // first connection of any kind (SQLC-007).
+    public static void UseSqlCipher() => raw.SetProvider(new SQLite3Provider_sqlcipher());
 
     public EncryptedSqliteDatabase(string path, string keyFile)
     {

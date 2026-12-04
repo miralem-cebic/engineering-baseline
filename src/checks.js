@@ -459,13 +459,21 @@ export async function runCheck(check, ctx) {
 
     case 'repo-contains': {
       const regex = compile(check.pattern, check.flags);
+      const when = check.when === undefined ? undefined : compile(check.when, check.flags);
+      /** @type {string | undefined} */
+      let applies;
       for (const dir of check.dirs) {
         for (const file of await fs.walk(dir, check.exts)) {
           const text = await fs.readText(file);
-          if (text !== null && regex.test(text)) return pass(file);
+          if (text === null) continue;
+          if (regex.test(text)) return pass(file);
+          if (applies === undefined && when?.test(text) === true) applies = file;
         }
       }
-      return fail(`no ${check.exts.join('/')} file in ${check.dirs.join(', ')} matches /${check.pattern}/`);
+      const missing = `no ${check.exts.join('/')} file in ${check.dirs.join(', ')} matches /${check.pattern}/`;
+      if (when === undefined) return fail(missing);
+      if (applies === undefined) return skip(`no ${check.exts.join('/')} file in ${check.dirs.join(', ')} matches /${check.when}/`);
+      return fail(`${applies} matches /${check.when}/, but ${missing}`);
     }
 
     case 'repo-not-contains': {

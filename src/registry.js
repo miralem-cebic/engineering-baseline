@@ -139,12 +139,21 @@ export function parseCheck(value) {
       const dirs = stringList(value, 'dirs');
       const exts = stringList(value, 'exts');
       const pattern = value['pattern'];
+      const when = value['when'];
       if (!dirs) return missing('dirs');
       if (!exts) return missing('exts');
       if (!isNonEmptyString(pattern)) return missing('pattern');
       const problem = regexError(pattern, flags);
       if (problem !== null) return { ok: false, error: `check ${type}: invalid pattern: ${problem}` };
-      return { ok: true, value: flags === undefined ? { type, dirs, exts, pattern } : { type, dirs, exts, pattern, flags } };
+      if (when !== undefined) {
+        if (!isNonEmptyString(when)) return { ok: false, error: `check ${type}: when must be a non-empty pattern` };
+        const whenProblem = regexError(when, flags);
+        if (whenProblem !== null) return { ok: false, error: `check ${type}: invalid when: ${whenProblem}` };
+      }
+      return {
+        ok: true,
+        value: { type, dirs, exts, pattern, ...(flags === undefined ? {} : { flags }), ...(when === undefined ? {} : { when }) },
+      };
     }
     case 'repo-not-contains': {
       const dirs = stringList(value, 'dirs');

@@ -96,8 +96,20 @@ describe('parseRule', () => {
       { type: 'repo-not-contains', dirs: ['.'], exts: ['.ts'], pattern: 'x', exclude: ['(^|/)test/'] },
       { type: 'sql-statements', dirs: ['.'], match: 'security definer', require: 'search_path', flags: 'i' },
       { type: 'ecosystem-declared', ecosystem: 'supabase', paths: ['supabase'] },
+      { type: 'repo-contains', dirs: ['.'], exts: ['.csproj'], pattern: 'sqlcipher-windows', when: 'Microsoft\\.Data\\.Sqlite' },
     ];
     assert.equal(parseRule({ ...base, checks }).ok, true);
+  });
+});
+
+describe('parseCheck repo-contains when', () => {
+  const check = { type: 'repo-contains', dirs: ['.'], exts: ['.csproj'], pattern: 'sqlcipher-windows' };
+
+  it('keeps a valid when expression and rejects an invalid or empty one', () => {
+    assert.deepEqual(parseCheck({ ...check, when: 'Sqlite', flags: 'i' }), { ok: true, value: { ...check, when: 'Sqlite', flags: 'i' } });
+    assert.equal(parseCheck({ ...check, when: '(' }).ok, false);
+    assert.equal(parseCheck({ ...check, when: '' }).ok, false);
+    assert.equal(parseCheck({ ...check, when: ['Sqlite'] }).ok, false);
   });
 });
 

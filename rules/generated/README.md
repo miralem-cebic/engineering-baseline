@@ -8,7 +8,7 @@ Generated from `rules/registry`. `must` rules fail a check run, `should` rules f
 | --- | --- |
 | must | 29 |
 | should | 44 |
-| proposed | 99 |
+| proposed | 101 |
 
 - [AI](ai.md): 8 rules
 - [CSH](csh.md): 18 rules
@@ -25,7 +25,7 @@ Generated from `rules/registry`. `must` rules fail a check run, `should` rules f
 - [REL](rel.md): 5 rules
 - [REPO](repo.md): 9 rules
 - [SEC](sec.md): 4 rules
-- [SQLC](sqlc.md): 6 rules
+- [SQLC](sqlc.md): 8 rules
 - [SQLT](sqlt.md): 5 rules
 - [SWF](swf.md): 5 rules
 - [TDD](tdd.md): 4 rules
