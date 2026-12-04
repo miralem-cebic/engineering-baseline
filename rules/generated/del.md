@@ -4,7 +4,7 @@
 
 ## DEL-001 Delphi build artifacts are excluded from version control
 
-**Level:** proposed · **Applies to:** ecosystems: delphi · **Since:** 0.3.0
+**Level:** proposed · **Applies to:** ecosystems: delphi · **Since:** 0.5.0
 
 Delphi emits DCU/DCP/EXE binaries and writes IDE state into __history/ and __recovery/. A noisy diff and a bloated repo are the first sign the ignore list missed a Delphi project; copying the template fixes it in one pass.
 
@@ -14,7 +14,7 @@ Delphi emits DCU/DCP/EXE binaries and writes IDE state into __history/ and __rec
 
 ## DEL-002 Delphi source line endings are normalized
 
-**Level:** proposed · **Applies to:** ecosystems: delphi · **Since:** 0.3.0
+**Level:** proposed · **Applies to:** ecosystems: delphi · **Since:** 0.5.0
 
 Delphi is a Windows ecosystem; without a .gitattributes entry for its text files, .pas/.dpr/.dproj files land with mixed CRLF and LF depending on the developer's git autocrlf setting, and a small edit then shows as a thousand-line diff. INI-Korrektur hit exactly this on the XE5 to 13 move.
 
@@ -24,7 +24,7 @@ Delphi is a Windows ecosystem; without a .gitattributes entry for its text files
 
 ## DEL-003 The project builds through an MSBuild .dproj file
 
-**Level:** proposed · **Applies to:** ecosystems: delphi · **Since:** 0.3.0
+**Level:** proposed · **Applies to:** ecosystems: delphi · **Since:** 0.5.0
 
 The .dproj format (Delphi 2007 and later) is MSBuild XML. A pipeline, a conformance checker and a new developer can all build it from one well-known entry point; the older .dpr/.bpg flow needs the IDE and does not script.
 
@@ -34,7 +34,7 @@ The .dproj format (Delphi 2007 and later) is MSBuild XML. A pipeline, a conforma
 
 ## DEL-004 The Delphi edition the project builds against is named
 
-**Level:** proposed · **Applies to:** ecosystems: delphi · **Since:** 0.3.0
+**Level:** proposed · **Applies to:** ecosystems: delphi · **Since:** 0.5.0
 
 Delphi code often relies on units or syntax that moved between editions (System.UITypes, generics, inline vars). A line in CLAUDE.md or the README naming the edition (RAD Studio 13, XE5, ...) tells a new developer which installer to grab and a pipeline which image to use.
 
@@ -44,7 +44,7 @@ Delphi code often relies on units or syntax that moved between editions (System.
 
 ## DEL-005 The build command is documented
 
-**Level:** proposed · **Applies to:** ecosystems: delphi · **Since:** 0.3.0
+**Level:** proposed · **Applies to:** ecosystems: delphi · **Since:** 0.5.0
 
 A written MSBuild command (with the .dproj and configuration) is what lets a new developer or a CI agent build the project without opening the IDE. In INI-Korrektur the Delphi 13 upgrade worked because the command path was known; the alternative is a 72k-line codebase that only the person who last opened it can build.
 

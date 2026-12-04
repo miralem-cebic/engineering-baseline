@@ -4,7 +4,7 @@
 
 ## PG-001 TLS certificate verification is never turned off
 
-**Level:** proposed · **Applies to:** ecosystems: postgres, supabase · **Since:** 0.3.0
+**Level:** proposed · **Applies to:** ecosystems: postgres, supabase · **Since:** 0.5.0
 
 Without verify-full a client encrypts but does not check whom it talks to, so anyone on the network path can pose as the database and read every query and password. libpq defaults to prefer, which even falls back to plaintext, and require does not verify the certificate; rejectUnauthorized: false and Trust Server Certificate=true switch the check off in node-postgres and Npgsql (PostgreSQL: SSL Support, table of protection modes).
 
@@ -14,7 +14,7 @@ Without verify-full a client encrypts but does not check whom it talks to, so an
 
 ## PG-002 Statements have a server-side time limit
 
-**Level:** proposed · **Applies to:** ecosystems: postgres, supabase · **Since:** 0.3.0
+**Level:** proposed · **Applies to:** ecosystems: postgres, supabase · **Since:** 0.5.0
 
 statement_timeout is 0 (no limit) by default, so one slow query or lock wait holds a connection and its locks until the pool is empty and the whole service stalls. A client-side timeout only stops waiting; the server keeps running the query. A limit set on the server ends the work itself (PostgreSQL: Client Connection Defaults).
 
@@ -24,7 +24,7 @@ statement_timeout is 0 (no limit) by default, so one slow query or lock wait hol
 
 ## PG-003 Idle transactions are ended by the server
 
-**Level:** proposed · **Applies to:** ecosystems: postgres, supabase · **Since:** 0.3.0
+**Level:** proposed · **Applies to:** ecosystems: postgres, supabase · **Since:** 0.5.0
 
 A transaction left open by a crashed request or a forgotten await keeps its row locks and stops VACUUM from removing dead rows, so the tables bloat and other writers block. idle_in_transaction_session_timeout (and transaction_timeout from PostgreSQL 17) is 0 by default and ends such sessions.
 
@@ -34,7 +34,7 @@ A transaction left open by a crashed request or a forgotten await keeps its row 
 
 ## PG-004 SECURITY DEFINER functions pin search_path
 
-**Level:** proposed · **Applies to:** ecosystems: postgres, supabase · **Since:** 0.3.0
+**Level:** proposed · **Applies to:** ecosystems: postgres, supabase · **Since:** 0.5.0
 
 A SECURITY DEFINER function runs with its owner's rights but resolves unqualified names through the caller's search_path, so a caller who can create a function or table in any schema on that path runs code as the owner. The PostgreSQL manual (Writing SECURITY DEFINER Functions Safely) and the Supabase database linter (function_search_path_mutable) require a fixed search_path.
 
@@ -44,7 +44,7 @@ A SECURITY DEFINER function runs with its owner's rights but resolves unqualifie
 
 ## PG-005 The application connects with a least-privilege role
 
-**Level:** proposed · **Applies to:** ecosystems: postgres, supabase · **Since:** 0.3.0
+**Level:** proposed · **Applies to:** ecosystems: postgres, supabase · **Since:** 0.5.0
 
 An application that connects as the owner or a superuser turns every injection or leaked connection string into DROP TABLE, COPY ... TO PROGRAM or a bypass of row-level security. A role that can only use the tables and functions the application needs keeps the damage at the size of that need (OWASP Database Security Cheat Sheet).
 

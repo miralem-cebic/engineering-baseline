@@ -4,7 +4,7 @@
 
 ## SQLT-001 Foreign keys are enforced on every connection
 
-**Level:** proposed · **Applies to:** ecosystems: sqlite, sqlcipher · **Since:** 0.3.0
+**Level:** proposed · **Applies to:** ecosystems: sqlite, sqlcipher · **Since:** 0.5.0
 
 SQLite parses REFERENCES clauses but ignores them unless PRAGMA foreign_keys = ON is set, and the setting is per connection, not stored in the file. Without it, deletes leave orphans and inserts accept ids that do not exist, silently (SQLite: Foreign Key Support). A .sql migration that sets it covers only the migration connection, so only source code counts.
 
@@ -14,7 +14,7 @@ SQLite parses REFERENCES clauses but ignores them unless PRAGMA foreign_keys = O
 
 ## SQLT-002 The database runs in WAL mode
 
-**Level:** proposed · **Applies to:** ecosystems: sqlite, sqlcipher · **Since:** 0.3.0
+**Level:** proposed · **Applies to:** ecosystems: sqlite, sqlcipher · **Since:** 0.5.0
 
 In the default rollback-journal mode a writer blocks every reader, so a background sync freezes the UI or the request path. Write-ahead logging lets readers continue during a write and is faster for most workloads (SQLite: Write-Ahead Logging). WAL is stored in the file, but a new file starts in rollback mode.
 
@@ -24,7 +24,7 @@ In the default rollback-journal mode a writer blocks every reader, so a backgrou
 
 ## SQLT-003 Connections wait for a lock instead of failing
 
-**Level:** proposed · **Applies to:** ecosystems: sqlite, sqlcipher · **Since:** 0.3.0
+**Level:** proposed · **Applies to:** ecosystems: sqlite, sqlcipher · **Since:** 0.5.0
 
 Without a busy timeout, SQLite returns SQLITE_BUSY the moment another connection holds the write lock, so concurrent work fails at random under load instead of waiting a few milliseconds (SQLite: PRAGMA busy_timeout). The timeout is per connection.
 
@@ -34,7 +34,7 @@ Without a busy timeout, SQLite returns SQLITE_BUSY the moment another connection
 
 ## SQLT-004 Tables are STRICT
 
-**Level:** proposed · **Applies to:** ecosystems: sqlite, sqlcipher · **Since:** 0.3.0
+**Level:** proposed · **Applies to:** ecosystems: sqlite, sqlcipher · **Since:** 0.5.0
 
 An ordinary SQLite column accepts any value: 'abc' lands in an INTEGER column and a number in a TEXT column, and the error shows up far from where the bad value came from. STRICT tables (SQLite 3.37) reject values that do not match the declared type, which is the type safety the rest of the code already has (SQLite: STRICT Tables).
 
@@ -44,7 +44,7 @@ An ordinary SQLite column accepts any value: 'abc' lands in an INTEGER column an
 
 ## SQLT-005 Schema upgrades migrate the data on the device
 
-**Level:** proposed · **Applies to:** ecosystems: sqlite, sqlcipher · **Since:** 0.3.0
+**Level:** proposed · **Applies to:** ecosystems: sqlite, sqlcipher · **Since:** 0.5.0
 
 An embedded database lives on the user's machine across every app version, so a schema change must upgrade the file the user already has. Without a stored schema version the app cannot tell which migrations a file needs, and Room's fallbackToDestructiveMigration deletes the user's data when a migration is missing (SQLite: PRAGMA user_version; Android: Migrate your Room database).
 

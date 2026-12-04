@@ -4,7 +4,7 @@
 
 ## MONGO-001 Collections validate documents on the server
 
-**Level:** proposed · **Applies to:** ecosystems: mongodb · **Since:** 0.3.0
+**Level:** proposed · **Applies to:** ecosystems: mongodb · **Since:** 0.5.0
 
 A collection accepts any document unless it has a validator, so one writer with a bug or an old app version stores a shape every reader then has to survive. A $jsonSchema validator on the collection holds for every writer, including scripts and other services, which a schema in one application (Mongoose) does not. validationLevel off and validationAction warn turn the guard off (MongoDB: Schema Validation).
 
@@ -14,7 +14,7 @@ A collection accepts any document unless it has a validator, so one writer with 
 
 ## MONGO-002 Request objects are never used as query filters
 
-**Level:** proposed · **Applies to:** ecosystems: mongodb · **Since:** 0.3.0
+**Level:** proposed · **Applies to:** ecosystems: mongodb · **Since:** 0.5.0
 
 A filter taken from a request body or query string lets the client choose the operators: { "password": { "$ne": null } } matches every user, and $regex or $where turn into denial of service. This is the most common NoSQL injection (OWASP WSTG: Testing for NoSQL Injection).
 
@@ -24,7 +24,7 @@ A filter taken from a request body or query string lets the client choose the op
 
 ## MONGO-003 No server-side JavaScript
 
-**Level:** proposed · **Applies to:** ecosystems: mongodb · **Since:** 0.3.0
+**Level:** proposed · **Applies to:** ecosystems: mongodb · **Since:** 0.5.0
 
 $where, $function, $accumulator and mapReduce run JavaScript inside the database: slower than the aggregation pipeline, unable to use indexes, and an injection target when any part of the code comes from input. map-reduce is deprecated since MongoDB 5.0; the MongoDB security checklist recommends turning server-side scripting off (security.javascriptEnabled false, Atlas javascript_enabled false).
 
@@ -34,7 +34,7 @@ $where, $function, $accumulator and mapReduce run JavaScript inside the database
 
 ## MONGO-004 Operations have a time limit
 
-**Level:** proposed · **Applies to:** ecosystems: mongodb · **Since:** 0.3.0
+**Level:** proposed · **Applies to:** ecosystems: mongodb · **Since:** 0.5.0
 
 Without a limit, a query that misses its index scans the whole collection while the client has long given up, and the server keeps working until it is overloaded. maxTimeMS (or the driver-wide timeoutMS) makes the server abandon the operation (MongoDB: cursor.maxTimeMS, Client-Side Operation Timeout).
 
@@ -44,7 +44,7 @@ Without a limit, a query that misses its index scans the whole collection while 
 
 ## MONGO-005 Indexes are declared in code
 
-**Level:** proposed · **Applies to:** ecosystems: mongodb · **Since:** 0.3.0
+**Level:** proposed · **Applies to:** ecosystems: mongodb · **Since:** 0.5.0
 
 An index created by hand in Atlas or a shell exists in one cluster only: a new environment or a restore runs without it, and nobody can review which queries it serves. Indexes declared in code are created everywhere the code runs and change in reviewed commits.
 
@@ -54,7 +54,7 @@ An index created by hand in Atlas or a shell exists in one cluster only: a new e
 
 ## MONGO-006 Connections verify TLS
 
-**Level:** proposed · **Applies to:** ecosystems: mongodb · **Since:** 0.3.0
+**Level:** proposed · **Applies to:** ecosystems: mongodb · **Since:** 0.5.0
 
 tlsAllowInvalidCertificates, tlsAllowInvalidHostnames and tlsInsecure accept any server, so anyone on the path can pose as the cluster and read credentials and data. Atlas requires TLS, so the only way to lose it is to switch verification off in the client (MongoDB: TLS/SSL connection options).
 
@@ -64,7 +64,7 @@ tlsAllowInvalidCertificates, tlsAllowInvalidHostnames and tlsInsecure accept any
 
 ## MONGO-007 Atlas network access is never open to the internet
 
-**Level:** proposed · **Applies to:** ecosystems: mongodb; topologies: hosted-db · **Since:** 0.3.0
+**Level:** proposed · **Applies to:** ecosystems: mongodb; topologies: hosted-db · **Since:** 0.5.0
 
 An IP access list entry of 0.0.0.0/0 lets every address on the internet try to log in, so the database password is the only thing between an attacker and the data; scanners find such clusters within hours. Private endpoints, peering or the fixed egress addresses of the app keep the cluster unreachable for everyone else (MongoDB Atlas: Configure IP Access List Entries).
 
@@ -74,7 +74,7 @@ An IP access list entry of 0.0.0.0/0 lets every address on the internet try to l
 
 ## MONGO-008 Atlas database users have only the roles they need
 
-**Level:** proposed · **Applies to:** ecosystems: mongodb; topologies: hosted-db · **Since:** 0.3.0
+**Level:** proposed · **Applies to:** ecosystems: mongodb; topologies: hosted-db · **Since:** 0.5.0
 
 An application user with atlasAdmin or a ...AnyDatabase role can read, change or drop every database in the project, so one leaked connection string or injection costs all of them. readWrite (or a custom role) on the application's own database limits it to its data (MongoDB Atlas: Configure Database Users).
 
