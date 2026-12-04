@@ -6,13 +6,13 @@ Generated from `rules/registry`. `must` rules fail a check run, `should` rules f
 
 | Level | Rules |
 | --- | --- |
-| must | 28 |
+| must | 29 |
 | should | 44 |
 | proposed | 99 |
 
 - [AI](ai.md): 8 rules
 - [CSH](csh.md): 18 rules
-- [DB](db.md): 11 rules
+- [DB](db.md): 12 rules
 - [DEL](del.md): 5 rules
 - [GEN](gen.md): 16 rules
 - [HOS](hos.md): 12 rules

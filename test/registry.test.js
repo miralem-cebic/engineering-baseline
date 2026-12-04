@@ -95,6 +95,7 @@ describe('parseRule', () => {
       { type: 'file-named', names: ['packages.lock.json'], dirs: ['.'] },
       { type: 'repo-not-contains', dirs: ['.'], exts: ['.ts'], pattern: 'x', exclude: ['(^|/)test/'] },
       { type: 'sql-statements', dirs: ['.'], match: 'security definer', require: 'search_path', flags: 'i' },
+      { type: 'ecosystem-declared', ecosystem: 'supabase', paths: ['supabase'] },
     ];
     assert.equal(parseRule({ ...base, checks }).ok, true);
   });
@@ -124,6 +125,17 @@ describe('parseCheck repo-not-contains / sql-statements', () => {
     assert.equal(parseCheck({ type: 'sql-statements', dirs: ['.'], match: 'x' }).ok, false);
     assert.equal(parseCheck({ type: 'sql-statements', dirs: ['.'], require: 'x' }).ok, false);
     assert.equal(parseCheck({ type: 'sql-statements', dirs: ['.'], match: '(', require: 'x' }).ok, false);
+  });
+});
+
+describe('parseCheck ecosystem-declared', () => {
+  it('needs a known ecosystem and the paths that show it', () => {
+    const check = { type: 'ecosystem-declared', ecosystem: 'supabase', paths: ['supabase'] };
+    assert.deepEqual(parseCheck(check), { ok: true, value: check });
+    assert.equal(parseCheck({ ...check, ecosystem: 'cobol' }).ok, false);
+    assert.equal(parseCheck({ type: 'ecosystem-declared', paths: ['supabase'] }).ok, false);
+    assert.equal(parseCheck({ type: 'ecosystem-declared', ecosystem: 'supabase' }).ok, false);
+    assert.equal(parseCheck({ ...check, paths: [] }).ok, false);
   });
 });
 

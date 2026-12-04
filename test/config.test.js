@@ -41,6 +41,12 @@ describe('parseConfig', () => {
     assert.match(result.error, /ecosystem/);
   });
 
+  it('accepts supabase as an ecosystem of its own (ADR 0010)', () => {
+    const result = parseConfig(JSON.stringify({ ...valid, ecosystems: ['typescript', 'supabase'] }));
+    assert.equal(result.ok, true);
+    assert.deepEqual(result.value.ecosystems, ['typescript', 'supabase']);
+  });
+
   it('rejects an empty ecosystem list', () => {
     assert.equal(parseConfig(JSON.stringify({ ...valid, ecosystems: [] })).ok, false);
   });

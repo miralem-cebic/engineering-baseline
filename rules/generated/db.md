@@ -4,7 +4,7 @@
 
 ## DB-001 Tenant isolation is enforced by row-level security
 
-**Level:** must · **Applies to:** ecosystems: postgres; topologies: hosted-db · **Since:** 0.1.0
+**Level:** must · **Applies to:** ecosystems: supabase; topologies: hosted-db · **Since:** 0.1.0
 
 The database is the only layer that cannot be bypassed by a client bug.
 
@@ -14,7 +14,7 @@ The database is the only layer that cannot be bypassed by a client bug.
 
 ## DB-002 Migration numbers are unique
 
-**Level:** must · **Applies to:** ecosystems: postgres; topologies: hosted-db · **Since:** 0.1.0
+**Level:** must · **Applies to:** ecosystems: supabase; topologies: hosted-db · **Since:** 0.1.0
 
 Two migrations with one number apply in an undefined order.
 
@@ -22,7 +22,7 @@ Two migrations with one number apply in an undefined order.
 
 ## DB-003 Every table enables RLS
 
-**Level:** must · **Applies to:** ecosystems: postgres; topologies: hosted-db · **Since:** 0.1.0
+**Level:** must · **Applies to:** ecosystems: supabase; topologies: hosted-db · **Since:** 0.1.0
 
 A table without RLS is readable by every authenticated user.
 
@@ -32,7 +32,7 @@ A table without RLS is readable by every authenticated user.
 
 ## DB-004 RLS policies have automated tests
 
-**Level:** should · **Applies to:** ecosystems: postgres; topologies: hosted-db · **Since:** 0.1.0
+**Level:** should · **Applies to:** ecosystems: supabase; topologies: hosted-db · **Since:** 0.1.0
 
 Policies are code; pgTAP tests prove tenant A cannot read tenant B.
 
@@ -40,7 +40,7 @@ Policies are code; pgTAP tests prove tenant A cannot read tenant B.
 
 ## DB-005 Deletes are soft and reads filter them
 
-**Level:** should · **Applies to:** ecosystems: postgres; topologies: hosted-db · **Since:** 0.1.0
+**Level:** should · **Applies to:** ecosystems: supabase; topologies: hosted-db · **Since:** 0.1.0
 
 Recoverability and audit need rows to stay.
 
@@ -48,7 +48,7 @@ Recoverability and audit need rows to stay.
 
 ## DB-006 Changes are audited by a trigger
 
-**Level:** should · **Applies to:** ecosystems: postgres; topologies: hosted-db · **Since:** 0.1.0
+**Level:** should · **Applies to:** ecosystems: supabase; topologies: hosted-db · **Since:** 0.1.0
 
 Audit that depends on client code is not audit.
 
@@ -56,7 +56,7 @@ Audit that depends on client code is not audit.
 
 ## DB-007 Generated database types are committed
 
-**Level:** should · **Applies to:** ecosystems: postgres; topologies: hosted-db · **Since:** 0.1.0
+**Level:** should · **Applies to:** ecosystems: supabase; topologies: hosted-db · **Since:** 0.1.0
 
 The client types follow the schema, not memory.
 
@@ -64,7 +64,7 @@ The client types follow the schema, not memory.
 
 ## DB-008 SQL is never built from strings
 
-**Level:** proposed · **Applies to:** ecosystems: postgres, sqlite, sqlcipher · **Since:** 0.3.0
+**Level:** proposed · **Applies to:** ecosystems: postgres, supabase, sqlite, sqlcipher · **Since:** 0.3.0
 
 A value spliced into SQL text is code the database runs: one quote in a name, a search box or an imported file turns into injection. Bound parameters keep data and code apart in every driver, and tagged-template or interpolation APIs that bind (postgres.js sql``, Prisma $queryRaw``, EF Core FromSql($"..."), GRDB literals) are the same thing with nicer syntax. This is the top defense in the OWASP SQL Injection Prevention Cheat Sheet.
 
@@ -74,7 +74,7 @@ A value spliced into SQL text is code the database runs: one quote in a name, a 
 
 ## DB-009 Connection strings in the repository carry no credentials
 
-**Level:** proposed · **Applies to:** ecosystems: postgres, sqlite, sqlcipher, mongodb · **Since:** 0.3.0
+**Level:** proposed · **Applies to:** ecosystems: postgres, supabase, sqlite, sqlcipher, mongodb · **Since:** 0.3.0
 
 A password in a committed connection string is readable by everyone with repository access and stays in the history after it is removed, so rotating it is the only fix. It also ties every environment to one account. Credentials belong in the environment or a secret store (OWASP Secrets Management Cheat Sheet); SQLCipher keys in a Microsoft.Data.Sqlite Password= keyword are covered too.
 
@@ -84,7 +84,7 @@ A password in a committed connection string is readable by everyone with reposit
 
 ## DB-010 The schema is created by code in the repository
 
-**Level:** proposed · **Applies to:** ecosystems: postgres, sqlite, sqlcipher · **Since:** 0.3.0
+**Level:** proposed · **Applies to:** ecosystems: postgres, supabase, sqlite, sqlcipher · **Since:** 0.3.0
 
 A table created by hand in a console exists in one database only: it cannot be reviewed, reproduced for a test or a new environment, or applied to the databases already on users' devices. When the schema lives next to the code, every change goes through review and the same history as the code that uses it.
 
@@ -94,10 +94,20 @@ A table created by hand in a console exists in one database only: it cannot be r
 
 ## DB-011 Restores from backup are tested
 
-**Level:** proposed · **Applies to:** ecosystems: postgres, sqlite, sqlcipher, mongodb; topologies: hosted-db · **Since:** 0.3.0
+**Level:** proposed · **Applies to:** ecosystems: postgres, supabase, sqlite, sqlcipher, mongodb; topologies: hosted-db · **Since:** 0.3.0
 
 A backup that was never restored is a hope, not a backup: missing permissions, a wrong region, an expired retention window or an encryption key nobody has turns up only on the day it is needed. Only a timed restore proves the recovery point and recovery time the service promises.
 
 **Verified by:** `manual`
 
 **How to fix:** Restore the latest backup or a point in time into a scratch database on a schedule (at least quarterly), run a smoke query, record how long it took, and write the steps down next to the runbook. Managed services (Supabase PITR, Atlas Cloud Backup, Azure, RDS) restore to a new instance.
+
+## DB-012 A Supabase project declares the supabase ecosystem
+
+**Level:** must · **Applies to:** ecosystems: postgres · **Since:** 0.3.0
+
+The Supabase rules DB-001..007, among them the must rules on row-level security and migration numbers, are selected by the supabase ecosystem since it was split off postgres (ADR 10). A Supabase project that declares only postgres would lose them without any failure, and a green run would hide that the database is no longer checked (ADR 8).
+
+**Verified by:** `ecosystem-declared`
+
+**How to fix:** Add "supabase" to ecosystems in baseline.json or the fleet entry; postgres may stay. supabase selects DB-001..007 and, like postgres, the PG and DB-008..011 rules (docs/databases.md, section Supabase).

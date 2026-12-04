@@ -68,6 +68,7 @@ describe('runFleet', () => {
     const results = await runFleet(rules, projects, (project) => ({
       fs: project.name === 'a' ? fileSystems.a : fileSystems.b,
       eslint: { printConfig: () => Promise.resolve({ ok: /** @type {const} */ (false), error: 'n/a' }) },
+      ecosystems: project.config.ecosystems,
       now: new Date('2026-10-25'),
     }));
     assert.deepEqual(results.map((r) => r.name), ['a', 'b']);

@@ -23,7 +23,7 @@ A **profile** is ecosystems × topology × surface:
 
 | Ecosystems | Topology | Surface |
 |---|---|---|
-| `typescript`, `react`, `postgres` (proven) · `swift`, `kotlin`, `csharp`, `python`, `delphi` (proposed) · databases `sqlite`, `sqlcipher`, `mongodb` (proposed; [ADR 9](docs/adr/0009-database-ecosystems.md), [docs/databases.md](docs/databases.md)) | `local-only` (file://, no server) · `hosted-no-db` (static host, e.g. Netlify) · `hosted-db` (host + database, e.g. Supabase) | `web` (default: serves pages or assets to browsers) · `api` (HTTP API only, no browser content; [ADR 7](docs/adr/0007-api-surface.md)) |
+| `typescript`, `react`, `supabase` (proven) · `swift`, `kotlin`, `csharp`, `python`, `delphi` (proposed) · databases `postgres`, `sqlite`, `sqlcipher`, `mongodb` (proposed; [ADR 9](docs/adr/0009-database-ecosystems.md), [ADR 10](docs/adr/0010-supabase-ecosystem.md), [docs/databases.md](docs/databases.md)) | `local-only` (file://, no server) · `hosted-no-db` (static host, e.g. Netlify) · `hosted-db` (host + database, e.g. Supabase) | `web` (default: serves pages or assets to browsers) · `api` (HTTP API only, no browser content; [ADR 7](docs/adr/0007-api-surface.md)) |
 
 Levels: `must` fails the run, `should` fails with `--strict`, `proposed` is only reported. A project that cannot
 comply yet records a **waiver** with a reason and an expiry date.
@@ -157,9 +157,9 @@ Test-first, no runtime dependencies, JavaScript with JSDoc under strict `tsc`. S
 
 ## Status
 
-0.1.0. The TypeScript, React, local-only, hosted and Postgres/RLS rules are measured against real projects.
+0.1.0. The TypeScript, React, local-only, hosted and Supabase/RLS rules are measured against real projects.
 The Swift, Kotlin and Python rules are informed proposals and have not been validated on a real project. The C# rules
 were derived from INI-Korrektur (a .NET 10 WPF tool) and pass there; they stay `proposed` until a second project uses them.
 The database rules beyond the Supabase ones (generic PostgreSQL, SQLite, SQLCipher, MongoDB/Atlas) are `proposed`; only
-the PostgreSQL ones have been run against a real project so far.
+the PostgreSQL ones have been run against real projects so far (cracms on Supabase, itsmesm on plain PostgreSQL).
 Licence: MIT.

@@ -26,6 +26,8 @@ function ctx(files, eslintRules = null) {
             : { ok: /** @type {const} */ (true), value: { file: 'src/a.ts', config: { rules: eslintRules } } },
         ),
     },
+    /** @type {import('../src/types.js').Ecosystem[]} */
+    ecosystems: [],
     now: new Date('2026-10-25'),
   };
 }
@@ -514,6 +516,31 @@ describe('sql-statements', () => {
     const files = { 'db/a.sql': 'create function f() security definer as $$ $$;', 'db/b.sql': 'select 1;' };
     assert.equal((await runCheck({ ...check, exclude: ['(^|/)a\\.sql$'] }, ctx(files))).status, 'pass');
     assert.equal((await runCheck({ ...check, exclude: ['^db/'] }, ctx(files))).status, 'skip');
+  });
+});
+
+describe('ecosystem-declared', () => {
+  const check = chk({ type: 'ecosystem-declared', ecosystem: 'supabase', paths: ['supabase'] });
+  /**
+   * @param {Record<string, string>} files
+   * @param {import('../src/types.js').Ecosystem[]} ecosystems
+   */
+  const declared = (files, ecosystems) => ({ ...ctx(files), ecosystems });
+
+  it('skips when none of the paths exists, because the ecosystem is not in use', async () => {
+    assert.equal((await runCheck(check, declared({ 'src/a.ts': '' }, ['postgres']))).status, 'skip');
+  });
+
+  it('passes when the project shows the ecosystem and declares it', async () => {
+    const result = await runCheck(check, declared({ 'supabase/config.toml': '' }, ['postgres', 'supabase']));
+    assert.equal(result.status, 'pass');
+  });
+
+  it('fails when the project shows the ecosystem but does not declare it, and names both', async () => {
+    const result = await runCheck(check, declared({ 'supabase/migrations/0001_init.sql': '' }, ['typescript', 'postgres']));
+    assert.equal(result.status, 'fail');
+    assert.match(result.detail, /supabase/);
+    assert.match(result.detail, /does not declare "supabase"/);
   });
 });
 

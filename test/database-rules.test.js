@@ -3,14 +3,14 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { createMemoryFs, createNodeFs } from '../src/fs.js';
 import { loadRegistry, selectRules } from '../src/registry.js';
-import { runRules } from '../src/runner.js';
+import { exitCode, runRules } from '../src/runner.js';
 
 const loaded = await loadRegistry(createNodeFs(process.cwd()), 'rules/registry');
 if (!loaded.ok) throw new Error(`shipped registry is invalid: ${loaded.error}`);
 const registry = loaded.value;
 
-/** The rules ADR 0009 adds; DB-001..007 are the older Supabase rules and stay as they are. */
-const isDatabaseRule = (/** @type {string} */ id) => /^(?:DB-0(?:0[89]|1\d)|PG-|SQLT-|SQLC-|MONGO-)/.test(id);
+/** The rules ADR 0009 adds; DB-001..007 are the older Supabase rules and DB-012 guards them (ADR 0010). */
+const isDatabaseRule = (/** @type {string} */ id) => /^(?:DB-0(?:0[89]|1[01])|PG-|SQLT-|SQLC-|MONGO-)/.test(id);
 
 /** @typedef {{ ecosystems: import('../src/types.js').Ecosystem[]; topology: import('../src/types.js').Topology }} Profile */
 
@@ -73,6 +73,7 @@ async function measure(profile, files) {
   const ctx = {
     fs: createMemoryFs(files),
     eslint: { printConfig: () => Promise.resolve({ ok: /** @type {const} */ (false), error: 'n/a' }) },
+    ecosystems: profile.ecosystems,
     now: new Date('2026-12-03'),
   };
   return new Map((await runRules(rules, [], ctx)).map((result) => [result.rule.id, result.status]));
@@ -97,14 +98,6 @@ describe('database rules (ADR 0009)', () => {
     assert.deepEqual(manual, ['DB-011', 'PG-005']);
   });
 
-  it('leave DB-001..007 at their levels and on postgres / hosted-db', () => {
-    const old = registry.filter((rule) => /^DB-00[1-7]$/.test(rule.id));
-    assert.deepEqual(old.map((rule) => rule.level), ['must', 'must', 'must', 'should', 'should', 'should', 'should']);
-    for (const rule of old) {
-      assert.deepEqual(rule.ecosystems, ['postgres'], rule.id);
-      assert.deepEqual(rule.topologies, ['hosted-db'], rule.id);
-    }
-  });
 
   it('give a SQLCipher project the SQLite rules even when it declares only sqlcipher', () => {
     const ids = selected({ ecosystems: ['sqlcipher'], topology: 'local-only' });
@@ -173,6 +166,72 @@ describe('database rules (ADR 0009)', () => {
       assert.equal((await measure(project.profile, files)).get(id), 'fail');
     });
   }
+});
+
+describe('supabase as its own ecosystem (ADR 0010)', () => {
+  const SUPABASE = ['DB-001', 'DB-002', 'DB-003', 'DB-004', 'DB-005', 'DB-006', 'DB-007'];
+  /** @param {readonly string[]} ids */
+  const sorted = (ids) => ids.toSorted();
+
+  it('moves DB-001..007 to supabase at their levels, still on hosted-db', () => {
+    const old = registry.filter((rule) => SUPABASE.includes(rule.id));
+    assert.deepEqual(old.map((rule) => rule.level), ['must', 'must', 'must', 'should', 'should', 'should', 'should']);
+    for (const rule of old) {
+      assert.deepEqual(rule.ecosystems, ['supabase'], rule.id);
+      assert.deepEqual(rule.topologies, ['hosted-db'], rule.id);
+    }
+  });
+
+  it('no longer gives a plain PostgreSQL project the Supabase rules', () => {
+    const ids = selected({ ecosystems: ['typescript', 'postgres'], topology: 'hosted-db' });
+    assert.deepEqual(ids.filter((id) => SUPABASE.includes(id)), []);
+    assert.ok(ids.includes('PG-001') && ids.includes('DB-008') && ids.includes('DB-012'));
+  });
+
+  it('gives a Supabase project exactly the rules a postgres project got before, plus the Supabase rules', () => {
+    // Before: cracms declared typescript + react + postgres on hosted-db and got DB-001..011 and PG-001..005.
+    const plain = selected({ ecosystems: ['typescript', 'react', 'postgres'], topology: 'hosted-db' });
+    const before = sorted([...plain.filter((id) => id !== 'DB-012'), ...SUPABASE]);
+    assert.deepEqual(sorted(selected({ ecosystems: ['typescript', 'react', 'supabase'], topology: 'hosted-db' })), before);
+    const both = selected({ ecosystems: ['typescript', 'react', 'postgres', 'supabase'], topology: 'hosted-db' });
+    assert.deepEqual(sorted(both), sorted([...before, 'DB-012']));
+  });
+
+  /**
+   * @param {Profile} profile
+   * @param {Record<string, string>} files
+   */
+  async function db012(profile, files) {
+    const rules = selectRules(registry, profile).filter((rule) => rule.id === 'DB-012');
+    const ctx = {
+      fs: createMemoryFs(files),
+      eslint: { printConfig: () => Promise.resolve({ ok: /** @type {const} */ (false), error: 'n/a' }) },
+      ecosystems: profile.ecosystems,
+      now: new Date('2026-12-04'),
+    };
+    return runRules(rules, [], ctx);
+  }
+  const migration = { 'supabase/migrations/20261201000000_notes.sql': 'create table notes (id uuid primary key);\n' };
+
+  it('fails a Supabase project that still declares only postgres, and fails its run (DB-012 is must)', async () => {
+    const results = await db012({ ecosystems: ['typescript', 'react', 'postgres'], topology: 'hosted-db' }, migration);
+    assert.deepEqual(results.map((result) => [result.rule.id, result.rule.level, result.status]), [['DB-012', 'must', 'fail']]);
+    assert.match(results[0]?.details.join(' ') ?? '', /supabase/);
+    assert.equal(exitCode(results, false), 1);
+  });
+
+  it('passes once the project declares supabase, and skips a PostgreSQL project without a supabase folder', async () => {
+    const migrated = await db012({ ecosystems: ['typescript', 'react', 'postgres', 'supabase'], topology: 'hosted-db' }, migration);
+    assert.deepEqual(migrated.map((result) => result.status), ['pass']);
+    const plain = await db012({ ecosystems: ['typescript', 'postgres'], topology: 'hosted-db' }, { 'db/migrations/0001_notes.sql': '' });
+    assert.deepEqual(plain.map((result) => result.status), ['skip']);
+  });
+
+  it('applies on every topology, so a Supabase project on another topology cannot slip past it', () => {
+    for (const topology of /** @type {const} */ (['local-only', 'hosted-no-db', 'hosted-db'])) {
+      assert.ok(selected({ ecosystems: ['postgres'], topology }).includes('DB-012'), topology);
+    }
+  });
 });
 
 describe('DB-008 and the string-building patterns', () => {

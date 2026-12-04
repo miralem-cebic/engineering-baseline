@@ -6,7 +6,7 @@
     "level": "must",
     "since": "0.1.0",
     "ecosystems": [
-      "postgres"
+      "supabase"
     ],
     "topologies": [
       "hosted-db"
@@ -25,7 +25,7 @@
     "level": "must",
     "since": "0.1.0",
     "ecosystems": [
-      "postgres"
+      "supabase"
     ],
     "topologies": [
       "hosted-db"
@@ -54,7 +54,7 @@
     "level": "must",
     "since": "0.1.0",
     "ecosystems": [
-      "postgres"
+      "supabase"
     ],
     "topologies": [
       "hosted-db"
@@ -77,7 +77,7 @@
     "level": "should",
     "since": "0.1.0",
     "ecosystems": [
-      "postgres"
+      "supabase"
     ],
     "topologies": [
       "hosted-db"
@@ -99,7 +99,7 @@
     "level": "should",
     "since": "0.1.0",
     "ecosystems": [
-      "postgres"
+      "supabase"
     ],
     "topologies": [
       "hosted-db"
@@ -117,7 +117,7 @@
     "level": "should",
     "since": "0.1.0",
     "ecosystems": [
-      "postgres"
+      "supabase"
     ],
     "topologies": [
       "hosted-db"
@@ -135,7 +135,7 @@
     "level": "should",
     "since": "0.1.0",
     "ecosystems": [
-      "postgres"
+      "supabase"
     ],
     "topologies": [
       "hosted-db"
@@ -159,6 +159,7 @@
     "since": "0.3.0",
     "ecosystems": [
       "postgres",
+      "supabase",
       "sqlite",
       "sqlcipher"
     ],
@@ -358,6 +359,7 @@
     "since": "0.3.0",
     "ecosystems": [
       "postgres",
+      "supabase",
       "sqlite",
       "sqlcipher",
       "mongodb"
@@ -514,6 +516,7 @@
     "since": "0.3.0",
     "ecosystems": [
       "postgres",
+      "supabase",
       "sqlite",
       "sqlcipher"
     ],
@@ -561,6 +564,7 @@
     "since": "0.3.0",
     "ecosystems": [
       "postgres",
+      "supabase",
       "sqlite",
       "sqlcipher",
       "mongodb"
@@ -574,5 +578,25 @@
       }
     ],
     "hint": "Restore the latest backup or a point in time into a scratch database on a schedule (at least quarterly), run a smoke query, record how long it took, and write the steps down next to the runbook. Managed services (Supabase PITR, Atlas Cloud Backup, Azure, RDS) restore to a new instance."
+  },
+  {
+    "id": "DB-012",
+    "title": "A Supabase project declares the supabase ecosystem",
+    "rationale": "The Supabase rules DB-001..007, among them the must rules on row-level security and migration numbers, are selected by the supabase ecosystem since it was split off postgres (ADR 10). A Supabase project that declares only postgres would lose them without any failure, and a green run would hide that the database is no longer checked (ADR 8).",
+    "level": "must",
+    "since": "0.3.0",
+    "ecosystems": [
+      "postgres"
+    ],
+    "checks": [
+      {
+        "type": "ecosystem-declared",
+        "ecosystem": "supabase",
+        "paths": [
+          "supabase"
+        ]
+      }
+    ],
+    "hint": "Add \"supabase\" to ecosystems in baseline.json or the fleet entry; postgres may stay. supabase selects DB-001..007 and, like postgres, the PG and DB-008..011 rules (docs/databases.md, section Supabase)."
   }
 ]

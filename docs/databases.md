@@ -1,12 +1,12 @@
 # Databases
 
-The baseline knows four databases: PostgreSQL (`postgres`), SQLite (`sqlite`), SQLCipher (`sqlcipher`) and MongoDB,
-including Atlas (`mongodb`). A project declares the ones it uses next to its language; the design is
-[ADR 9](adr/0009-database-ecosystems.md). The rules are `DB-008..011` for every database, `PG-001..005`,
-`SQLT-001..005`, `SQLC-001..006` and `MONGO-001..008` (generated pages: [DB](../rules/generated/db.md),
-[PG](../rules/generated/pg.md), [SQLT](../rules/generated/sqlt.md), [SQLC](../rules/generated/sqlc.md),
-[MONGO](../rules/generated/mongo.md)). All are `proposed` (ADR 4). `DB-001..007` are the older Supabase rules and are
-unchanged.
+The baseline knows five databases: PostgreSQL (`postgres`), Supabase (`supabase`), SQLite (`sqlite`), SQLCipher
+(`sqlcipher`) and MongoDB, including Atlas (`mongodb`). A project declares the ones it uses next to its language; the
+design is [ADR 9](adr/0009-database-ecosystems.md) and, for Supabase, [ADR 10](adr/0010-supabase-ecosystem.md). The
+rules are `DB-008..011` for every database, `PG-001..005`, `SQLT-001..005`, `SQLC-001..006` and `MONGO-001..008`
+(generated pages: [DB](../rules/generated/db.md), [PG](../rules/generated/pg.md), [SQLT](../rules/generated/sqlt.md),
+[SQLC](../rules/generated/sqlc.md), [MONGO](../rules/generated/mongo.md)). All are `proposed` (ADR 4). `DB-001..007`
+are the older Supabase rules, selected by `supabase`; `DB-012` (`must`) keeps a Supabase project from losing them.
 
 The rules aim at what goes wrong with databases in practice: injection, leaked credentials, connections without
 certificate checks, queries and transactions without limits, weak or leaked encryption keys, schemas that exist only in
@@ -14,9 +14,10 @@ one console, and data lost on an upgrade.
 
 ## Adopt it
 
-1. `baseline.json`: add the database to `ecosystems`, for example `["typescript", "react", "postgres"]`,
-   `["csharp", "sqlite"]`, `["csharp", "sqlite", "sqlcipher"]` or `["typescript", "mongodb"]`. `sqlcipher` alone also
-   selects the SQLite rules.
+1. `baseline.json`: add the database to `ecosystems`, for example `["typescript", "react", "supabase"]`,
+   `["csharp", "postgres"]`, `["csharp", "sqlite"]`, `["csharp", "sqlite", "sqlcipher"]` or
+   `["typescript", "mongodb"]`. `supabase` alone also selects the PostgreSQL rules, and `sqlcipher` alone the SQLite
+   rules.
 2. Copy what fits from `templates/`:
 
 | Template | Shows | Rules |
@@ -44,6 +45,7 @@ rule fails when its setting is flipped.
 | DB-009 | `repo-not-contains` | `postgres://user:secret@`, `mongodb+srv://user:secret@`, `;Password=...`, `?password=...`; not placeholders (`${...}`, `<...>`, `{...}`, `%s`) or `localhost` |
 | DB-010 | `repo-contains` | `CREATE TABLE`, `CreateTable(`, `create_table(`, `CreateModel(`, `<createTable`, GRDB `create(table:` |
 | DB-011, PG-005 | `manual` | restore tests; the role the application logs in with |
+| DB-012 | `ecosystem-declared` | a `supabase/` folder in a `postgres` project means `supabase` must be declared too |
 | PG-001 | `repo-not-contains` | `sslmode` `disable` / `allow` / `prefer` / `require` / `verify-ca` (also `PGSSLMODE`, Npgsql `SSL Mode`), `rejectUnauthorized: false`, `Trust Server Certificate=true`, postgres.js `ssl: 'require'`; not for `localhost` |
 | PG-002, PG-003 | `repo-contains` | `statement_timeout`; `idle_in_transaction_session_timeout` or `transaction_timeout`, in code, config or `.sql` |
 | PG-004 | `sql-statements` | every `.sql` statement with `SECURITY DEFINER` also has `SET search_path` |
@@ -65,7 +67,17 @@ rule fails when its setting is flipped.
 
 ## Supabase
 
-A Supabase project declares `postgres` and gets `DB-001..007` and the `PG` rules. Notes for the `PG` rules:
+A Supabase project declares `supabase` and gets `DB-001..007`, `DB-008..011` and the `PG` rules
+([ADR 10](adr/0010-supabase-ecosystem.md)). It may keep `postgres` next to it; the selection is the same, plus
+`DB-012`.
+
+**Migrating from 0.2.0.** Until 0.2.0 a Supabase project declared `postgres` on `hosted-db`, and the Supabase rules came
+with it. Add `supabase` to `ecosystems`, for example `["typescript", "react", "postgres", "supabase"]`, in
+`baseline.json` and in the fleet file. Without it the project fails `DB-012` (`must`): its `supabase/` folder shows that
+it uses Supabase, and without the declaration it would lose `DB-001..007` without notice. A plain PostgreSQL project
+needs no change; it simply no longer gets the Supabase rules, and its waivers for them can be deleted.
+
+Notes for the `PG` rules:
 
 - `PG-001`: supabase-js talks HTTPS and verifies certificates; the rule looks at direct connections (Edge Functions,
   scripts, ORMs) and passes when none turns verification off.
@@ -73,9 +85,6 @@ A Supabase project declares `postgres` and gets `DB-001..007` and the `PG` rules
   migration (`alter role authenticated set statement_timeout = '8s'`, and the same for
   `idle_in_transaction_session_timeout`), so they are reviewed and survive a project move.
 - `PG-004` is the Supabase database linter's `function_search_path_mutable`.
-
-A plain PostgreSQL project on `hosted-db` also gets `DB-001..007`, which look for Supabase paths (`DB-004`,
-`DB-007`). Until a `supabase` ecosystem is decided (ADR 9), such a project waives them with that reason.
 
 ## SQLCipher in .NET
 

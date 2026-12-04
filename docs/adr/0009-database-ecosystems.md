@@ -1,6 +1,7 @@
 # 9. Database ecosystems
 
-Date: 2026-12-03 · Status: accepted · Extends [ADR 5](0005-profiles.md)
+Date: 2026-12-03 · Status: accepted, Supabase part superseded by [ADR 10](0010-supabase-ecosystem.md) · Extends
+[ADR 5](0005-profiles.md)
 
 ## Context
 

@@ -491,6 +491,16 @@ export async function runCheck(check, ctx) {
       return pass(`${files.length} files searched`);
     }
 
+    case 'ecosystem-declared': {
+      for (const path of check.paths) {
+        if (!(await fs.exists(path))) continue;
+        return ctx.ecosystems.includes(check.ecosystem)
+          ? pass(`${path} found, ${check.ecosystem} declared`)
+          : fail(`${path} found, but the profile does not declare "${check.ecosystem}"; add it to ecosystems in baseline.json`);
+      }
+      return skip(`none of ${check.paths.join(', ')} found`);
+    }
+
     case 'sql-statements': {
       const files = await walkAll(fs, check.dirs, ['.sql'], check.exclude);
       if (files.length === 0) return skip('no SQL files');

@@ -33,15 +33,16 @@ const REGISTRY_DIR = 'rules/registry';
 /**
  * @param {CliDeps} deps
  * @param {string} root
- * @param {string | undefined} repo
+ * @param {import('./types.js').ProjectConfig} config
  * @returns {import('./types.js').Context}
  */
-function contextFor(deps, root, repo) {
+function contextFor(deps, root, config) {
   return {
     fs: deps.createFs(root),
     eslint: deps.createEslint(root),
+    ecosystems: config.ecosystems,
     now: deps.now,
-    ...(repo === undefined ? {} : { github: deps.createGithub(repo) }),
+    ...(config.repo === undefined ? {} : { github: deps.createGithub(config.repo) }),
   };
 }
 
@@ -114,7 +115,7 @@ export async function main(argv, deps) {
     if (!fleet.ok) return fail(`${fleetFile}: ${fleet.error}`);
     const base = dirname(fleetFile);
     const results = await runFleet(registry.value, fleet.value, (project) => {
-      return contextFor(deps, join(base, project.path), project.config.repo);
+      return contextFor(deps, join(base, project.path), project.config);
     });
     deps.stdout(formatMatrix(results));
     return 0;
@@ -128,7 +129,7 @@ export async function main(argv, deps) {
 
   const selected = selectRules(registry.value, config.value);
   const results = await runRules(selected, config.value.waivers, {
-    ...contextFor(deps, values.root, config.value.repo),
+    ...contextFor(deps, values.root, config.value),
     fs,
   });
   const warnings = waiverWarnings(config.value.waivers, selected, registry.value);

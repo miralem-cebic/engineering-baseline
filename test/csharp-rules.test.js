@@ -30,6 +30,7 @@ async function measure(files) {
   const ctx = {
     fs: createMemoryFs(files),
     eslint: { printConfig: () => Promise.resolve({ ok: /** @type {const} */ (false), error: 'n/a' }) },
+    ecosystems: [],
     now: new Date('2026-10-28'),
   };
   const results = await runRules(rules, [], ctx);

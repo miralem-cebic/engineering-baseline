@@ -6,7 +6,8 @@
     "level": "proposed",
     "since": "0.3.0",
     "ecosystems": [
-      "postgres"
+      "postgres",
+      "supabase"
     ],
     "checks": [
       {
@@ -66,7 +67,8 @@
     "level": "proposed",
     "since": "0.3.0",
     "ecosystems": [
-      "postgres"
+      "postgres",
+      "supabase"
     ],
     "checks": [
       {
@@ -118,7 +120,8 @@
     "level": "proposed",
     "since": "0.3.0",
     "ecosystems": [
-      "postgres"
+      "postgres",
+      "supabase"
     ],
     "checks": [
       {
@@ -170,7 +173,8 @@
     "level": "proposed",
     "since": "0.3.0",
     "ecosystems": [
-      "postgres"
+      "postgres",
+      "supabase"
     ],
     "checks": [
       {
@@ -200,7 +204,8 @@
     "level": "proposed",
     "since": "0.3.0",
     "ecosystems": [
-      "postgres"
+      "postgres",
+      "supabase"
     ],
     "checks": [
       {

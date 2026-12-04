@@ -162,6 +162,12 @@ export function parseCheck(value) {
         value: { type, dirs, exts, pattern, ...(flags === undefined ? {} : { flags }), ...(exclude.value === undefined ? {} : { exclude: exclude.value }) },
       };
     }
+    case 'ecosystem-declared': {
+      const ecosystem = pick(ECOSYSTEMS, value['ecosystem']);
+      const paths = stringList(value, 'paths');
+      if (ecosystem === undefined) return { ok: false, error: `check ${type}: unknown ecosystem ${JSON.stringify(value['ecosystem'])}` };
+      return paths ? { ok: true, value: { type, ecosystem, paths } } : missing('paths');
+    }
     case 'sql-statements': {
       const dirs = stringList(value, 'dirs');
       const match = value['match'];
