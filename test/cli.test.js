@@ -26,9 +26,9 @@ const registry = JSON.stringify([
 const config = JSON.stringify({ baseline: '0.1.0', ecosystems: ['typescript'], topology: 'local-only' });
 
 /**
- * @param {{ project?: Record<string, string>; others?: Record<string, Record<string, string>>; existing?: Record<string, string> }} setup
+ * @param {{ project?: Record<string, string>; others?: Record<string, Record<string, string>>; existing?: Record<string, string>; rules?: string }} setup
  */
-function harness({ project = {}, others = {}, existing = {} } = {}) {
+function harness({ project = {}, others = {}, existing = {}, rules = registry } = {}) {
   /** @type {string[]} */
   const out = [];
   /** @type {string[]} */
@@ -42,7 +42,7 @@ function harness({ project = {}, others = {}, existing = {} } = {}) {
     getSettings: () => Promise.resolve({ ok: /** @type {const} */ (true), value: { allowSquashMerge: true } }),
   };
   const deps = {
-    registryFs: createMemoryFs({ 'rules/registry/general.json': registry }),
+    registryFs: createMemoryFs({ 'rules/registry/general.json': rules }),
     createFs: (/** @type {string} */ root) => {
       if (root === '.') return createMemoryFs(project);
       const nested = others[root];
@@ -251,6 +251,42 @@ describe('fleet', () => {
     const { deps, err } = harness();
     assert.equal(await main(['fleet', 'nope.json'], deps), 2);
     assert.match(err.join('\n'), /nope\.json/);
+  });
+});
+
+describe('declared ecosystems reach the checks (ADR 0010)', () => {
+  const rules = JSON.stringify([
+    {
+      id: 'DB-012',
+      title: 'Declares supabase',
+      rationale: 'Keeps the Supabase rules selected.',
+      level: 'must',
+      since: '0.1.0',
+      checks: [{ type: 'ecosystem-declared', ecosystem: 'supabase', paths: ['supabase'] }],
+    },
+  ]);
+  const supabase = { 'supabase/config.toml': '' };
+  /** @param {string[]} ecosystems */
+  const profile = (ecosystems) => JSON.stringify({ baseline: '0.1.0', ecosystems, topology: 'hosted-db' });
+
+  it('check gives the checks the ecosystems of baseline.json', async () => {
+    const missing = harness({ rules, project: { ...supabase, 'baseline.json': profile(['postgres']) } });
+    assert.equal(await main(['check'], missing.deps), 1);
+    assert.match(missing.out.join('\n'), /does not declare "supabase"/);
+    const declared = harness({ rules, project: { ...supabase, 'baseline.json': profile(['postgres', 'supabase']) } });
+    assert.equal(await main(['check'], declared.deps), 0);
+  });
+
+  it('fleet gives each project the ecosystems of its own entry', async () => {
+    const fleet = JSON.stringify({
+      projects: [
+        { name: 'old', path: 'old', ecosystems: ['postgres'], topology: 'hosted-db' },
+        { name: 'new', path: 'new', ecosystems: ['postgres', 'supabase'], topology: 'hosted-db' },
+      ],
+    });
+    const { deps, out } = harness({ rules, others: { old: supabase, new: supabase }, existing: { 'fleet.json': fleet } });
+    assert.equal(await main(['fleet', 'fleet.json'], deps), 0);
+    assert.match(out.join('\n'), /\| DB-012 \| must \| Declares supabase \| ❌ \| ✅ \|/);
   });
 });
 

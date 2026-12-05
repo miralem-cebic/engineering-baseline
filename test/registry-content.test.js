@@ -33,7 +33,7 @@ describe('shipped registry', () => {
   });
 
   it('keeps non-TypeScript ecosystems at proposed until a project proves them', () => {
-    const unproven = rules.filter((rule) => rule.ecosystems?.some((e) => ['swift', 'kotlin', 'csharp', 'python'].includes(e)));
+    const unproven = rules.filter((rule) => rule.ecosystems?.some((e) => ['swift', 'kotlin', 'csharp', 'python', 'sqlite', 'sqlcipher', 'mongodb'].includes(e)));
     assert.ok(unproven.length > 0);
     assert.ok(unproven.every((rule) => rule.level === 'proposed'));
   });
@@ -53,6 +53,7 @@ describe('GEN-014 lock files', () => {
     const ctx = {
       fs: createMemoryFs(files),
       eslint: { printConfig: () => Promise.resolve({ ok: /** @type {const} */ (false), error: 'n/a' }) },
+      ecosystems: [],
       now: new Date('2026-10-28'),
     };
     return (await runRules([rule], [], ctx))[0]?.status;
@@ -76,6 +77,7 @@ describe('SEC-004 actions are pinned to a commit', () => {
     const ctx = {
       fs: createMemoryFs({ '.github/workflows/ci.yml': workflow }),
       eslint: { printConfig: () => Promise.resolve({ ok: /** @type {const} */ (false), error: 'n/a' }) },
+      ecosystems: [],
       now: new Date('2026-12-03'),
     };
     return (await runRules([rule], [], ctx))[0]?.status;
@@ -149,6 +151,7 @@ describe('HOS rules by surface (ADR 0007)', () => {
     const ctx = {
       fs: createMemoryFs(files),
       eslint: { printConfig: () => Promise.resolve({ ok: /** @type {const} */ (false), error: 'n/a' }) },
+      ecosystems: [],
       now: new Date('2026-11-12'),
     };
     return new Map((await runRules(selected, [], ctx)).map((r) => [r.rule.id, r.status]));

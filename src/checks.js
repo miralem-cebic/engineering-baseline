@@ -169,6 +169,122 @@ function isEnabled(severity, setting) {
 
 const SOURCE_EXTS = ['.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs'];
 
+/** Findings listed in a failure; the rest are counted. */
+const MAX_FINDINGS = 5;
+
+/**
+ * @param {string} text
+ * @param {number} index
+ */
+function lineAt(text, index) {
+  let line = 1;
+  for (let i = text.indexOf('\n'); i !== -1 && i < index; i = text.indexOf('\n', i + 1)) line++;
+  return line;
+}
+
+/** @param {readonly string[]} findings */
+function listFindings(findings) {
+  const shown = findings.slice(0, MAX_FINDINGS).join(', ');
+  return findings.length > MAX_FINDINGS ? `${shown} and ${findings.length - MAX_FINDINGS} more` : shown;
+}
+
+/**
+ * Files below any of `dirs`, each once even when the directories overlap, without those matched by `exclude`.
+ * @param {import('./types.js').Fs} fs
+ * @param {readonly string[]} dirs
+ * @param {readonly string[]} exts
+ * @param {readonly string[] | undefined} exclude regular expressions over the path
+ */
+async function walkAll(fs, dirs, exts, exclude) {
+  const excluded = (exclude ?? []).map((pattern) => compile(pattern, undefined));
+  /** @type {Set<string>} */
+  const files = new Set();
+  for (const dir of dirs) for (const file of await fs.walk(dir, exts)) files.add(file);
+  return [...files].filter((file) => !excluded.some((rule) => rule.test(file))).toSorted();
+}
+
+/** Opening tag of a dollar-quoted body: `$$` or `$name$`, never a parameter such as `$1`. */
+const DOLLAR_TAG = /\$(?:[A-Za-z_]\w*)?\$/y;
+
+/**
+ * @param {string} sql
+ * @param {number} start index of the opening quote
+ * @returns {number} index after the closing quote; a doubled quote is part of the content
+ */
+function afterQuoted(sql, start) {
+  const quote = sql.charAt(start);
+  let from = start + 1;
+  for (;;) {
+    const close = sql.indexOf(quote, from);
+    if (close === -1) return sql.length;
+    if (sql.charAt(close + 1) !== quote) return close + 1;
+    from = close + 2;
+  }
+}
+
+/**
+ * A SQLite trigger and a SQL-standard function body (`BEGIN ATOMIC`) contain `;`; they end at `END;`.
+ * @param {string} statement
+ */
+function endsAtEnd(statement) {
+  return /\bbegin\b/i.test(statement) && /^\s*create\s+(?:or\s+replace\s+)?(?:temp(?:orary)?\s+)?trigger\b|\bbegin\s+atomic\b/i.test(statement);
+}
+
+/**
+ * Splits SQL into statements without comments. A `;` inside a string, a quoted name or a dollar-quoted body does
+ * not end a statement.
+ * @param {string} sql
+ * @returns {{ text: string; start: number }[]} statements with the index where each starts
+ */
+function splitSqlStatements(sql) {
+  /** @type {{ text: string; start: number }[]} */
+  const statements = [];
+  let current = '';
+  let start = -1;
+  const flush = () => {
+    const text = current.trim();
+    if (text !== '') statements.push({ text, start });
+    current = '';
+    start = -1;
+  };
+  let i = 0;
+  while (i < sql.length) {
+    const char = sql.charAt(i);
+    const pair = sql.slice(i, i + 2);
+    if (pair === '--' || pair === '/*') {
+      const end = pair === '--' ? sql.indexOf('\n', i) : sql.indexOf('*/', i + 2);
+      i = end === -1 ? sql.length : pair === '--' ? end : end + 2;
+      current += ' ';
+      continue;
+    }
+    if (start === -1 && char.trim() !== '' && char !== ';') start = i;
+    let end = i;
+    if (char === "'" || char === '"') {
+      end = afterQuoted(sql, i);
+    } else if (char === '$') {
+      DOLLAR_TAG.lastIndex = i;
+      const tag = DOLLAR_TAG.exec(sql)?.[0];
+      if (tag !== undefined) {
+        const close = sql.indexOf(tag, i + tag.length);
+        end = close === -1 ? sql.length : close + tag.length;
+      }
+    }
+    if (end > i) {
+      current += sql.slice(i, end);
+      i = end;
+      continue;
+    }
+    if (char === ';' && (!endsAtEnd(current) || /\bend\s*$/i.test(current))) {
+      flush();
+    } else {
+      current += char;
+    }
+    i++;
+  }
+  flush();
+  return statements;
+}
+
 /**
  * Runs one check against a project. Never throws: problems become results.
  * @param {Check} check
@@ -343,13 +459,81 @@ export async function runCheck(check, ctx) {
 
     case 'repo-contains': {
       const regex = compile(check.pattern, check.flags);
+      const when = check.when === undefined ? undefined : compile(check.when, check.flags);
+      /** @type {string | undefined} */
+      let applies;
       for (const dir of check.dirs) {
         for (const file of await fs.walk(dir, check.exts)) {
           const text = await fs.readText(file);
-          if (text !== null && regex.test(text)) return pass(file);
+          if (text === null) continue;
+          if (regex.test(text)) return pass(file);
+          if (applies === undefined && when?.test(text) === true) applies = file;
         }
       }
-      return fail(`no ${check.exts.join('/')} file in ${check.dirs.join(', ')} matches /${check.pattern}/`);
+      const missing = `no ${check.exts.join('/')} file in ${check.dirs.join(', ')} matches /${check.pattern}/`;
+      if (when === undefined) return fail(missing);
+      if (applies === undefined) return skip(`no ${check.exts.join('/')} file in ${check.dirs.join(', ')} matches /${check.when}/`);
+      return fail(`${applies} matches /${check.when}/, but ${missing}`);
+    }
+
+    case 'repo-not-contains': {
+      const regex = compile(check.pattern, check.flags);
+      const files = await walkAll(fs, check.dirs, check.exts, check.exclude);
+      if (files.length === 0) return skip(`no ${check.exts.join('/')} file in ${check.dirs.join(', ')}`);
+      /** @type {string[]} */
+      const findings = [];
+      /** @type {string[]} */
+      const unreadable = [];
+      for (const file of files) {
+        const text = await fs.readText(file);
+        if (text === null) {
+          unreadable.push(file);
+          continue;
+        }
+        const match = regex.exec(text);
+        // Only the location: the matched text can be a password or key and would end up in CI logs.
+        if (match !== null) findings.push(`${file}:${lineAt(text, match.index)}`);
+      }
+      if (findings.length > 0) return fail(`found in ${listFindings(findings)}`);
+      if (unreadable.length > 0) return error(`cannot read ${listFindings(unreadable)}; make the files readable to check them`);
+      return pass(`${files.length} files searched`);
+    }
+
+    case 'ecosystem-declared': {
+      for (const path of check.paths) {
+        if (!(await fs.exists(path))) continue;
+        return ctx.ecosystems.includes(check.ecosystem)
+          ? pass(`${path} found, ${check.ecosystem} declared`)
+          : fail(`${path} found, but the profile does not declare "${check.ecosystem}"; add it to ecosystems in baseline.json`);
+      }
+      return skip(`none of ${check.paths.join(', ')} found`);
+    }
+
+    case 'sql-statements': {
+      const files = await walkAll(fs, check.dirs, ['.sql'], check.exclude);
+      if (files.length === 0) return skip('no SQL files');
+      const matcher = compile(check.match, check.flags);
+      const required = compile(check.require, check.flags);
+      let matching = 0;
+      /** @type {string[]} */
+      const findings = [];
+      /** @type {string[]} */
+      const unreadable = [];
+      for (const file of files) {
+        const sql = await fs.readText(file);
+        if (sql === null) {
+          unreadable.push(file);
+          continue;
+        }
+        for (const statement of splitSqlStatements(sql)) {
+          if (!matcher.test(statement.text)) continue;
+          matching++;
+          if (!required.test(statement.text)) findings.push(`${file}:${lineAt(sql, statement.start)}`);
+        }
+      }
+      if (findings.length > 0) return fail(`statements without /${check.require}/: ${listFindings(findings)}`);
+      if (unreadable.length > 0) return error(`cannot read ${listFindings(unreadable)}; make the files readable to check them`);
+      return pass(`${matching} matching statements`);
     }
   }
 }

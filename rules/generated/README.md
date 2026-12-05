@@ -6,23 +6,27 @@ Generated from `rules/registry`. `must` rules fail a check run, `should` rules f
 
 | Level | Rules |
 | --- | --- |
-| must | 28 |
+| must | 29 |
 | should | 44 |
-| proposed | 71 |
+| proposed | 101 |
 
 - [AI](ai.md): 8 rules
 - [CSH](csh.md): 18 rules
-- [DB](db.md): 7 rules
+- [DB](db.md): 12 rules
 - [DEL](del.md): 5 rules
 - [GEN](gen.md): 16 rules
 - [HOS](hos.md): 12 rules
 - [KOT](kot.md): 5 rules
 - [LOC](loc.md): 8 rules
+- [MONGO](mongo.md): 8 rules
+- [PG](pg.md): 5 rules
 - [PIPE](pipe.md): 6 rules
 - [PY](py.md): 11 rules
 - [REL](rel.md): 5 rules
 - [REPO](repo.md): 9 rules
 - [SEC](sec.md): 4 rules
+- [SQLC](sqlc.md): 8 rules
+- [SQLT](sqlt.md): 5 rules
 - [SWF](swf.md): 5 rules
 - [TDD](tdd.md): 4 rules
 - [TS](ts.md): 20 rules

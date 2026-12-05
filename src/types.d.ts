@@ -55,6 +55,32 @@ export type Check =
       readonly exts: readonly string[];
       readonly pattern: string;
       readonly flags?: string;
+      /** The check applies only when a searched file matches this expression; skipped otherwise. */
+      readonly when?: string;
+    }
+  /** No file below `dirs` with one of `exts` matches; skipped when there is no such file. */
+  | {
+      readonly type: 'repo-not-contains';
+      readonly dirs: readonly string[];
+      readonly exts: readonly string[];
+      readonly pattern: string;
+      readonly flags?: string;
+      /** Regular expressions over the file path; matching files (tests, fixtures) are not searched. */
+      readonly exclude?: readonly string[];
+    }
+  /**
+   * When one of `paths` exists, the project declares `ecosystem`; skipped when none exists. Keeps a project from
+   * silently losing the rules of an ecosystem it uses but does not declare (ADR 0010).
+   */
+  | { readonly type: 'ecosystem-declared'; readonly ecosystem: Ecosystem; readonly paths: readonly string[] }
+  /** Every SQL statement below `dirs` that matches `match` also matches `require`; comments do not count. */
+  | {
+      readonly type: 'sql-statements';
+      readonly dirs: readonly string[];
+      readonly match: string;
+      readonly require: string;
+      readonly flags?: string;
+      readonly exclude?: readonly string[];
     };
 
 export type CheckType = Check['type'];
@@ -114,6 +140,8 @@ export interface GithubPort {
 export interface Context {
   readonly fs: Fs;
   readonly eslint: EslintPort;
+  /** The ecosystems the project declares, in baseline.json or its fleet entry. */
+  readonly ecosystems: readonly Ecosystem[];
   /** Absent when the project names no repo; repo-setting checks then skip. */
   readonly github?: GithubPort;
   readonly now: Date;

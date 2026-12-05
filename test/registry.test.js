@@ -93,8 +93,61 @@ describe('parseRule', () => {
       { type: 'repo-setting', path: 'allowSquashMerge', expected: true },
       { type: 'repo-contains', dirs: ['src'], exts: ['.ts'], pattern: 'x' },
       { type: 'file-named', names: ['packages.lock.json'], dirs: ['.'] },
+      { type: 'repo-not-contains', dirs: ['.'], exts: ['.ts'], pattern: 'x', exclude: ['(^|/)test/'] },
+      { type: 'sql-statements', dirs: ['.'], match: 'security definer', require: 'search_path', flags: 'i' },
+      { type: 'ecosystem-declared', ecosystem: 'supabase', paths: ['supabase'] },
+      { type: 'repo-contains', dirs: ['.'], exts: ['.csproj'], pattern: 'sqlcipher-windows', when: 'Microsoft\\.Data\\.Sqlite' },
     ];
     assert.equal(parseRule({ ...base, checks }).ok, true);
+  });
+});
+
+describe('parseCheck repo-contains when', () => {
+  const check = { type: 'repo-contains', dirs: ['.'], exts: ['.csproj'], pattern: 'sqlcipher-windows' };
+
+  it('keeps a valid when expression and rejects an invalid or empty one', () => {
+    assert.deepEqual(parseCheck({ ...check, when: 'Sqlite', flags: 'i' }), { ok: true, value: { ...check, when: 'Sqlite', flags: 'i' } });
+    assert.equal(parseCheck({ ...check, when: '(' }).ok, false);
+    assert.equal(parseCheck({ ...check, when: '' }).ok, false);
+    assert.equal(parseCheck({ ...check, when: ['Sqlite'] }).ok, false);
+  });
+});
+
+describe('parseCheck repo-not-contains / sql-statements', () => {
+  it('rejects the stateful flags g and y, which would skip text in later files', () => {
+    for (const flags of ['g', 'iy']) {
+      const repo = parseCheck({ type: 'repo-not-contains', dirs: ['.'], exts: ['.ts'], pattern: 'x', flags });
+      const sql = parseCheck({ type: 'sql-statements', dirs: ['.'], match: 'x', require: 'y', flags });
+      assert.equal(repo.ok, false, `repo-not-contains accepted ${flags}`);
+      assert.equal(sql.ok, false, `sql-statements accepted ${flags}`);
+    }
+  });
+
+  it('validates exclude as a list of regular expressions', () => {
+    const check = { type: 'repo-not-contains', dirs: ['.'], exts: ['.ts'], pattern: 'x' };
+    assert.equal(parseCheck({ ...check, exclude: ['('] }).ok, false);
+    assert.equal(parseCheck({ ...check, exclude: [] }).ok, false);
+    assert.equal(parseCheck({ ...check, exclude: 'test/' }).ok, false);
+    const sql = { type: 'sql-statements', dirs: ['.'], match: 'x', require: 'y' };
+    assert.equal(parseCheck({ ...sql, exclude: ['('] }).ok, false);
+    assert.deepEqual(parseCheck({ ...sql, exclude: ['^test/'] }), { ok: true, value: { ...sql, exclude: ['^test/'] } });
+  });
+
+  it('needs match and require for sql-statements, both valid expressions', () => {
+    assert.equal(parseCheck({ type: 'sql-statements', dirs: ['.'], match: 'x' }).ok, false);
+    assert.equal(parseCheck({ type: 'sql-statements', dirs: ['.'], require: 'x' }).ok, false);
+    assert.equal(parseCheck({ type: 'sql-statements', dirs: ['.'], match: '(', require: 'x' }).ok, false);
+  });
+});
+
+describe('parseCheck ecosystem-declared', () => {
+  it('needs a known ecosystem and the paths that show it', () => {
+    const check = { type: 'ecosystem-declared', ecosystem: 'supabase', paths: ['supabase'] };
+    assert.deepEqual(parseCheck(check), { ok: true, value: check });
+    assert.equal(parseCheck({ ...check, ecosystem: 'cobol' }).ok, false);
+    assert.equal(parseCheck({ type: 'ecosystem-declared', paths: ['supabase'] }).ok, false);
+    assert.equal(parseCheck({ type: 'ecosystem-declared', ecosystem: 'supabase' }).ok, false);
+    assert.equal(parseCheck({ ...check, paths: [] }).ok, false);
   });
 });
 

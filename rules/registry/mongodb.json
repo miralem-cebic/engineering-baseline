@@ -1,0 +1,386 @@
+[
+  {
+    "id": "MONGO-001",
+    "title": "Collections validate documents on the server",
+    "rationale": "A collection accepts any document unless it has a validator, so one writer with a bug or an old app version stores a shape every reader then has to survive. A $jsonSchema validator on the collection holds for every writer, including scripts and other services, which a schema in one application (Mongoose) does not. validationLevel off and validationAction warn turn the guard off (MongoDB: Schema Validation).",
+    "level": "proposed",
+    "since": "0.3.0",
+    "ecosystems": [
+      "mongodb"
+    ],
+    "checks": [
+      {
+        "type": "repo-contains",
+        "dirs": [
+          "."
+        ],
+        "exts": [
+          ".ts",
+          ".tsx",
+          ".mts",
+          ".cts",
+          ".js",
+          ".jsx",
+          ".mjs",
+          ".cjs",
+          ".py",
+          ".cs",
+          ".kt",
+          ".kts",
+          ".java",
+          ".swift",
+          ".go",
+          ".rs",
+          ".dart",
+          ".json"
+        ],
+        "pattern": "\\$jsonSchema\\b"
+      },
+      {
+        "type": "repo-not-contains",
+        "dirs": [
+          "."
+        ],
+        "exts": [
+          ".ts",
+          ".tsx",
+          ".mts",
+          ".cts",
+          ".js",
+          ".jsx",
+          ".mjs",
+          ".cjs",
+          ".py",
+          ".cs",
+          ".kt",
+          ".kts",
+          ".java",
+          ".swift",
+          ".go",
+          ".rs",
+          ".dart",
+          ".json"
+        ],
+        "pattern": "\\bvalidationLevel['\"]?\\s*[:=]\\s*['\"]off['\"]|\\bvalidationAction['\"]?\\s*[:=]\\s*['\"]warn['\"]|\\bDocumentValidation(?:Level\\.Off|Action\\.Warn)\\b",
+        "flags": "i",
+        "exclude": [
+          "(^|\\/)(?:[Tt]ests?|__tests__|__mocks__|[Ss]pecs?|e2e|[Ff]ixtures|testdata|androidTest)\\/",
+          "(^|\\/)[^/]+\\.Tests?\\/",
+          "\\.(?:test|spec)\\.[cm]?[jt]sx?$",
+          "(^|\\/)test_[^/]*\\.py$",
+          "_test\\.(?:py|go)$",
+          "Tests?\\.(?:cs|kt|java|swift)$"
+        ]
+      }
+    ],
+    "hint": "Create each collection with validator: { $jsonSchema: ... }, validationLevel strict and validationAction error, and apply changes with collMod in a versioned script that runs at deploy (templates/mongodb/collections.ts)."
+  },
+  {
+    "id": "MONGO-002",
+    "title": "Request objects are never used as query filters",
+    "rationale": "A filter taken from a request body or query string lets the client choose the operators: { \"password\": { \"$ne\": null } } matches every user, and $regex or $where turn into denial of service. This is the most common NoSQL injection (OWASP WSTG: Testing for NoSQL Injection).",
+    "level": "proposed",
+    "since": "0.3.0",
+    "ecosystems": [
+      "mongodb"
+    ],
+    "checks": [
+      {
+        "type": "repo-not-contains",
+        "dirs": [
+          "."
+        ],
+        "exts": [
+          ".ts",
+          ".tsx",
+          ".mts",
+          ".cts",
+          ".js",
+          ".jsx",
+          ".mjs",
+          ".cjs",
+          ".py",
+          ".cs",
+          ".kt",
+          ".kts",
+          ".java",
+          ".swift",
+          ".go",
+          ".rs",
+          ".dart"
+        ],
+        "pattern": "\\.(?:find|findOne|find_one|findOneAndUpdate|findOneAndDelete|findOneAndReplace|find_one_and_update|find_one_and_delete|updateOne|updateMany|update_one|update_many|deleteOne|deleteMany|delete_one|delete_many|replaceOne|replace_one|countDocuments|count_documents|where)\\s*\\(\\s*(?:\\{\\s*\\.\\.\\.\\s*)?(?:req|request|ctx\\.request|ctx)\\.(?:body|query|params|json|args|form|values|GET|POST|get_json\\(\\s*\\))(?![\\w.[])",
+        "exclude": [
+          "(^|\\/)(?:[Tt]ests?|__tests__|__mocks__|[Ss]pecs?|e2e|[Ff]ixtures|testdata|androidTest)\\/",
+          "(^|\\/)[^/]+\\.Tests?\\/",
+          "\\.(?:test|spec)\\.[cm]?[jt]sx?$",
+          "(^|\\/)test_[^/]*\\.py$",
+          "_test\\.(?:py|go)$",
+          "Tests?\\.(?:cs|kt|java|swift)$"
+        ]
+      }
+    ],
+    "hint": "Build the filter from validated, typed values ({ owner: { $eq: String(owner) } }), validate the request with a schema first, and turn on Mongoose sanitizeFilter (mongoose.set('sanitizeFilter', true)) where Mongoose is used. Typed builders (C# Builders<T>.Filter) are safe by construction."
+  },
+  {
+    "id": "MONGO-003",
+    "title": "No server-side JavaScript",
+    "rationale": "$where, $function, $accumulator and mapReduce run JavaScript inside the database: slower than the aggregation pipeline, unable to use indexes, and an injection target when any part of the code comes from input. map-reduce is deprecated since MongoDB 5.0; the MongoDB security checklist recommends turning server-side scripting off (security.javascriptEnabled false, Atlas javascript_enabled false).",
+    "level": "proposed",
+    "since": "0.3.0",
+    "ecosystems": [
+      "mongodb"
+    ],
+    "checks": [
+      {
+        "type": "repo-not-contains",
+        "dirs": [
+          "."
+        ],
+        "exts": [
+          ".ts",
+          ".tsx",
+          ".mts",
+          ".cts",
+          ".js",
+          ".jsx",
+          ".mjs",
+          ".cjs",
+          ".py",
+          ".cs",
+          ".kt",
+          ".kts",
+          ".java",
+          ".swift",
+          ".go",
+          ".rs",
+          ".dart",
+          ".json",
+          ".yml",
+          ".yaml",
+          ".toml",
+          ".xml",
+          ".config",
+          ".properties",
+          ".ini",
+          ".tf",
+          "Dockerfile",
+          ".conf"
+        ],
+        "pattern": "\\$(?:where|function|accumulator)\\b|\\.map_?reduce(?:Async)?\\s*[<(]|\\bjavascript_?enabled['\"]?\\s*[=:]\\s*['\"]?true\\b",
+        "flags": "i",
+        "exclude": [
+          "(^|\\/)(?:[Tt]ests?|__tests__|__mocks__|[Ss]pecs?|e2e|[Ff]ixtures|testdata|androidTest)\\/",
+          "(^|\\/)[^/]+\\.Tests?\\/",
+          "\\.(?:test|spec)\\.[cm]?[jt]sx?$",
+          "(^|\\/)test_[^/]*\\.py$",
+          "_test\\.(?:py|go)$",
+          "Tests?\\.(?:cs|kt|java|swift)$"
+        ]
+      }
+    ],
+    "hint": "Rewrite with aggregation stages and operators ($expr, $group, $merge). Disable scripting on the server: security.javascriptEnabled: false in mongod.conf, or javascript_enabled = false in the advanced_configuration of mongodbatlas_advanced_cluster."
+  },
+  {
+    "id": "MONGO-004",
+    "title": "Operations have a time limit",
+    "rationale": "Without a limit, a query that misses its index scans the whole collection while the client has long given up, and the server keeps working until it is overloaded. maxTimeMS (or the driver-wide timeoutMS) makes the server abandon the operation (MongoDB: cursor.maxTimeMS, Client-Side Operation Timeout).",
+    "level": "proposed",
+    "since": "0.3.0",
+    "ecosystems": [
+      "mongodb"
+    ],
+    "checks": [
+      {
+        "type": "repo-contains",
+        "dirs": [
+          "."
+        ],
+        "exts": [
+          ".ts",
+          ".tsx",
+          ".mts",
+          ".cts",
+          ".js",
+          ".jsx",
+          ".mjs",
+          ".cjs",
+          ".py",
+          ".cs",
+          ".kt",
+          ".kts",
+          ".java",
+          ".swift",
+          ".go",
+          ".rs",
+          ".dart"
+        ],
+        "pattern": "\\bmaxTimeMS\\b|\\bmax_time_ms\\b|\\bMaxTime\\s*=|\\btimeoutMS\\b|\\btimeout_ms\\b|\\.maxTime(?:MS)?\\s*\\(|\\bTimeout\\s*=\\s*TimeSpan\\b"
+      }
+    ],
+    "hint": "Set timeoutMS on the client (templates/mongodb/collections.ts) and maxTimeMS on queries and aggregations that may run long."
+  },
+  {
+    "id": "MONGO-005",
+    "title": "Indexes are declared in code",
+    "rationale": "An index created by hand in Atlas or a shell exists in one cluster only: a new environment or a restore runs without it, and nobody can review which queries it serves. Indexes declared in code are created everywhere the code runs and change in reviewed commits.",
+    "level": "proposed",
+    "since": "0.3.0",
+    "ecosystems": [
+      "mongodb"
+    ],
+    "checks": [
+      {
+        "type": "repo-contains",
+        "dirs": [
+          "."
+        ],
+        "exts": [
+          ".ts",
+          ".tsx",
+          ".mts",
+          ".cts",
+          ".js",
+          ".jsx",
+          ".mjs",
+          ".cjs",
+          ".py",
+          ".cs",
+          ".kt",
+          ".kts",
+          ".java",
+          ".swift",
+          ".go",
+          ".rs",
+          ".dart",
+          ".json",
+          ".tf"
+        ],
+        "pattern": "\\bcreateIndex(?:es)?\\b|\\bcreate_index(?:es)?\\b|\\bIndexes\\.Create(?:One|Many)|\\bCreateIndexModel\\b|\\.index\\s*\\(\\s*\\{|\\bsyncIndexes\\b|\\bindex\\s*:\\s*true\\b|\\bensureIndex(?:es)?\\b"
+      }
+    ],
+    "hint": "Create indexes in the same deploy step as the validators (createIndex in templates/mongodb/collections.ts, Mongoose schema.index plus syncIndexes, C# Indexes.CreateOne)."
+  },
+  {
+    "id": "MONGO-006",
+    "title": "Connections verify TLS",
+    "rationale": "tlsAllowInvalidCertificates, tlsAllowInvalidHostnames and tlsInsecure accept any server, so anyone on the path can pose as the cluster and read credentials and data. Atlas requires TLS, so the only way to lose it is to switch verification off in the client (MongoDB: TLS/SSL connection options).",
+    "level": "proposed",
+    "since": "0.3.0",
+    "ecosystems": [
+      "mongodb"
+    ],
+    "checks": [
+      {
+        "type": "repo-not-contains",
+        "dirs": [
+          "."
+        ],
+        "exts": [
+          ".ts",
+          ".tsx",
+          ".mts",
+          ".cts",
+          ".js",
+          ".jsx",
+          ".mjs",
+          ".cjs",
+          ".py",
+          ".cs",
+          ".kt",
+          ".kts",
+          ".java",
+          ".swift",
+          ".go",
+          ".rs",
+          ".dart",
+          ".json",
+          ".yml",
+          ".yaml",
+          ".toml",
+          ".xml",
+          ".config",
+          ".properties",
+          ".ini",
+          ".tf",
+          "Dockerfile",
+          ".sh",
+          ".ps1"
+        ],
+        "pattern": "\\btls(?:AllowInvalid(?:Certificates|Hostnames)|Insecure)['\"]?\\s*[=:]\\s*['\"]?true\\b|\\btls_allow_invalid_(?:certificates|hostnames)\\s*=\\s*true\\b|\\bsslValidate['\"]?\\s*[=:]\\s*['\"]?false\\b|\\bAllowInsecureTls\\s*=\\s*true\\b|[?&](?:tls|ssl)=false\\b(?<!(?:localhost|127\\.0\\.0\\.1)[^\"'`\\n]*)",
+        "flags": "i",
+        "exclude": [
+          "(^|\\/)(?:[Tt]ests?|__tests__|__mocks__|[Ss]pecs?|e2e|[Ff]ixtures|testdata|androidTest)\\/",
+          "(^|\\/)[^/]+\\.Tests?\\/",
+          "\\.(?:test|spec)\\.[cm]?[jt]sx?$",
+          "(^|\\/)test_[^/]*\\.py$",
+          "_test\\.(?:py|go)$",
+          "Tests?\\.(?:cs|kt|java|swift)$"
+        ]
+      }
+    ],
+    "hint": "Remove the overrides. Use mongodb+srv:// (TLS on by default) and, for a private CA, tlsCAFile instead of disabling the check. Local databases on localhost and test folders are not searched."
+  },
+  {
+    "id": "MONGO-007",
+    "title": "Atlas network access is never open to the internet",
+    "rationale": "An IP access list entry of 0.0.0.0/0 lets every address on the internet try to log in, so the database password is the only thing between an attacker and the data; scanners find such clusters within hours. Private endpoints, peering or the fixed egress addresses of the app keep the cluster unreachable for everyone else (MongoDB Atlas: Configure IP Access List Entries).",
+    "level": "proposed",
+    "since": "0.3.0",
+    "ecosystems": [
+      "mongodb"
+    ],
+    "topologies": [
+      "hosted-db"
+    ],
+    "checks": [
+      {
+        "type": "repo-not-contains",
+        "dirs": [
+          "."
+        ],
+        "exts": [
+          ".tf",
+          ".json",
+          ".yml",
+          ".yaml",
+          ".sh",
+          ".ps1"
+        ],
+        "pattern": "resource\\s+\"mongodbatlas_project_ip_access_list\"\\s+\"[^\"]*\"\\s*\\{[^}]*?(?:cidr_block\\s*=\\s*\"0\\.0\\.0\\.0\\/0\"|ip_address\\s*=\\s*\"0\\.0\\.0\\.0\")|[\"']?cidrBlock[\"']?\\s*:\\s*[\"']0\\.0\\.0\\.0\\/0|\\batlas\\s+accessLists\\s+create\\s+0\\.0\\.0\\.0\\/0"
+      }
+    ],
+    "hint": "Allow only the app's egress addresses (templates/mongodb/atlas.tf), or use a private endpoint or VPC peering. Hosts without fixed addresses (some serverless platforms) need a private endpoint or a static egress, not an open list. The check reads Atlas configured as code (Terraform, Atlas Admin API JSON, Atlas CLI scripts); settings made in the UI are not visible to it."
+  },
+  {
+    "id": "MONGO-008",
+    "title": "Atlas database users have only the roles they need",
+    "rationale": "An application user with atlasAdmin or a ...AnyDatabase role can read, change or drop every database in the project, so one leaked connection string or injection costs all of them. readWrite (or a custom role) on the application's own database limits it to its data (MongoDB Atlas: Configure Database Users).",
+    "level": "proposed",
+    "since": "0.3.0",
+    "ecosystems": [
+      "mongodb"
+    ],
+    "topologies": [
+      "hosted-db"
+    ],
+    "checks": [
+      {
+        "type": "repo-not-contains",
+        "dirs": [
+          "."
+        ],
+        "exts": [
+          ".tf",
+          ".json",
+          ".yml",
+          ".yaml",
+          ".sh",
+          ".ps1"
+        ],
+        "pattern": "\\brole_name\\s*=\\s*\"(?:atlasAdmin|readWriteAnyDatabase|readAnyDatabase|dbAdminAnyDatabase|userAdminAnyDatabase|clusterAdmin|root)\"|[\"']?roleName[\"']?\\s*:\\s*[\"'](?:atlasAdmin|readWriteAnyDatabase|readAnyDatabase|dbAdminAnyDatabase|userAdminAnyDatabase|clusterAdmin|root)[\"']|\\batlas\\s+dbusers\\s+create\\b[^\\n]*?\\b(?:atlasAdmin|readWriteAnyDatabase|readAnyDatabase|dbAdminAnyDatabase|userAdminAnyDatabase|clusterAdmin|root)\\b"
+      }
+    ],
+    "hint": "Give each application user readWrite (or a custom role) on its own database and scope it to its cluster (templates/mongodb/atlas.tf); keep admin roles for people, with MFA, not for applications."
+  }
+]
