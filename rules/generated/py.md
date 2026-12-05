@@ -44,7 +44,7 @@ pathlib, dataclasses, tomllib, argparse and asyncio cover a lot without new supp
 
 ## PY-006 Ruff enables every rule
 
-**Level:** proposed · **Applies to:** ecosystems: python · **Since:** 0.3.0
+**Level:** proposed · **Applies to:** ecosystems: python · **Since:** 0.5.0
 
 With select ALL every exception is a written, reasoned ignore entry, and new rules arrive with the next Ruff update instead of never.
 
@@ -54,7 +54,7 @@ With select ALL every exception is a written, reasoned ignore entry, and new rul
 
 ## PY-007 Formatting is checked in the gate
 
-**Level:** proposed · **Applies to:** ecosystems: python · **Since:** 0.3.0
+**Level:** proposed · **Applies to:** ecosystems: python · **Since:** 0.5.0
 
 A formatter that only runs on request drifts; ruff format --check makes unformatted code fail like a failing test.
 
@@ -64,7 +64,7 @@ A formatter that only runs on request drifts; ruff format --check makes unformat
 
 ## PY-008 The interpreter version is pinned for the tools
 
-**Level:** proposed · **Applies to:** ecosystems: python · **Since:** 0.3.0
+**Level:** proposed · **Applies to:** ecosystems: python · **Since:** 0.5.0
 
 .python-version makes uv, pyenv and CI use the interpreter the project is tested with, instead of whatever the machine has.
 
@@ -72,7 +72,7 @@ A formatter that only runs on request drifts; ruff format --check makes unformat
 
 ## PY-009 Type-ignore comments name their error code
 
-**Level:** proposed · **Applies to:** ecosystems: python · **Since:** 0.3.0
+**Level:** proposed · **Applies to:** ecosystems: python · **Since:** 0.5.0
 
 A bare type: ignore silences every future error on the line; with ignore-without-code mypy accepts only the one that was meant.
 
@@ -80,7 +80,7 @@ A bare type: ignore silences every future error on the line; with ignore-without
 
 ## PY-010 Mistyped test markers and passing xfails fail
 
-**Level:** proposed · **Applies to:** ecosystems: python · **Since:** 0.3.0
+**Level:** proposed · **Applies to:** ecosystems: python · **Since:** 0.5.0
 
 A misspelt marker silently skips nothing and selects nothing; an xfail that starts passing hides a fixed bug or a broken test.
 
@@ -88,7 +88,7 @@ A misspelt marker silently skips nothing and selects nothing; an xfail that star
 
 ## PY-011 Locked runtime dependencies are audited in the gate
 
-**Level:** proposed · **Applies to:** ecosystems: python · **Since:** 0.3.0
+**Level:** proposed · **Applies to:** ecosystems: python · **Since:** 0.5.0
 
 pip-audit over the exported lock file checks exactly what production installs, wherever the pipeline runs.
 

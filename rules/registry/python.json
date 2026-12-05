@@ -101,7 +101,7 @@
     "title": "Ruff enables every rule",
     "rationale": "With select ALL every exception is a written, reasoned ignore entry, and new rules arrive with the next Ruff update instead of never.",
     "level": "proposed",
-    "since": "0.3.0",
+    "since": "0.5.0",
     "ecosystems": [
       "python"
     ],
@@ -122,7 +122,7 @@
     "title": "Formatting is checked in the gate",
     "rationale": "A formatter that only runs on request drifts; ruff format --check makes unformatted code fail like a failing test.",
     "level": "proposed",
-    "since": "0.3.0",
+    "since": "0.5.0",
     "ecosystems": [
       "python"
     ],
@@ -145,7 +145,7 @@
     "title": "The interpreter version is pinned for the tools",
     "rationale": ".python-version makes uv, pyenv and CI use the interpreter the project is tested with, instead of whatever the machine has.",
     "level": "proposed",
-    "since": "0.3.0",
+    "since": "0.5.0",
     "ecosystems": [
       "python"
     ],
@@ -163,7 +163,7 @@
     "title": "Type-ignore comments name their error code",
     "rationale": "A bare type: ignore silences every future error on the line; with ignore-without-code mypy accepts only the one that was meant.",
     "level": "proposed",
-    "since": "0.3.0",
+    "since": "0.5.0",
     "ecosystems": [
       "python"
     ],
@@ -183,7 +183,7 @@
     "title": "Mistyped test markers and passing xfails fail",
     "rationale": "A misspelt marker silently skips nothing and selects nothing; an xfail that starts passing hides a fixed bug or a broken test.",
     "level": "proposed",
-    "since": "0.3.0",
+    "since": "0.5.0",
     "ecosystems": [
       "python"
     ],
@@ -211,7 +211,7 @@
     "title": "Locked runtime dependencies are audited in the gate",
     "rationale": "pip-audit over the exported lock file checks exactly what production installs, wherever the pipeline runs.",
     "level": "proposed",
-    "since": "0.3.0",
+    "since": "0.5.0",
     "ecosystems": [
       "python"
     ],

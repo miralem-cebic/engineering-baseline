@@ -6,6 +6,10 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-05
+
+Versions 0.3.0 and 0.4.0 were not released; rules added in this release say `since 0.5.0`. Supabase projects have one migration step: add `supabase` to `ecosystems` (see Changed and `docs/databases.md`).
+
 ### Added
 
 - `delphi` ecosystem (proposed): rules `DEL-001..005`, measured on INI-Korrektur (Delphi XE5 moving to RAD Studio 13, ~72 kLoC VCL/Win32). The rules cover the pieces a Delphi project needs so a pipeline or a new developer can build it: `.gitignore` excludes `__history/` and the DCU/DCP output (`DEL-001`), `.gitattributes` pins `*.pas`/`*.dpr`/`*.dproj` to CRLF (`DEL-002`), the project has an MSBuild `.dproj` (`DEL-003`), the Delphi edition is named in `CLAUDE.md` or `README.md` (`DEL-004`), and the MSBuild command is written down there too (`DEL-005`). Each rule exists because it was a real surprise during the XE5 to 13 upgrade.

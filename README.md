@@ -157,7 +157,7 @@ Test-first, no runtime dependencies, JavaScript with JSDoc under strict `tsc`. S
 
 ## Status
 
-0.1.0. The TypeScript, React, local-only, hosted and Supabase/RLS rules are measured against real projects.
+0.5.0. The TypeScript, React, local-only, hosted and Supabase/RLS rules are measured against real projects.
 The Swift, Kotlin and Python rules are informed proposals and have not been validated on a real project. The C# rules
 were derived from INI-Korrektur (a .NET 10 WPF tool) and pass there; they stay `proposed` until a second project uses them.
 The database rules beyond the Supabase ones (generic PostgreSQL, SQLite, SQLCipher, MongoDB/Atlas) are `proposed`; only

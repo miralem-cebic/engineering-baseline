@@ -4,7 +4,7 @@
     "title": "TLS certificate verification is never turned off",
     "rationale": "Without verify-full a client encrypts but does not check whom it talks to, so anyone on the network path can pose as the database and read every query and password. libpq defaults to prefer, which even falls back to plaintext, and require does not verify the certificate; rejectUnauthorized: false and Trust Server Certificate=true switch the check off in node-postgres and Npgsql (PostgreSQL: SSL Support, table of protection modes).",
     "level": "proposed",
-    "since": "0.3.0",
+    "since": "0.5.0",
     "ecosystems": [
       "postgres",
       "supabase"
@@ -65,7 +65,7 @@
     "title": "Statements have a server-side time limit",
     "rationale": "statement_timeout is 0 (no limit) by default, so one slow query or lock wait holds a connection and its locks until the pool is empty and the whole service stalls. A client-side timeout only stops waiting; the server keeps running the query. A limit set on the server ends the work itself (PostgreSQL: Client Connection Defaults).",
     "level": "proposed",
-    "since": "0.3.0",
+    "since": "0.5.0",
     "ecosystems": [
       "postgres",
       "supabase"
@@ -118,7 +118,7 @@
     "title": "Idle transactions are ended by the server",
     "rationale": "A transaction left open by a crashed request or a forgotten await keeps its row locks and stops VACUUM from removing dead rows, so the tables bloat and other writers block. idle_in_transaction_session_timeout (and transaction_timeout from PostgreSQL 17) is 0 by default and ends such sessions.",
     "level": "proposed",
-    "since": "0.3.0",
+    "since": "0.5.0",
     "ecosystems": [
       "postgres",
       "supabase"
@@ -171,7 +171,7 @@
     "title": "SECURITY DEFINER functions pin search_path",
     "rationale": "A SECURITY DEFINER function runs with its owner's rights but resolves unqualified names through the caller's search_path, so a caller who can create a function or table in any schema on that path runs code as the owner. The PostgreSQL manual (Writing SECURITY DEFINER Functions Safely) and the Supabase database linter (function_search_path_mutable) require a fixed search_path.",
     "level": "proposed",
-    "since": "0.3.0",
+    "since": "0.5.0",
     "ecosystems": [
       "postgres",
       "supabase"
@@ -202,7 +202,7 @@
     "title": "The application connects with a least-privilege role",
     "rationale": "An application that connects as the owner or a superuser turns every injection or leaked connection string into DROP TABLE, COPY ... TO PROGRAM or a bypass of row-level security. A role that can only use the tables and functions the application needs keeps the damage at the size of that need (OWASP Database Security Cheat Sheet).",
     "level": "proposed",
-    "since": "0.3.0",
+    "since": "0.5.0",
     "ecosystems": [
       "postgres",
       "supabase"

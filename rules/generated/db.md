@@ -64,7 +64,7 @@ The client types follow the schema, not memory.
 
 ## DB-008 SQL is never built from strings
 
-**Level:** proposed · **Applies to:** ecosystems: postgres, supabase, sqlite, sqlcipher · **Since:** 0.3.0
+**Level:** proposed · **Applies to:** ecosystems: postgres, supabase, sqlite, sqlcipher · **Since:** 0.5.0
 
 A value spliced into SQL text is code the database runs: one quote in a name, a search box or an imported file turns into injection. Bound parameters keep data and code apart in every driver, and tagged-template or interpolation APIs that bind (postgres.js sql``, Prisma $queryRaw``, EF Core FromSql($"..."), GRDB literals) are the same thing with nicer syntax. This is the top defense in the OWASP SQL Injection Prevention Cheat Sheet.
 
@@ -74,7 +74,7 @@ A value spliced into SQL text is code the database runs: one quote in a name, a 
 
 ## DB-009 Connection strings in the repository carry no credentials
 
-**Level:** proposed · **Applies to:** ecosystems: postgres, supabase, sqlite, sqlcipher, mongodb · **Since:** 0.3.0
+**Level:** proposed · **Applies to:** ecosystems: postgres, supabase, sqlite, sqlcipher, mongodb · **Since:** 0.5.0
 
 A password in a committed connection string is readable by everyone with repository access and stays in the history after it is removed, so rotating it is the only fix. It also ties every environment to one account. Credentials belong in the environment or a secret store (OWASP Secrets Management Cheat Sheet); SQLCipher keys in a Microsoft.Data.Sqlite Password= keyword are covered too.
 
@@ -84,7 +84,7 @@ A password in a committed connection string is readable by everyone with reposit
 
 ## DB-010 The schema is created by code in the repository
 
-**Level:** proposed · **Applies to:** ecosystems: postgres, supabase, sqlite, sqlcipher · **Since:** 0.3.0
+**Level:** proposed · **Applies to:** ecosystems: postgres, supabase, sqlite, sqlcipher · **Since:** 0.5.0
 
 A table created by hand in a console exists in one database only: it cannot be reviewed, reproduced for a test or a new environment, or applied to the databases already on users' devices. When the schema lives next to the code, every change goes through review and the same history as the code that uses it.
 
@@ -94,7 +94,7 @@ A table created by hand in a console exists in one database only: it cannot be r
 
 ## DB-011 Restores from backup are tested
 
-**Level:** proposed · **Applies to:** ecosystems: postgres, supabase, sqlite, sqlcipher, mongodb; topologies: hosted-db · **Since:** 0.3.0
+**Level:** proposed · **Applies to:** ecosystems: postgres, supabase, sqlite, sqlcipher, mongodb; topologies: hosted-db · **Since:** 0.5.0
 
 A backup that was never restored is a hope, not a backup: missing permissions, a wrong region, an expired retention window or an encryption key nobody has turns up only on the day it is needed. Only a timed restore proves the recovery point and recovery time the service promises.
 
@@ -104,7 +104,7 @@ A backup that was never restored is a hope, not a backup: missing permissions, a
 
 ## DB-012 A Supabase project declares the supabase ecosystem
 
-**Level:** must · **Applies to:** ecosystems: postgres · **Since:** 0.3.0
+**Level:** must · **Applies to:** ecosystems: postgres · **Since:** 0.5.0
 
 The Supabase rules DB-001..007, among them the must rules on row-level security and migration numbers, are selected by the supabase ecosystem since it was split off postgres (ADR 10). A Supabase project that declares only postgres would lose them without any failure, and a green run would hide that the database is no longer checked (ADR 8).
 
