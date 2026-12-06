@@ -14,7 +14,7 @@ The strongest browser defence against injected script.
 
 ## HOS-002 HSTS is enabled
 
-**Level:** should · **Applies to:** topologies: hosted-no-db, hosted-db; surfaces: web · **Since:** 0.1.0
+**Level:** must · **Applies to:** topologies: hosted-no-db, hosted-db; surfaces: web · **Since:** 0.1.0
 
 Forces HTTPS and prevents downgrade attacks.
 
@@ -22,7 +22,7 @@ Forces HTTPS and prevents downgrade attacks.
 
 ## HOS-003 Framing and MIME sniffing are blocked
 
-**Level:** should · **Applies to:** topologies: hosted-no-db, hosted-db; surfaces: web · **Since:** 0.1.0
+**Level:** must · **Applies to:** topologies: hosted-no-db, hosted-db; surfaces: web · **Since:** 0.1.0
 
 Stops clickjacking and content-type confusion.
 
@@ -38,7 +38,7 @@ Stops clickjacking and content-type confusion.
 
 ## HOS-005 Required environment is documented
 
-**Level:** should · **Applies to:** topologies: hosted-no-db, hosted-db · **Since:** 0.1.0
+**Level:** must · **Applies to:** topologies: hosted-no-db, hosted-db · **Since:** 0.1.0
 
 A .env.example lists every variable without values.
 
@@ -46,7 +46,7 @@ A .env.example lists every variable without values.
 
 ## HOS-006 Hashed assets are cached immutably
 
-**Level:** should · **Applies to:** topologies: hosted-no-db, hosted-db; surfaces: web · **Since:** 0.1.0
+**Level:** must · **Applies to:** topologies: hosted-no-db, hosted-db; surfaces: web · **Since:** 0.1.0
 
 Fast repeat visits cost nothing and need no revalidation.
 
@@ -70,7 +70,7 @@ Immutable deploys with one-click rollback turn incidents into minutes.
 
 ## HOS-009 API responses carry a deny-all Content-Security-Policy
 
-**Level:** proposed · **Applies to:** topologies: hosted-no-db, hosted-db; surfaces: api · **Since:** 0.2.0
+**Level:** must · **Applies to:** topologies: hosted-no-db, hosted-db; surfaces: api · **Since:** 0.2.0
 
 An API cannot promise it never returns HTML: a framework error page or a reflected value with the wrong Content-Type is rendered by the browser. default-src 'none' gives such a response nothing to load or run; frame-ancestors 'none' stops it being framed, and it does not fall back to default-src.
 
@@ -80,7 +80,7 @@ An API cannot promise it never returns HTML: a framework error page or a reflect
 
 ## HOS-010 API responses forbid MIME sniffing
 
-**Level:** proposed · **Applies to:** topologies: hosted-no-db, hosted-db; surfaces: api · **Since:** 0.2.0
+**Level:** must · **Applies to:** topologies: hosted-no-db, hosted-db; surfaces: api · **Since:** 0.2.0
 
 Without nosniff a browser may read a JSON or text response as HTML or script and run what an attacker put into it.
 
@@ -90,7 +90,7 @@ Without nosniff a browser may read a JSON or text response as HTML or script and
 
 ## HOS-011 API responses are not stored by caches
 
-**Level:** proposed · **Applies to:** topologies: hosted-no-db, hosted-db; surfaces: api · **Since:** 0.2.0
+**Level:** must · **Applies to:** topologies: hosted-no-db, hosted-db; surfaces: api · **Since:** 0.2.0
 
 API responses carry per-request and often personal data, and a browser or shared cache must not hand them to the next reader. Immutable caching (HOS-006) is for hashed static assets, which an API does not serve.
 
@@ -100,7 +100,7 @@ API responses carry per-request and often personal data, and a browser or shared
 
 ## HOS-012 API responses enable HSTS
 
-**Level:** proposed · **Applies to:** topologies: hosted-no-db, hosted-db; surfaces: api · **Since:** 0.2.0
+**Level:** must · **Applies to:** topologies: hosted-no-db, hosted-db; surfaces: api · **Since:** 0.2.0
 
 A platform's HTTPS-only redirect protects the server, but every request a client starts over plain HTTP has already travelled in clear with its credentials. HSTS makes browsers refuse plain HTTP to the API for its max-age.
 

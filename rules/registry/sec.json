@@ -3,7 +3,7 @@
     "id": "SEC-001",
     "title": "Dependencies are audited in CI",
     "rationale": "Known vulnerabilities in dependencies should fail a build, not a quarterly review.",
-    "level": "should",
+    "level": "must",
     "since": "0.1.0",
     "checks": [
       {
@@ -23,7 +23,7 @@
     "id": "SEC-002",
     "title": "An SBOM is generated for releases",
     "rationale": "Customers and the EU Cyber Resilience Act expect a machine-readable bill of materials.",
-    "level": "proposed",
+    "level": "must",
     "since": "0.1.0",
     "checks": [
       {
@@ -42,7 +42,7 @@
     "id": "SEC-003",
     "title": "Workflows declare minimal permissions",
     "rationale": "A compromised action should not get write access by default.",
-    "level": "should",
+    "level": "must",
     "since": "0.1.0",
     "checks": [
       {
@@ -63,7 +63,7 @@
     "id": "SEC-004",
     "title": "Third-party actions are pinned to a commit",
     "rationale": "Tags can move; a commit SHA cannot.",
-    "level": "proposed",
+    "level": "must",
     "since": "0.1.0",
     "checks": [
       {

@@ -4,7 +4,7 @@
 
 ## SEC-001 Dependencies are audited in CI
 
-**Level:** should · **Applies to:** all projects · **Since:** 0.1.0
+**Level:** must · **Applies to:** all projects · **Since:** 0.1.0
 
 Known vulnerabilities in dependencies should fail a build, not a quarterly review.
 
@@ -12,7 +12,7 @@ Known vulnerabilities in dependencies should fail a build, not a quarterly revie
 
 ## SEC-002 An SBOM is generated for releases
 
-**Level:** proposed · **Applies to:** all projects · **Since:** 0.1.0
+**Level:** must · **Applies to:** all projects · **Since:** 0.1.0
 
 Customers and the EU Cyber Resilience Act expect a machine-readable bill of materials.
 
@@ -20,7 +20,7 @@ Customers and the EU Cyber Resilience Act expect a machine-readable bill of mate
 
 ## SEC-003 Workflows declare minimal permissions
 
-**Level:** should · **Applies to:** all projects · **Since:** 0.1.0
+**Level:** must · **Applies to:** all projects · **Since:** 0.1.0
 
 A compromised action should not get write access by default.
 
@@ -30,7 +30,7 @@ A compromised action should not get write access by default.
 
 ## SEC-004 Third-party actions are pinned to a commit
 
-**Level:** proposed · **Applies to:** all projects · **Since:** 0.1.0
+**Level:** must · **Applies to:** all projects · **Since:** 0.1.0
 
 Tags can move; a commit SHA cannot.
 

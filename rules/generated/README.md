@@ -6,9 +6,9 @@ Generated from `rules/registry`. `must` rules fail a check run, `should` rules f
 
 | Level | Rules |
 | --- | --- |
-| must | 29 |
-| should | 44 |
-| proposed | 101 |
+| must | 101 |
+| should | 7 |
+| proposed | 66 |
 
 - [AI](ai.md): 8 rules
 - [CSH](csh.md): 18 rules

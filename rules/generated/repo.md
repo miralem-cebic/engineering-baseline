@@ -74,6 +74,6 @@ Workflows should get write rights only where a job asks for them.
 
 **Level:** proposed · **Applies to:** all projects · **Since:** 0.1.0
 
-Rules with an admin bypass are suggestions. Solo maintainers may waive this one.
+Rules with an admin bypass are suggestions. A solo maintainer may need the bypass, so the rule stays proposed.
 
 **Verified by:** `repo-setting`

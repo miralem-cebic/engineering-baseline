@@ -28,7 +28,6 @@ function ctx(files, eslintRules = null) {
     },
     /** @type {import('../src/types.js').Ecosystem[]} */
     ecosystems: [],
-    now: new Date('2026-10-25'),
   };
 }
 

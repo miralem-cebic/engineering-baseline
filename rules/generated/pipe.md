@@ -4,7 +4,7 @@
 
 ## PIPE-001 The build is a reusable workflow
 
-**Level:** should · **Applies to:** ecosystems: react · **Since:** 0.1.0
+**Level:** must · **Applies to:** ecosystems: react · **Since:** 0.1.0
 
 CI and release must build the same way; one reusable workflow guarantees it.
 
@@ -14,7 +14,7 @@ CI and release must build the same way; one reusable workflow guarantees it.
 
 ## PIPE-002 Releases are cut from version tags
 
-**Level:** should · **Applies to:** all projects · **Since:** 0.1.0
+**Level:** must · **Applies to:** all projects · **Since:** 0.1.0
 
 A tag is an immutable, reviewable release trigger; no manual uploads.
 
@@ -24,7 +24,7 @@ A tag is an immutable, reviewable release trigger; no manual uploads.
 
 ## PIPE-003 Release notes are generated from merged PRs
 
-**Level:** should · **Applies to:** all projects · **Since:** 0.1.0
+**Level:** must · **Applies to:** all projects · **Since:** 0.1.0
 
 With Conventional Commit titles the notes write themselves.
 
@@ -34,7 +34,7 @@ With Conventional Commit titles the notes write themselves.
 
 ## PIPE-004 Superseded CI runs are cancelled
 
-**Level:** should · **Applies to:** all projects · **Since:** 0.1.0
+**Level:** must · **Applies to:** all projects · **Since:** 0.1.0
 
 Saves minutes and keeps the latest result the only one that matters.
 
@@ -42,7 +42,7 @@ Saves minutes and keeps the latest result the only one that matters.
 
 ## PIPE-005 End-to-end tests run against the built artefact in the pipeline
 
-**Level:** should · **Applies to:** ecosystems: react · **Since:** 0.1.0
+**Level:** must · **Applies to:** ecosystems: react · **Since:** 0.1.0
 
 Bundling and runtime issues only show in the real build.
 

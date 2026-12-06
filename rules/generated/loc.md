@@ -38,7 +38,7 @@ file:// and bundling issues only show up in the built artefact.
 
 ## LOC-005 Deletes are soft
 
-**Level:** should · **Applies to:** ecosystems: react; topologies: local-only · **Since:** 0.1.0
+**Level:** must · **Applies to:** ecosystems: react; topologies: local-only · **Since:** 0.1.0
 
 Tombstones keep sync and undo possible; hard purge happens after a grace period.
 

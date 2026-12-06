@@ -21,7 +21,7 @@ node bin/baseline.js fleet fleet.local.json
 - **Never throw across a module boundary.** Return `Result` values. Parse unknown data with guards from `src/guards.js`, never with `as`.
 - **I/O only through ports** (`Fs`, `EslintPort`); logic is tested with `createMemoryFs`.
 - **Registry is the source of truth.** `rules/generated` is output; never edit it by hand. CI runs `docs:check`.
-- **Rule changes follow the lifecycle** in `docs/adr/0004-levels-and-waivers.md`: proposed, should, must. Promoting to `must` needs a fleet impact run in the PR.
+- **Rule changes follow the lifecycle** in `docs/adr/0011-measured-rules-are-must.md`: a rule is `proposed` until a fleet run measures it, then `must`; `should` is for manual rules only. Promoting needs a fleet impact run in the PR. There are no waivers.
 - **Non-TypeScript ecosystems stay `proposed`** until a real project has used them.
 
 ## Definition of done

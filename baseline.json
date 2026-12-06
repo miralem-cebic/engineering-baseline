@@ -4,6 +4,5 @@
     "typescript"
   ],
   "topology": "local-only",
-  "waivers": [],
   "repo": "miralem-cebic/engineering-baseline"
 }

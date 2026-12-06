@@ -32,7 +32,7 @@ A table without RLS is readable by every authenticated user.
 
 ## DB-004 RLS policies have automated tests
 
-**Level:** should · **Applies to:** ecosystems: supabase; topologies: hosted-db · **Since:** 0.1.0
+**Level:** must · **Applies to:** ecosystems: supabase; topologies: hosted-db · **Since:** 0.1.0
 
 Policies are code; pgTAP tests prove tenant A cannot read tenant B.
 
@@ -56,7 +56,7 @@ Audit that depends on client code is not audit.
 
 ## DB-007 Generated database types are committed
 
-**Level:** should · **Applies to:** ecosystems: supabase; topologies: hosted-db · **Since:** 0.1.0
+**Level:** must · **Applies to:** ecosystems: supabase; topologies: hosted-db · **Since:** 0.1.0
 
 The client types follow the schema, not memory.
 
@@ -74,7 +74,7 @@ A value spliced into SQL text is code the database runs: one quote in a name, a 
 
 ## DB-009 Connection strings in the repository carry no credentials
 
-**Level:** proposed · **Applies to:** ecosystems: postgres, supabase, sqlite, sqlcipher, mongodb · **Since:** 0.5.0
+**Level:** must · **Applies to:** ecosystems: postgres, supabase, sqlite, sqlcipher, mongodb · **Since:** 0.5.0
 
 A password in a committed connection string is readable by everyone with repository access and stays in the history after it is removed, so rotating it is the only fix. It also ties every environment to one account. Credentials belong in the environment or a secret store (OWASP Secrets Management Cheat Sheet); SQLCipher keys in a Microsoft.Data.Sqlite Password= keyword are covered too.
 
@@ -84,7 +84,7 @@ A password in a committed connection string is readable by everyone with reposit
 
 ## DB-010 The schema is created by code in the repository
 
-**Level:** proposed · **Applies to:** ecosystems: postgres, supabase, sqlite, sqlcipher · **Since:** 0.5.0
+**Level:** must · **Applies to:** ecosystems: postgres, supabase, sqlite, sqlcipher · **Since:** 0.5.0
 
 A table created by hand in a console exists in one database only: it cannot be reviewed, reproduced for a test or a new environment, or applied to the databases already on users' devices. When the schema lives next to the code, every change goes through review and the same history as the code that uses it.
 

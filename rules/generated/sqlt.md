@@ -20,7 +20,7 @@ In the default rollback-journal mode a writer blocks every reader, so a backgrou
 
 **Verified by:** `repo-contains`
 
-**How to fix:** Run PRAGMA journal_mode = WAL when the database is opened (templates/sqlite/SqliteDatabase.cs). Room: setJournalMode(JournalMode.WRITE_AHEAD_LOGGING); GRDB: DatabasePool. Databases on network shares and some WebAssembly file systems cannot use WAL; waive the rule there.
+**How to fix:** Run PRAGMA journal_mode = WAL when the database is opened (templates/sqlite/SqliteDatabase.cs). Room: setJournalMode(JournalMode.WRITE_AHEAD_LOGGING); GRDB: DatabasePool. Databases on network shares and some WebAssembly file systems cannot use WAL; report such a project, so the rule can account for it.
 
 ## SQLT-003 Connections wait for a lock instead of failing
 

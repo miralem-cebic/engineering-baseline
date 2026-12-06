@@ -3,7 +3,7 @@
     "id": "PIPE-001",
     "title": "The build is a reusable workflow",
     "rationale": "CI and release must build the same way; one reusable workflow guarantees it.",
-    "level": "should",
+    "level": "must",
     "since": "0.1.0",
     "ecosystems": [
       "react"
@@ -23,7 +23,7 @@
     "id": "PIPE-002",
     "title": "Releases are cut from version tags",
     "rationale": "A tag is an immutable, reviewable release trigger; no manual uploads.",
-    "level": "should",
+    "level": "must",
     "since": "0.1.0",
     "checks": [
       {
@@ -40,7 +40,7 @@
     "id": "PIPE-003",
     "title": "Release notes are generated from merged PRs",
     "rationale": "With Conventional Commit titles the notes write themselves.",
-    "level": "should",
+    "level": "must",
     "since": "0.1.0",
     "checks": [
       {
@@ -56,7 +56,7 @@
     "id": "PIPE-004",
     "title": "Superseded CI runs are cancelled",
     "rationale": "Saves minutes and keeps the latest result the only one that matters.",
-    "level": "should",
+    "level": "must",
     "since": "0.1.0",
     "checks": [
       {
@@ -74,7 +74,7 @@
     "id": "PIPE-005",
     "title": "End-to-end tests run against the built artefact in the pipeline",
     "rationale": "Bundling and runtime issues only show in the real build.",
-    "level": "should",
+    "level": "must",
     "since": "0.1.0",
     "ecosystems": [
       "react"

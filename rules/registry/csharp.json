@@ -3,7 +3,7 @@
     "id": "CSH-001",
     "title": "Nullable reference types are enabled",
     "rationale": "The compiler tracks null; this is C#'s answer to Option.",
-    "level": "proposed",
+    "level": "must",
     "since": "0.1.0",
     "ecosystems": [
       "csharp"
@@ -22,7 +22,7 @@
     "id": "CSH-002",
     "title": "Warnings are errors",
     "rationale": "TreatWarningsAsErrors keeps the build honest.",
-    "level": "proposed",
+    "level": "must",
     "since": "0.1.0",
     "ecosystems": [
       "csharp"
@@ -41,7 +41,7 @@
     "id": "CSH-003",
     "title": "The latest analyzers run at full strength",
     "rationale": "AnalysisLevel latest-all enables every built-in analyzer.",
-    "level": "proposed",
+    "level": "must",
     "since": "0.1.0",
     "ecosystems": [
       "csharp"
@@ -60,7 +60,7 @@
     "id": "CSH-004",
     "title": "Code style is enforced in the build",
     "rationale": "EnforceCodeStyleInBuild makes .editorconfig style rules fail builds.",
-    "level": "proposed",
+    "level": "must",
     "since": "0.1.0",
     "ecosystems": [
       "csharp"
@@ -79,7 +79,7 @@
     "id": "CSH-005",
     "title": "Package versions are managed centrally",
     "rationale": "Directory.Packages.props keeps one version per package across projects.",
-    "level": "proposed",
+    "level": "must",
     "since": "0.1.0",
     "ecosystems": [
       "csharp"
@@ -120,7 +120,7 @@
     "id": "CSH-007",
     "title": "Unsafe code is off",
     "rationale": "Without unsafe blocks the runtime guarantees memory safety, which is the closest C# gets to Rust. A Win32 call that cannot avoid pointers lives in one reviewed adapter project instead.",
-    "level": "proposed",
+    "level": "must",
     "since": "0.2.0",
     "ecosystems": [
       "csharp"
@@ -140,7 +140,7 @@
     "id": "CSH-008",
     "title": "Integer overflow throws",
     "rationale": "Unchecked arithmetic wraps silently, so a wrong counter, size or address looks valid. A thrown OverflowException is a visible bug.",
-    "level": "proposed",
+    "level": "must",
     "since": "0.2.0",
     "ecosystems": [
       "csharp"
@@ -160,7 +160,7 @@
     "id": "CSH-009",
     "title": "MSBuild and NuGet warnings are errors too",
     "rationale": "TreatWarningsAsErrors covers the compiler and analyzers only. MSBuild and NuGet warnings (vulnerable package, missing lock file) stay green without this switch.",
-    "level": "proposed",
+    "level": "must",
     "since": "0.2.0",
     "ecosystems": [
       "csharp"
@@ -180,7 +180,7 @@
     "id": "CSH-010",
     "title": "Banned APIs are enforced by an analyzer",
     "rationale": "A rule in a document is forgotten; a build error is not. BannedApiAnalyzers fails the build on a listed API and names the allowed alternative.",
-    "level": "proposed",
+    "level": "must",
     "since": "0.2.0",
     "ecosystems": [
       "csharp"
@@ -206,7 +206,7 @@
     "id": "CSH-011",
     "title": "Banned APIs cover wall-clock time and blocking waits",
     "rationale": "DateTime.Now makes time-dependent code untestable (inject TimeProvider). Task.Wait and Task.Result block the caller and deadlock a UI thread. These two classes cause most flaky tests and frozen windows.",
-    "level": "proposed",
+    "level": "must",
     "since": "0.2.0",
     "ecosystems": [
       "csharp"
@@ -240,7 +240,7 @@
     "id": "CSH-012",
     "title": "Package restore is reproducible",
     "rationale": "Lock files pin the whole dependency graph, transitive packages included, so a build next year restores what was reviewed today and a changed graph shows up in the diff.",
-    "level": "proposed",
+    "level": "must",
     "since": "0.2.0",
     "ecosystems": [
       "csharp"
@@ -260,7 +260,7 @@
     "id": "CSH-013",
     "title": "Known vulnerable packages fail the build",
     "rationale": "NuGetAudit reports advisories as warnings; with warnings as errors a vulnerable package stops the build. Mode all includes transitive packages, where most advisories hide.",
-    "level": "proposed",
+    "level": "must",
     "since": "0.2.0",
     "ecosystems": [
       "csharp"
@@ -287,7 +287,7 @@
     "id": "CSH-014",
     "title": "The .NET SDK version is pinned",
     "rationale": "Analyzer sets and compiler behaviour change between SDK versions. global.json makes every developer PC and the pipeline build with the same one.",
-    "level": "proposed",
+    "level": "must",
     "since": "0.2.0",
     "ecosystems": [
       "csharp"
@@ -310,7 +310,7 @@
     "id": "CSH-015",
     "title": "Tests run on Microsoft.Testing.Platform",
     "rationale": "It is the runner Microsoft ships for MSTest 4 and .NET 10: no VSTest host process, faster startup, and the same behaviour with dotnet test and Visual Studio.",
-    "level": "proposed",
+    "level": "must",
     "since": "0.2.0",
     "ecosystems": [
       "csharp"
@@ -331,7 +331,7 @@
     "id": "CSH-016",
     "title": "Warnings are never silenced with a blanket NoWarn",
     "rationale": "A NoWarn in the build props hides a diagnostic everywhere and without a reason. A suppression in .editorconfig or [SuppressMessage(Justification)] is local and explains itself.",
-    "level": "proposed",
+    "level": "must",
     "since": "0.2.0",
     "ecosystems": [
       "csharp"
@@ -352,7 +352,7 @@
     "id": "CSH-017",
     "title": "C# style rules are configured",
     "rationale": "EnforceCodeStyleInBuild (CSH-004) only enforces what .editorconfig asks for. Without a C# section there is nothing to enforce and the severities are the IDE defaults.",
-    "level": "proposed",
+    "level": "must",
     "since": "0.2.0",
     "ecosystems": [
       "csharp"
@@ -373,7 +373,7 @@
     "id": "CSH-018",
     "title": "Formatting is verified in the gate",
     "rationale": "dotnet format --verify-no-changes turns the style rules into a pass/fail gate that works the same locally and in CI, so no PR carries formatting noise.",
-    "level": "proposed",
+    "level": "must",
     "since": "0.2.0",
     "ecosystems": [
       "csharp"

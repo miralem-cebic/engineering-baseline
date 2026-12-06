@@ -3,7 +3,7 @@
     "id": "PG-001",
     "title": "TLS certificate verification is never turned off",
     "rationale": "Without verify-full a client encrypts but does not check whom it talks to, so anyone on the network path can pose as the database and read every query and password. libpq defaults to prefer, which even falls back to plaintext, and require does not verify the certificate; rejectUnauthorized: false and Trust Server Certificate=true switch the check off in node-postgres and Npgsql (PostgreSQL: SSL Support, table of protection modes).",
-    "level": "proposed",
+    "level": "must",
     "since": "0.5.0",
     "ecosystems": [
       "postgres",
@@ -64,7 +64,7 @@
     "id": "PG-002",
     "title": "Statements have a server-side time limit",
     "rationale": "statement_timeout is 0 (no limit) by default, so one slow query or lock wait holds a connection and its locks until the pool is empty and the whole service stalls. A client-side timeout only stops waiting; the server keeps running the query. A limit set on the server ends the work itself (PostgreSQL: Client Connection Defaults).",
-    "level": "proposed",
+    "level": "must",
     "since": "0.5.0",
     "ecosystems": [
       "postgres",
@@ -117,7 +117,7 @@
     "id": "PG-003",
     "title": "Idle transactions are ended by the server",
     "rationale": "A transaction left open by a crashed request or a forgotten await keeps its row locks and stops VACUUM from removing dead rows, so the tables bloat and other writers block. idle_in_transaction_session_timeout (and transaction_timeout from PostgreSQL 17) is 0 by default and ends such sessions.",
-    "level": "proposed",
+    "level": "must",
     "since": "0.5.0",
     "ecosystems": [
       "postgres",

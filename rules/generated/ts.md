@@ -22,7 +22,7 @@ array[i] and record[key] can be undefined; without this flag the compiler claims
 
 ## TS-003 Optional properties are exact
 
-**Level:** should · **Applies to:** ecosystems: typescript · **Since:** 0.1.0
+**Level:** must · **Applies to:** ecosystems: typescript · **Since:** 0.1.0
 
 Distinguishes "absent" from "undefined" and avoids bugs in merges and patches.
 
@@ -30,7 +30,7 @@ Distinguishes "absent" from "undefined" and avoids bugs in merges and patches.
 
 ## TS-004 Index-signature access uses brackets
 
-**Level:** should · **Applies to:** ecosystems: typescript · **Since:** 0.1.0
+**Level:** must · **Applies to:** ecosystems: typescript · **Since:** 0.1.0
 
 Makes dynamic keys visible in the code.
 
@@ -38,7 +38,7 @@ Makes dynamic keys visible in the code.
 
 ## TS-005 Every code path returns
 
-**Level:** should · **Applies to:** ecosystems: typescript · **Since:** 0.1.0
+**Level:** must · **Applies to:** ecosystems: typescript · **Since:** 0.1.0
 
 Implicit undefined returns are silent logic errors.
 
@@ -54,7 +54,7 @@ Accidental fallthrough is a classic source of wrong behaviour.
 
 ## TS-007 Unused code is an error
 
-**Level:** should · **Applies to:** ecosystems: typescript · **Since:** 0.1.0
+**Level:** must · **Applies to:** ecosystems: typescript · **Since:** 0.1.0
 
 Dead code hides intent and rots.
 
@@ -62,7 +62,7 @@ Dead code hides intent and rots.
 
 ## TS-008 Type-only imports are explicit
 
-**Level:** proposed · **Applies to:** ecosystems: typescript · **Since:** 0.1.0
+**Level:** must · **Applies to:** ecosystems: typescript · **Since:** 0.1.0
 
 verbatimModuleSyntax keeps emitted imports predictable and tree-shaking honest.
 
@@ -70,7 +70,7 @@ verbatimModuleSyntax keeps emitted imports predictable and tree-shaking honest.
 
 ## TS-009 Overrides are explicit
 
-**Level:** proposed · **Applies to:** ecosystems: typescript · **Since:** 0.1.0
+**Level:** must · **Applies to:** ecosystems: typescript · **Since:** 0.1.0
 
 noImplicitOverride stops silent breakage when a base class changes.
 
@@ -104,7 +104,7 @@ any switches the compiler off for everything it touches.
 
 ## TS-013 Non-null assertions are forbidden
 
-**Level:** should · **Applies to:** ecosystems: typescript · **Since:** 0.1.0
+**Level:** must · **Applies to:** ecosystems: typescript · **Since:** 0.1.0
 
 x! is a promise the compiler cannot verify; narrow or validate instead.
 
@@ -112,7 +112,7 @@ x! is a promise the compiler cannot verify; narrow or validate instead.
 
 ## TS-014 Promises cannot be left floating
 
-**Level:** should · **Applies to:** ecosystems: typescript · **Since:** 0.1.0
+**Level:** must · **Applies to:** ecosystems: typescript · **Since:** 0.1.0
 
 Unawaited promises swallow errors and race with the code after them.
 
@@ -120,7 +120,7 @@ Unawaited promises swallow errors and race with the code after them.
 
 ## TS-015 Switches over unions are exhaustive
 
-**Level:** should · **Applies to:** ecosystems: typescript · **Since:** 0.1.0
+**Level:** must · **Applies to:** ecosystems: typescript · **Since:** 0.1.0
 
 Adding a union member must break the build where it matters.
 
@@ -128,7 +128,7 @@ Adding a union member must break the build where it matters.
 
 ## TS-016 Type assertions are restricted
 
-**Level:** proposed · **Applies to:** ecosystems: typescript · **Since:** 0.1.0
+**Level:** must · **Applies to:** ecosystems: typescript · **Since:** 0.1.0
 
 as casts are unchecked claims; parse at the boundary instead.
 
@@ -136,7 +136,7 @@ as casts are unchecked claims; parse at the boundary instead.
 
 ## TS-020 The Node version is pinned
 
-**Level:** should · **Applies to:** ecosystems: typescript · **Since:** 0.1.0
+**Level:** must · **Applies to:** ecosystems: typescript · **Since:** 0.1.0
 
 Same runtime locally and in CI avoids works-on-my-machine failures.
 

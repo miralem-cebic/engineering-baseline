@@ -30,8 +30,8 @@ one console, and data lost on an upgrade.
 | `mongodb/collections.ts` | `$jsonSchema` validator, indexes, `timeoutMS` / `maxTimeMS`, `$eq` filters | MONGO-001..006 |
 | `mongodb/atlas.tf` | IP access list and a database user scoped to one database | MONGO-007, MONGO-008 |
 
-3. Run `baseline check`, then fix or waive. A pattern that hits a legitimate line is waived with a reason; tests and
-   fixtures (`test/`, `tests/`, `__tests__/`, `fixtures/`, `*.test.ts`, `*.Tests/`, `test_*.py`, `*Tests.cs` and so
+3. Run `baseline check`, then fix what fails. There are no waivers ([ADR 11](adr/0011-measured-rules-are-must.md)):
+   a pattern that hits a legitimate line is a bug in the rule and is fixed here. Tests and fixtures (`test/`, `tests/`, `__tests__/`, `fixtures/`, `*.test.ts`, `*.Tests/`, `test_*.py`, `*Tests.cs` and so
    on) are not searched by the "nowhere in the code" rules.
 
 `test/database-rules.test.js` requires that a project built from each template passes every database rule and that each
@@ -77,7 +77,7 @@ A Supabase project declares `supabase` and gets `DB-001..007`, `DB-008..011` and
 with it. Add `supabase` to `ecosystems`, for example `["typescript", "react", "postgres", "supabase"]`, in
 `baseline.json` and in the fleet file. Without it the project fails `DB-012` (`must`): its `supabase/` folder shows that
 it uses Supabase, and without the declaration it would lose `DB-001..007` without notice. A plain PostgreSQL project
-needs no change; it simply no longer gets the Supabase rules, and its waivers for them can be deleted.
+needs no change; it simply no longer gets the Supabase rules.
 
 Notes for the `PG` rules:
 
@@ -122,8 +122,9 @@ Zetetic. Call `SQLitePCL.raw.SetProvider(new SQLitePCL.SQLite3Provider_sqlcipher
 ## Not measurable with the current checks
 
 - Settings outside the repository: `sslmode` or `timeoutMS` inside a connection string that lives in a secret, Atlas
-  settings made in the UI, role grants made in a console. A rule then fails although the deployment is right; waive it
-  and say where the setting lives.
+  settings made in the UI, role grants made in a console. A rule then fails although the deployment is right. Move the
+  setting into the repository (a migration, the pool options, Terraform); where that is impossible, report it here, so
+  the rule can account for it.
 - Schemas written in code: `SQLT-004` reads `.sql` files only; `DB-010` proves the schema is in the repository, not
   that every change is a new migration (`DB-002` checks numbering for Supabase).
 - Whether a SECURITY DEFINER function qualifies every name, whether a `$jsonSchema` is strict enough, whether indexes

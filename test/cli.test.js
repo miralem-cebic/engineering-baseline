@@ -62,7 +62,6 @@ function harness({ project = {}, others = {}, existing = {}, rules = registry } 
       written[path] = text;
       return Promise.resolve();
     },
-    now: new Date('2026-10-25'),
     stdout: (/** @type {string} */ text) => out.push(text),
     stderr: (/** @type {string} */ text) => err.push(text),
   };
@@ -108,14 +107,11 @@ describe('check', () => {
     assert.match(err.join('\n'), /ecosystems/);
   });
 
-  it('warns about a waiver that matches no rule without changing the exit code', async () => {
-    const typo = JSON.stringify({ ...JSON.parse(config), waivers: [{ rule: 'GEN-0O1', reason: 'typo', expires: '2027-01-01' }] });
-    const text = harness({ project: { 'baseline.json': typo, 'README.md': '' } });
-    assert.equal(await main(['check'], text.deps), 0);
-    assert.match(text.out.join('\n'), /warning: waiver for GEN-0O1 matches no rule/);
-    const json = harness({ project: { 'baseline.json': typo, 'README.md': '' } });
-    assert.equal(await main(['check', '--json'], json.deps), 0);
-    assert.match(json.out.join(''), /"warnings":\["waiver for GEN-0O1 matches no rule; check the id"\]/);
+  it('exits 2 when baseline.json still waives a rule, and says why (ADR 0011)', async () => {
+    const waived = JSON.stringify({ ...JSON.parse(config), waivers: [{ rule: 'GEN-001', reason: 'later', expires: '2027-01-01' }] });
+    const { deps, err } = harness({ project: { 'baseline.json': waived, 'README.md': '' } });
+    assert.equal(await main(['check'], deps), 2);
+    assert.match(err.join('\n'), /waivers are not supported \(ADR 0011\)/);
   });
 
   it('exits 1 when a must rule cannot be evaluated, instead of passing silently', async () => {

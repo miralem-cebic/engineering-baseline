@@ -75,9 +75,8 @@ async function measure(profile, files) {
     fs: createMemoryFs(files),
     eslint: { printConfig: () => Promise.resolve({ ok: /** @type {const} */ (false), error: 'n/a' }) },
     ecosystems: profile.ecosystems,
-    now: new Date('2026-12-03'),
   };
-  return new Map((await runRules(rules, [], ctx)).map((result) => [result.rule.id, result.status]));
+  return new Map((await runRules(rules, ctx)).map((result) => [result.rule.id, result.status]));
 }
 
 /** @param {Profile} profile */
@@ -86,12 +85,9 @@ const selected = (profile) => selectRules(registry, profile).map((rule) => rule.
 describe('database rules (ADR 0009)', () => {
   const rules = registry.filter((rule) => isDatabaseRule(rule.id));
 
-  it('start as proposed and say how to fix them (ADR 0004)', () => {
+  it('say how to fix them; their levels follow ADR 0011', () => {
     assert.ok(rules.length >= 25);
-    for (const rule of rules) {
-      assert.equal(rule.level, 'proposed', rule.id);
-      assert.ok((rule.hint ?? '').length > 0, `${rule.id} has no hint`);
-    }
+    for (const rule of rules) assert.ok((rule.hint ?? '').length > 0, `${rule.id} has no hint`);
   });
 
   it('keep manual checks to the two that cannot be read from a repository', () => {
@@ -176,9 +172,9 @@ describe('supabase as its own ecosystem (ADR 0010)', () => {
   /** @param {readonly string[]} ids */
   const sorted = (ids) => ids.toSorted();
 
-  it('moves DB-001..007 to supabase at their levels, still on hosted-db', () => {
+  it('moves DB-001..007 to supabase, still on hosted-db; the automatic ones are must (ADR 0011)', () => {
     const old = registry.filter((rule) => SUPABASE.includes(rule.id));
-    assert.deepEqual(old.map((rule) => rule.level), ['must', 'must', 'must', 'should', 'should', 'should', 'should']);
+    assert.deepEqual(old.map((rule) => rule.level), ['must', 'must', 'must', 'must', 'should', 'should', 'must']);
     for (const rule of old) {
       assert.deepEqual(rule.ecosystems, ['supabase'], rule.id);
       assert.deepEqual(rule.topologies, ['hosted-db'], rule.id);
@@ -210,9 +206,8 @@ describe('supabase as its own ecosystem (ADR 0010)', () => {
       fs: createMemoryFs(files),
       eslint: { printConfig: () => Promise.resolve({ ok: /** @type {const} */ (false), error: 'n/a' }) },
       ecosystems: profile.ecosystems,
-      now: new Date('2026-12-04'),
     };
-    return runRules(rules, [], ctx);
+    return runRules(rules, ctx);
   }
   const migration = { 'supabase/migrations/20261201000000_notes.sql': 'create table notes (id uuid primary key);\n' };
 
@@ -332,9 +327,8 @@ describe('SQLCipher in .NET: Zetetic packages only (issue #30)', () => {
       fs: createMemoryFs({ 'src/App/License.cs': 'var a = 1;\nExecute(c, "PRAGMA cipher_license = \'OmNpZDoxMjM0NTpsaWNlbnNlLWNvZGU=\';");\n' }),
       eslint: { printConfig: () => Promise.resolve({ ok: /** @type {const} */ (false), error: 'n/a' }) },
       ecosystems: profile.ecosystems,
-      now: new Date('2026-12-04'),
     };
-    const [result] = await runRules([rule], [], ctx);
+    const [result] = await runRules([rule], ctx);
     const details = result?.details.join(' ') ?? '';
     assert.match(details, /src\/App\/License\.cs:2/);
     assert.doesNotMatch(details, /OmNp/);

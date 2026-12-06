@@ -48,7 +48,7 @@
     "id": "TS-003",
     "title": "Optional properties are exact",
     "rationale": "Distinguishes \"absent\" from \"undefined\" and avoids bugs in merges and patches.",
-    "level": "should",
+    "level": "must",
     "since": "0.1.0",
     "ecosystems": [
       "typescript"
@@ -70,7 +70,7 @@
     "id": "TS-004",
     "title": "Index-signature access uses brackets",
     "rationale": "Makes dynamic keys visible in the code.",
-    "level": "should",
+    "level": "must",
     "since": "0.1.0",
     "ecosystems": [
       "typescript"
@@ -92,7 +92,7 @@
     "id": "TS-005",
     "title": "Every code path returns",
     "rationale": "Implicit undefined returns are silent logic errors.",
-    "level": "should",
+    "level": "must",
     "since": "0.1.0",
     "ecosystems": [
       "typescript"
@@ -136,7 +136,7 @@
     "id": "TS-007",
     "title": "Unused code is an error",
     "rationale": "Dead code hides intent and rots.",
-    "level": "should",
+    "level": "must",
     "since": "0.1.0",
     "ecosystems": [
       "typescript"
@@ -168,7 +168,7 @@
     "id": "TS-008",
     "title": "Type-only imports are explicit",
     "rationale": "verbatimModuleSyntax keeps emitted imports predictable and tree-shaking honest.",
-    "level": "proposed",
+    "level": "must",
     "since": "0.1.0",
     "ecosystems": [
       "typescript"
@@ -190,7 +190,7 @@
     "id": "TS-009",
     "title": "Overrides are explicit",
     "rationale": "noImplicitOverride stops silent breakage when a base class changes.",
-    "level": "proposed",
+    "level": "must",
     "since": "0.1.0",
     "ecosystems": [
       "typescript"
@@ -267,7 +267,7 @@
     "id": "TS-013",
     "title": "Non-null assertions are forbidden",
     "rationale": "x! is a promise the compiler cannot verify; narrow or validate instead.",
-    "level": "should",
+    "level": "must",
     "since": "0.1.0",
     "ecosystems": [
       "typescript"
@@ -283,7 +283,7 @@
     "id": "TS-014",
     "title": "Promises cannot be left floating",
     "rationale": "Unawaited promises swallow errors and race with the code after them.",
-    "level": "should",
+    "level": "must",
     "since": "0.1.0",
     "ecosystems": [
       "typescript"
@@ -299,7 +299,7 @@
     "id": "TS-015",
     "title": "Switches over unions are exhaustive",
     "rationale": "Adding a union member must break the build where it matters.",
-    "level": "should",
+    "level": "must",
     "since": "0.1.0",
     "ecosystems": [
       "typescript"
@@ -315,7 +315,7 @@
     "id": "TS-016",
     "title": "Type assertions are restricted",
     "rationale": "as casts are unchecked claims; parse at the boundary instead.",
-    "level": "proposed",
+    "level": "must",
     "since": "0.1.0",
     "ecosystems": [
       "typescript"
@@ -331,7 +331,7 @@
     "id": "TS-020",
     "title": "The Node version is pinned",
     "rationale": "Same runtime locally and in CI avoids works-on-my-machine failures.",
-    "level": "should",
+    "level": "must",
     "since": "0.1.0",
     "ecosystems": [
       "typescript"

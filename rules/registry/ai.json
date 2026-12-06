@@ -18,7 +18,7 @@
     "id": "AI-002",
     "title": "CLAUDE.md stays short",
     "rationale": "Long instruction files are skimmed; invariants get lost. Link to details instead of inlining them.",
-    "level": "should",
+    "level": "must",
     "since": "0.1.0",
     "checks": [
       {
@@ -33,7 +33,7 @@
     "id": "AI-003",
     "title": "CLAUDE.md lists the commands to verify work",
     "rationale": "An agent that cannot run the gates cannot honestly claim to be done.",
-    "level": "should",
+    "level": "must",
     "since": "0.1.0",
     "checks": [
       {
@@ -50,7 +50,7 @@
     "id": "AI-004",
     "title": "CLAUDE.md states hard invariants",
     "rationale": "Rules that must never be broken belong in one place the agent reads first.",
-    "level": "should",
+    "level": "must",
     "since": "0.1.0",
     "checks": [
       {
@@ -67,7 +67,7 @@
     "id": "AI-005",
     "title": "CLAUDE.md requires test-first work",
     "rationale": "Red, green, refactor keeps agent-written code honest and small.",
-    "level": "should",
+    "level": "must",
     "since": "0.1.0",
     "checks": [
       {
@@ -84,7 +84,7 @@
     "id": "AI-006",
     "title": "CLAUDE.md defines when a task is done",
     "rationale": "Without a definition of done, agents stop at \"compiles\".",
-    "level": "should",
+    "level": "must",
     "since": "0.1.0",
     "checks": [
       {
@@ -101,7 +101,7 @@
     "id": "AI-007",
     "title": "Claude Code settings are committed",
     "rationale": "Shared permissions and hooks make agent behaviour reproducible for everyone.",
-    "level": "proposed",
+    "level": "must",
     "since": "0.1.0",
     "checks": [
       {
@@ -116,7 +116,7 @@
     "id": "AI-008",
     "title": "Repeated workflows are slash commands",
     "rationale": "A written /tdd or /verify command is cheaper and safer than re-explaining the workflow.",
-    "level": "proposed",
+    "level": "must",
     "since": "0.1.0",
     "checks": [
       {

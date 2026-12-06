@@ -102,7 +102,7 @@ export interface Rule {
  * `skip`: the rule does not apply here (no repo named, no source file). `error`: it applies but could not be
  * evaluated (ESLint not resolvable, GitHub settings unreadable); it blocks like `fail` (ADR 0008).
  */
-export type Status = 'pass' | 'fail' | 'error' | 'skip' | 'manual' | 'waived';
+export type Status = 'pass' | 'fail' | 'error' | 'skip' | 'manual';
 
 export interface CheckResult {
   readonly status: 'pass' | 'fail' | 'error' | 'skip' | 'manual';
@@ -144,13 +144,6 @@ export interface Context {
   readonly ecosystems: readonly Ecosystem[];
   /** Absent when the project names no repo; repo-setting checks then skip. */
   readonly github?: GithubPort;
-  readonly now: Date;
-}
-
-export interface Waiver {
-  readonly rule: string;
-  readonly reason: string;
-  readonly expires: string;
 }
 
 export interface ProjectConfig {
@@ -161,5 +154,4 @@ export interface ProjectConfig {
   readonly surface?: Surface;
   /** `owner/name` on GitHub; enables the repo-setting checks. */
   readonly repo?: string;
-  readonly waivers: readonly Waiver[];
 }
