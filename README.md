@@ -137,8 +137,8 @@ cp fleet.local.json.example fleet.local.json   # or write your own, see below
 node bin/baseline.js fleet fleet.local.json
 ```
 
-`fleet.local.json` lists `{ name, path, ecosystems, topology, surface? }` per project. Result for teamtodo, kontor and
-cracms: [docs/conformance.md](docs/conformance.md).
+`fleet.local.json` lists `{ name, path, ecosystems, topology, surface? }` per project. Result for teamtodo, kontor,
+cracms, itsmesm and jira-ado-sync: [docs/conformance.md](docs/conformance.md).
 
 ## Rules
 
