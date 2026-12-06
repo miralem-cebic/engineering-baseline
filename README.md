@@ -23,7 +23,7 @@ A **profile** is ecosystems × topology × surface:
 
 | Ecosystems | Topology | Surface |
 |---|---|---|
-| `typescript`, `react`, `supabase` (proven) · `swift`, `kotlin`, `csharp`, `python`, `delphi` (proposed) · databases `postgres`, `sqlite`, `sqlcipher`, `mongodb` (proposed; [ADR 9](docs/adr/0009-database-ecosystems.md), [ADR 10](docs/adr/0010-supabase-ecosystem.md), [docs/databases.md](docs/databases.md)) | `local-only` (file://, no server) · `hosted-no-db` (static host, e.g. Netlify) · `hosted-db` (host + database, e.g. Supabase) | `web` (default: serves pages or assets to browsers) · `api` (HTTP API only, no browser content; [ADR 7](docs/adr/0007-api-surface.md)) |
+| `typescript`, `react`, `supabase`, `csharp`, `postgres` (measured, `must`) · `swift`, `kotlin`, `python`, `delphi` (proposed) · databases `sqlite`, `sqlcipher`, `mongodb` (proposed; [ADR 9](docs/adr/0009-database-ecosystems.md), [ADR 10](docs/adr/0010-supabase-ecosystem.md), [docs/databases.md](docs/databases.md)) | `local-only` (file://, no server) · `hosted-no-db` (static host, e.g. Netlify) · `hosted-db` (host + database, e.g. Supabase) | `web` (default: serves pages or assets to browsers) · `api` (HTTP API only, no browser content; [ADR 7](docs/adr/0007-api-surface.md)) |
 
 Levels: `must` fails the run, `proposed` is only reported; `should` (fails with `--strict`) is left for manual rules.
 Every rule the checker measures reliably is `must`, and there are no waivers: a project that cannot comply yet stays on
@@ -155,9 +155,10 @@ Test-first, no runtime dependencies, JavaScript with JSDoc under strict `tsc`. S
 
 ## Status
 
-0.5.0. The TypeScript, React, local-only, hosted and Supabase/RLS rules are measured against real projects.
-The Swift, Kotlin and Python rules are informed proposals and have not been validated on a real project. The C# rules
-were derived from INI-Korrektur (a .NET 10 WPF tool) and pass there; they stay `proposed` until a second project uses them.
-The database rules beyond the Supabase ones (generic PostgreSQL, SQLite, SQLCipher, MongoDB/Atlas) are `proposed`; only
-the PostgreSQL ones have been run against real projects so far (cracms on Supabase, itsmesm on plain PostgreSQL).
+0.6.0. Every rule that the fleet run measured on a real project is `must` ([ADR 11](docs/adr/0011-measured-rules-are-must.md)):
+TypeScript, React, local-only, hosted, Supabase/RLS, C# (itsmesm, jira-ado-sync) and the PostgreSQL rules except
+`PG-004`. Still `proposed`: the Swift and Kotlin rules (no project yet), the Python and Delphi rules (used by real
+projects, not yet in a fleet run), SQLite, SQLCipher and MongoDB/Atlas, `REPO-*` (needs a token that can read
+repository settings) and `PG-004` and `DB-008` (false positives). The last measurement is
+[docs/conformance.md](docs/conformance.md).
 Licence: MIT.
