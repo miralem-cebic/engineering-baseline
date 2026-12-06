@@ -6,6 +6,8 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-06
+
 Upgrading means fixing every `must` rule that fails: there are no waivers any more. Each project's list is in `docs/conformance.md`; until it is fixed, keep the previous pinned version.
 
 ### Changed
