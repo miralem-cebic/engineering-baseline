@@ -4,7 +4,7 @@
 
 ## GEN-001 Conventional Commits are enforced in CI
 
-**Level:** should · **Applies to:** all projects · **Since:** 0.1.0
+**Level:** must · **Applies to:** all projects · **Since:** 0.1.0
 
 A machine-readable history drives changelogs and release notes and makes review faster.
 
@@ -44,7 +44,7 @@ Reporters need a private channel; template text is a sign nobody looked.
 
 ## GEN-005 LICENSE is present
 
-**Level:** should · **Applies to:** all projects · **Since:** 0.1.0
+**Level:** must · **Applies to:** all projects · **Since:** 0.1.0
 
 Public code without a licence is not reusable; private code documents its terms.
 
@@ -52,7 +52,7 @@ Public code without a licence is not reusable; private code documents its terms.
 
 ## GEN-006 CHANGELOG keeps an Unreleased section
 
-**Level:** should · **Applies to:** all projects · **Since:** 0.1.0
+**Level:** must · **Applies to:** all projects · **Since:** 0.1.0
 
 User-visible changes are written when they happen, not reconstructed at release time.
 
@@ -62,7 +62,7 @@ User-visible changes are written when they happen, not reconstructed at release 
 
 ## GEN-007 .editorconfig fixes whitespace and line endings
 
-**Level:** should · **Applies to:** all projects · **Since:** 0.1.0
+**Level:** must · **Applies to:** all projects · **Since:** 0.1.0
 
 Editors agree on indentation and newlines, so diffs show only real changes.
 
@@ -70,7 +70,7 @@ Editors agree on indentation and newlines, so diffs show only real changes.
 
 ## GEN-008 CODEOWNERS names reviewers
 
-**Level:** should · **Applies to:** all projects · **Since:** 0.1.0
+**Level:** must · **Applies to:** all projects · **Since:** 0.1.0
 
 Every change has an accountable reviewer, also when an agent wrote it.
 
@@ -78,7 +78,7 @@ Every change has an accountable reviewer, also when an agent wrote it.
 
 ## GEN-009 Pull request template asks for the checklist
 
-**Level:** should · **Applies to:** all projects · **Since:** 0.1.0
+**Level:** must · **Applies to:** all projects · **Since:** 0.1.0
 
 The checklist makes the definition of done visible at the moment it matters.
 
@@ -86,7 +86,7 @@ The checklist makes the definition of done visible at the moment it matters.
 
 ## GEN-010 Architecture decisions are recorded
 
-**Level:** should · **Applies to:** all projects · **Since:** 0.1.0
+**Level:** must · **Applies to:** all projects · **Since:** 0.1.0
 
 Decisions without a recorded reason are re-litigated or silently reversed.
 
@@ -106,7 +106,7 @@ Secrets in history cannot be un-leaked.
 
 ## GEN-012 Third-party dependencies are justified
 
-**Level:** proposed · **Applies to:** all projects · **Since:** 0.1.0
+**Level:** must · **Applies to:** all projects · **Since:** 0.1.0
 
 Every dependency is attack surface and upgrade work; a register states why it is worth it and what the native alternative was.
 

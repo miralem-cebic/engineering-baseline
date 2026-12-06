@@ -12,7 +12,7 @@ One thrown render error must not blank the application or lose user data.
 
 ## REL-002 Routes and heavy views are lazy-loaded
 
-**Level:** should · **Applies to:** ecosystems: react; topologies: hosted-no-db, hosted-db · **Since:** 0.1.0
+**Level:** must · **Applies to:** ecosystems: react; topologies: hosted-no-db, hosted-db · **Since:** 0.1.0
 
 Start-up cost is paid once per user; code they never open should not be in it.
 
@@ -30,7 +30,7 @@ Hook-order bugs are crashes that only appear on some renders.
 
 ## REL-004 React is on the current major
 
-**Level:** should · **Applies to:** ecosystems: react · **Since:** 0.1.0
+**Level:** must · **Applies to:** ecosystems: react · **Since:** 0.1.0
 
 Old majors lose security fixes and ecosystem support.
 

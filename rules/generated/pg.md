@@ -4,7 +4,7 @@
 
 ## PG-001 TLS certificate verification is never turned off
 
-**Level:** proposed · **Applies to:** ecosystems: postgres, supabase · **Since:** 0.5.0
+**Level:** must · **Applies to:** ecosystems: postgres, supabase · **Since:** 0.5.0
 
 Without verify-full a client encrypts but does not check whom it talks to, so anyone on the network path can pose as the database and read every query and password. libpq defaults to prefer, which even falls back to plaintext, and require does not verify the certificate; rejectUnauthorized: false and Trust Server Certificate=true switch the check off in node-postgres and Npgsql (PostgreSQL: SSL Support, table of protection modes).
 
@@ -14,7 +14,7 @@ Without verify-full a client encrypts but does not check whom it talks to, so an
 
 ## PG-002 Statements have a server-side time limit
 
-**Level:** proposed · **Applies to:** ecosystems: postgres, supabase · **Since:** 0.5.0
+**Level:** must · **Applies to:** ecosystems: postgres, supabase · **Since:** 0.5.0
 
 statement_timeout is 0 (no limit) by default, so one slow query or lock wait holds a connection and its locks until the pool is empty and the whole service stalls. A client-side timeout only stops waiting; the server keeps running the query. A limit set on the server ends the work itself (PostgreSQL: Client Connection Defaults).
 
@@ -24,7 +24,7 @@ statement_timeout is 0 (no limit) by default, so one slow query or lock wait hol
 
 ## PG-003 Idle transactions are ended by the server
 
-**Level:** proposed · **Applies to:** ecosystems: postgres, supabase · **Since:** 0.5.0
+**Level:** must · **Applies to:** ecosystems: postgres, supabase · **Since:** 0.5.0
 
 A transaction left open by a crashed request or a forgotten await keeps its row locks and stops VACUUM from removing dead rows, so the tables bloat and other writers block. idle_in_transaction_session_timeout (and transaction_timeout from PostgreSQL 17) is 0 by default and ends such sessions.
 

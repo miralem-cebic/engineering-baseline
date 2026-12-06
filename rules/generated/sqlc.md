@@ -30,7 +30,7 @@ SQLCipher wipes only its own crypto buffers by default; decrypted pages and quer
 
 **Verified by:** `repo-contains`
 
-**How to fix:** Run PRAGMA cipher_memory_security = ON right after keying the connection (templates/sqlcipher/EncryptedSqliteDatabase.cs). Measure the cost; if it is too high for a hot path, waive the rule with the numbers.
+**How to fix:** Run PRAGMA cipher_memory_security = ON right after keying the connection (templates/sqlcipher/EncryptedSqliteDatabase.cs). Measure the cost; if it is too high for a hot path, report the numbers, so the rule can account for it.
 
 ## SQLC-004 Cipher settings are not weakened
 

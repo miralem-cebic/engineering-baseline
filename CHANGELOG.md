@@ -6,9 +6,13 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+Upgrading means fixing every `must` rule that fails: there are no waivers any more. Each project's list is in `docs/conformance.md`; until it is fixed, keep the previous pinned version.
+
 ### Changed
 
-- `docs/conformance.md` is measured with 0.5.0 on five projects (teamtodo, kontor, cracms, itsmesm, jira-ado-sync) instead of 0.1.0 on three. It lists the waived `must` failures, whose waivers all expire on 2026-12-31, and two false positives of `proposed` rules: `PG-004` reads superseded statements of a migration history, `DB-008` cannot tell constant SQL fragments from input. `fleet.local.json.example` declares `supabase` for cracms and lists itsmesm.
+- **Breaking:** every rule that the checker measures automatically and that a fleet run has measured on a real project is `must` ([ADR 11](docs/adr/0011-measured-rules-are-must.md)). 72 rules moved up, 37 from `should` and 35 from `proposed`; 101 of 174 rules are `must` now. Below `must` stay, each for a stated reason: manual rules (20), `REPO-*` (the workflow token cannot read repository settings), the Swift, Kotlin, SQLite, SQLCipher and MongoDB rules (no project uses them yet), the Python and Delphi rules (not in this fleet run) and `PG-004` and `DB-008` (false positives, see below). No automatic rule is `should` any more; `should` and `--strict` keep working.
+- **Breaking:** waivers are removed (ADR 11). A `baseline.json` or fleet entry with a non-empty `waivers` list is a configuration error (exit 2); an empty list is still accepted. The `waived` status (🟡), expiry dates and the waiver warnings of 0.5.0 are gone, and so is the `warnings` list in `--json` output. A project that cannot meet a rule yet stays on its pinned version; a rule that is wrong for a project is fixed here.
+- `docs/conformance.md` is measured on five projects (teamtodo, kontor, cracms, itsmesm, jira-ado-sync) instead of three, and lists what each needs for this version. It names two false positives that keep their rules `proposed`: `PG-004` reads superseded statements of a migration history, `DB-008` cannot tell constant SQL fragments from input. `fleet.local.json.example` declares `supabase` for cracms and lists itsmesm.
 
 ### Fixed
 

@@ -1,6 +1,5 @@
 {
   "baseline": "0.1.0",
   "ecosystems": ["typescript", "react"],
-  "topology": "local-only",
-  "waivers": []
+  "topology": "local-only"
 }

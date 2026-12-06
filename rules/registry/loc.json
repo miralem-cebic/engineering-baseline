@@ -102,7 +102,7 @@
     "id": "LOC-005",
     "title": "Deletes are soft",
     "rationale": "Tombstones keep sync and undo possible; hard purge happens after a grace period.",
-    "level": "should",
+    "level": "must",
     "since": "0.1.0",
     "ecosystems": [
       "react"

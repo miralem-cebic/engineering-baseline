@@ -12,7 +12,7 @@ Agents start every session without memory; the file is how a project teaches its
 
 ## AI-002 CLAUDE.md stays short
 
-**Level:** should · **Applies to:** all projects · **Since:** 0.1.0
+**Level:** must · **Applies to:** all projects · **Since:** 0.1.0
 
 Long instruction files are skimmed; invariants get lost. Link to details instead of inlining them.
 
@@ -22,7 +22,7 @@ Long instruction files are skimmed; invariants get lost. Link to details instead
 
 ## AI-003 CLAUDE.md lists the commands to verify work
 
-**Level:** should · **Applies to:** all projects · **Since:** 0.1.0
+**Level:** must · **Applies to:** all projects · **Since:** 0.1.0
 
 An agent that cannot run the gates cannot honestly claim to be done.
 
@@ -30,7 +30,7 @@ An agent that cannot run the gates cannot honestly claim to be done.
 
 ## AI-004 CLAUDE.md states hard invariants
 
-**Level:** should · **Applies to:** all projects · **Since:** 0.1.0
+**Level:** must · **Applies to:** all projects · **Since:** 0.1.0
 
 Rules that must never be broken belong in one place the agent reads first.
 
@@ -38,7 +38,7 @@ Rules that must never be broken belong in one place the agent reads first.
 
 ## AI-005 CLAUDE.md requires test-first work
 
-**Level:** should · **Applies to:** all projects · **Since:** 0.1.0
+**Level:** must · **Applies to:** all projects · **Since:** 0.1.0
 
 Red, green, refactor keeps agent-written code honest and small.
 
@@ -46,7 +46,7 @@ Red, green, refactor keeps agent-written code honest and small.
 
 ## AI-006 CLAUDE.md defines when a task is done
 
-**Level:** should · **Applies to:** all projects · **Since:** 0.1.0
+**Level:** must · **Applies to:** all projects · **Since:** 0.1.0
 
 Without a definition of done, agents stop at "compiles".
 
@@ -54,7 +54,7 @@ Without a definition of done, agents stop at "compiles".
 
 ## AI-007 Claude Code settings are committed
 
-**Level:** proposed · **Applies to:** all projects · **Since:** 0.1.0
+**Level:** must · **Applies to:** all projects · **Since:** 0.1.0
 
 Shared permissions and hooks make agent behaviour reproducible for everyone.
 
@@ -62,7 +62,7 @@ Shared permissions and hooks make agent behaviour reproducible for everyone.
 
 ## AI-008 Repeated workflows are slash commands
 
-**Level:** proposed · **Applies to:** all projects · **Since:** 0.1.0
+**Level:** must · **Applies to:** all projects · **Since:** 0.1.0
 
 A written /tdd or /verify command is cheaper and safer than re-explaining the workflow.
 

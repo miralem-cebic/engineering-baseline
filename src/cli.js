@@ -5,7 +5,7 @@ import { renderRuleDocs } from './docs.js';
 import { parseFleet, runFleet } from './fleet.js';
 import { loadRegistry, selectRules } from './registry.js';
 import { formatMatrix, formatSummary, formatText } from './report.js';
-import { exitCode, runRules, waiverWarnings } from './runner.js';
+import { exitCode, runRules } from './runner.js';
 
 const USAGE = `Usage: baseline <command> [options]
 
@@ -25,7 +25,6 @@ const REGISTRY_DIR = 'rules/registry';
  * @property {(repo: string) => import('./types.js').GithubPort} createGithub
  * @property {(path: string) => Promise<string | null>} readFile
  * @property {(path: string, text: string) => Promise<void>} writeFile
- * @property {Date} now
  * @property {(text: string) => void} stdout
  * @property {(text: string) => void} stderr
  */
@@ -41,7 +40,6 @@ function contextFor(deps, root, config) {
     fs: deps.createFs(root),
     eslint: deps.createEslint(root),
     ecosystems: config.ecosystems,
-    now: deps.now,
     ...(config.repo === undefined ? {} : { github: deps.createGithub(config.repo) }),
   };
 }
@@ -127,23 +125,20 @@ export async function main(argv, deps) {
   const config = parseConfig(configText);
   if (!config.ok) return fail(`baseline.json: ${config.error}`);
 
-  const selected = selectRules(registry.value, config.value);
-  const results = await runRules(selected, config.value.waivers, {
+  const results = await runRules(selectRules(registry.value, config.value), {
     ...contextFor(deps, values.root, config.value),
     fs,
   });
-  const warnings = waiverWarnings(config.value.waivers, selected, registry.value);
 
   if (values.json) {
     deps.stdout(
       JSON.stringify({
         results: results.map(({ rule, status, details }) => ({ id: rule.id, level: rule.level, status, details })),
-        warnings,
         summary: formatSummary(results),
       }),
     );
   } else {
-    deps.stdout(formatText(results, warnings));
+    deps.stdout(formatText(results));
   }
   return exitCode(results, values.strict);
 }

@@ -31,7 +31,7 @@
     "id": "HOS-002",
     "title": "HSTS is enabled",
     "rationale": "Forces HTTPS and prevents downgrade attacks.",
-    "level": "should",
+    "level": "must",
     "since": "0.1.0",
     "topologies": [
       "hosted-no-db",
@@ -58,7 +58,7 @@
     "id": "HOS-003",
     "title": "Framing and MIME sniffing are blocked",
     "rationale": "Stops clickjacking and content-type confusion.",
-    "level": "should",
+    "level": "must",
     "since": "0.1.0",
     "topologies": [
       "hosted-no-db",
@@ -111,7 +111,7 @@
     "id": "HOS-005",
     "title": "Required environment is documented",
     "rationale": "A .env.example lists every variable without values.",
-    "level": "should",
+    "level": "must",
     "since": "0.1.0",
     "topologies": [
       "hosted-no-db",
@@ -130,7 +130,7 @@
     "id": "HOS-006",
     "title": "Hashed assets are cached immutably",
     "rationale": "Fast repeat visits cost nothing and need no revalidation.",
-    "level": "should",
+    "level": "must",
     "since": "0.1.0",
     "topologies": [
       "hosted-no-db",
@@ -196,7 +196,7 @@
     "id": "HOS-009",
     "title": "API responses carry a deny-all Content-Security-Policy",
     "rationale": "An API cannot promise it never returns HTML: a framework error page or a reflected value with the wrong Content-Type is rendered by the browser. default-src 'none' gives such a response nothing to load or run; frame-ancestors 'none' stops it being framed, and it does not fall back to default-src.",
-    "level": "proposed",
+    "level": "must",
     "since": "0.2.0",
     "topologies": [
       "hosted-no-db",
@@ -249,7 +249,7 @@
     "id": "HOS-010",
     "title": "API responses forbid MIME sniffing",
     "rationale": "Without nosniff a browser may read a JSON or text response as HTML or script and run what an attacker put into it.",
-    "level": "proposed",
+    "level": "must",
     "since": "0.2.0",
     "topologies": [
       "hosted-no-db",
@@ -284,7 +284,7 @@
     "id": "HOS-011",
     "title": "API responses are not stored by caches",
     "rationale": "API responses carry per-request and often personal data, and a browser or shared cache must not hand them to the next reader. Immutable caching (HOS-006) is for hashed static assets, which an API does not serve.",
-    "level": "proposed",
+    "level": "must",
     "since": "0.2.0",
     "topologies": [
       "hosted-no-db",
@@ -320,7 +320,7 @@
     "id": "HOS-012",
     "title": "API responses enable HSTS",
     "rationale": "A platform's HTTPS-only redirect protects the server, but every request a client starts over plain HTTP has already travelled in clear with its credentials. HSTS makes browsers refuse plain HTTP to the API for its max-age.",
-    "level": "proposed",
+    "level": "must",
     "since": "0.2.0",
     "topologies": [
       "hosted-no-db",

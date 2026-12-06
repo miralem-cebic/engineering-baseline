@@ -61,15 +61,14 @@ describe('runFleet', () => {
 
   it('evaluates each project with its own profile', async () => {
     const projects = [
-      { name: 'a', path: 'a', config: { baseline: '0.1.0', ecosystems: [/** @type {const} */ ('typescript')], topology: /** @type {const} */ ('local-only'), waivers: [] } },
-      { name: 'b', path: 'b', config: { baseline: '0.1.0', ecosystems: [/** @type {const} */ ('python')], topology: /** @type {const} */ ('hosted-db'), waivers: [] } },
+      { name: 'a', path: 'a', config: { baseline: '0.1.0', ecosystems: [/** @type {const} */ ('typescript')], topology: /** @type {const} */ ('local-only') } },
+      { name: 'b', path: 'b', config: { baseline: '0.1.0', ecosystems: [/** @type {const} */ ('python')], topology: /** @type {const} */ ('hosted-db') } },
     ];
     const fileSystems = { a: createMemoryFs({ 'README.md': '' }), b: createMemoryFs({}) };
     const results = await runFleet(rules, projects, (project) => ({
       fs: project.name === 'a' ? fileSystems.a : fileSystems.b,
       eslint: { printConfig: () => Promise.resolve({ ok: /** @type {const} */ (false), error: 'n/a' }) },
       ecosystems: project.config.ecosystems,
-      now: new Date('2026-10-25'),
     }));
     assert.deepEqual(results.map((r) => r.name), ['a', 'b']);
     assert.deepEqual(results[0]?.results.map((r) => [r.rule.id, r.status]), [['GEN-001', 'pass']]);

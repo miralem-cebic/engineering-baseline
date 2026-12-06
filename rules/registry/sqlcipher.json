@@ -144,7 +144,7 @@
         "flags": "i"
       }
     ],
-    "hint": "Run PRAGMA cipher_memory_security = ON right after keying the connection (templates/sqlcipher/EncryptedSqliteDatabase.cs). Measure the cost; if it is too high for a hot path, waive the rule with the numbers."
+    "hint": "Run PRAGMA cipher_memory_security = ON right after keying the connection (templates/sqlcipher/EncryptedSqliteDatabase.cs). Measure the cost; if it is too high for a hot path, report the numbers, so the rule can account for it."
   },
   {
     "id": "SQLC-004",

@@ -148,7 +148,7 @@
   {
     "id": "REPO-009",
     "title": "Administrators follow the branch rules",
-    "rationale": "Rules with an admin bypass are suggestions. Solo maintainers may waive this one.",
+    "rationale": "Rules with an admin bypass are suggestions. A solo maintainer may need the bypass, so the rule stays proposed.",
     "level": "proposed",
     "since": "0.1.0",
     "checks": [

@@ -4,7 +4,7 @@
 
 ## CSH-001 Nullable reference types are enabled
 
-**Level:** proposed · **Applies to:** ecosystems: csharp · **Since:** 0.1.0
+**Level:** must · **Applies to:** ecosystems: csharp · **Since:** 0.1.0
 
 The compiler tracks null; this is C#'s answer to Option.
 
@@ -12,7 +12,7 @@ The compiler tracks null; this is C#'s answer to Option.
 
 ## CSH-002 Warnings are errors
 
-**Level:** proposed · **Applies to:** ecosystems: csharp · **Since:** 0.1.0
+**Level:** must · **Applies to:** ecosystems: csharp · **Since:** 0.1.0
 
 TreatWarningsAsErrors keeps the build honest.
 
@@ -20,7 +20,7 @@ TreatWarningsAsErrors keeps the build honest.
 
 ## CSH-003 The latest analyzers run at full strength
 
-**Level:** proposed · **Applies to:** ecosystems: csharp · **Since:** 0.1.0
+**Level:** must · **Applies to:** ecosystems: csharp · **Since:** 0.1.0
 
 AnalysisLevel latest-all enables every built-in analyzer.
 
@@ -28,7 +28,7 @@ AnalysisLevel latest-all enables every built-in analyzer.
 
 ## CSH-004 Code style is enforced in the build
 
-**Level:** proposed · **Applies to:** ecosystems: csharp · **Since:** 0.1.0
+**Level:** must · **Applies to:** ecosystems: csharp · **Since:** 0.1.0
 
 EnforceCodeStyleInBuild makes .editorconfig style rules fail builds.
 
@@ -36,7 +36,7 @@ EnforceCodeStyleInBuild makes .editorconfig style rules fail builds.
 
 ## CSH-005 Package versions are managed centrally
 
-**Level:** proposed · **Applies to:** ecosystems: csharp · **Since:** 0.1.0
+**Level:** must · **Applies to:** ecosystems: csharp · **Since:** 0.1.0
 
 Directory.Packages.props keeps one version per package across projects.
 
@@ -54,7 +54,7 @@ The BCL and Microsoft.Extensions cover most needs with long-term support.
 
 ## CSH-007 Unsafe code is off
 
-**Level:** proposed · **Applies to:** ecosystems: csharp · **Since:** 0.2.0
+**Level:** must · **Applies to:** ecosystems: csharp · **Since:** 0.2.0
 
 Without unsafe blocks the runtime guarantees memory safety, which is the closest C# gets to Rust. A Win32 call that cannot avoid pointers lives in one reviewed adapter project instead.
 
@@ -64,7 +64,7 @@ Without unsafe blocks the runtime guarantees memory safety, which is the closest
 
 ## CSH-008 Integer overflow throws
 
-**Level:** proposed · **Applies to:** ecosystems: csharp · **Since:** 0.2.0
+**Level:** must · **Applies to:** ecosystems: csharp · **Since:** 0.2.0
 
 Unchecked arithmetic wraps silently, so a wrong counter, size or address looks valid. A thrown OverflowException is a visible bug.
 
@@ -74,7 +74,7 @@ Unchecked arithmetic wraps silently, so a wrong counter, size or address looks v
 
 ## CSH-009 MSBuild and NuGet warnings are errors too
 
-**Level:** proposed · **Applies to:** ecosystems: csharp · **Since:** 0.2.0
+**Level:** must · **Applies to:** ecosystems: csharp · **Since:** 0.2.0
 
 TreatWarningsAsErrors covers the compiler and analyzers only. MSBuild and NuGet warnings (vulnerable package, missing lock file) stay green without this switch.
 
@@ -84,7 +84,7 @@ TreatWarningsAsErrors covers the compiler and analyzers only. MSBuild and NuGet 
 
 ## CSH-010 Banned APIs are enforced by an analyzer
 
-**Level:** proposed · **Applies to:** ecosystems: csharp · **Since:** 0.2.0
+**Level:** must · **Applies to:** ecosystems: csharp · **Since:** 0.2.0
 
 A rule in a document is forgotten; a build error is not. BannedApiAnalyzers fails the build on a listed API and names the allowed alternative.
 
@@ -94,7 +94,7 @@ A rule in a document is forgotten; a build error is not. BannedApiAnalyzers fail
 
 ## CSH-011 Banned APIs cover wall-clock time and blocking waits
 
-**Level:** proposed · **Applies to:** ecosystems: csharp · **Since:** 0.2.0
+**Level:** must · **Applies to:** ecosystems: csharp · **Since:** 0.2.0
 
 DateTime.Now makes time-dependent code untestable (inject TimeProvider). Task.Wait and Task.Result block the caller and deadlock a UI thread. These two classes cause most flaky tests and frozen windows.
 
@@ -104,7 +104,7 @@ DateTime.Now makes time-dependent code untestable (inject TimeProvider). Task.Wa
 
 ## CSH-012 Package restore is reproducible
 
-**Level:** proposed · **Applies to:** ecosystems: csharp · **Since:** 0.2.0
+**Level:** must · **Applies to:** ecosystems: csharp · **Since:** 0.2.0
 
 Lock files pin the whole dependency graph, transitive packages included, so a build next year restores what was reviewed today and a changed graph shows up in the diff.
 
@@ -114,7 +114,7 @@ Lock files pin the whole dependency graph, transitive packages included, so a bu
 
 ## CSH-013 Known vulnerable packages fail the build
 
-**Level:** proposed · **Applies to:** ecosystems: csharp · **Since:** 0.2.0
+**Level:** must · **Applies to:** ecosystems: csharp · **Since:** 0.2.0
 
 NuGetAudit reports advisories as warnings; with warnings as errors a vulnerable package stops the build. Mode all includes transitive packages, where most advisories hide.
 
@@ -124,7 +124,7 @@ NuGetAudit reports advisories as warnings; with warnings as errors a vulnerable 
 
 ## CSH-014 The .NET SDK version is pinned
 
-**Level:** proposed · **Applies to:** ecosystems: csharp · **Since:** 0.2.0
+**Level:** must · **Applies to:** ecosystems: csharp · **Since:** 0.2.0
 
 Analyzer sets and compiler behaviour change between SDK versions. global.json makes every developer PC and the pipeline build with the same one.
 
@@ -134,7 +134,7 @@ Analyzer sets and compiler behaviour change between SDK versions. global.json ma
 
 ## CSH-015 Tests run on Microsoft.Testing.Platform
 
-**Level:** proposed · **Applies to:** ecosystems: csharp · **Since:** 0.2.0
+**Level:** must · **Applies to:** ecosystems: csharp · **Since:** 0.2.0
 
 It is the runner Microsoft ships for MSTest 4 and .NET 10: no VSTest host process, faster startup, and the same behaviour with dotnet test and Visual Studio.
 
@@ -144,7 +144,7 @@ It is the runner Microsoft ships for MSTest 4 and .NET 10: no VSTest host proces
 
 ## CSH-016 Warnings are never silenced with a blanket NoWarn
 
-**Level:** proposed · **Applies to:** ecosystems: csharp · **Since:** 0.2.0
+**Level:** must · **Applies to:** ecosystems: csharp · **Since:** 0.2.0
 
 A NoWarn in the build props hides a diagnostic everywhere and without a reason. A suppression in .editorconfig or [SuppressMessage(Justification)] is local and explains itself.
 
@@ -154,7 +154,7 @@ A NoWarn in the build props hides a diagnostic everywhere and without a reason. 
 
 ## CSH-017 C# style rules are configured
 
-**Level:** proposed · **Applies to:** ecosystems: csharp · **Since:** 0.2.0
+**Level:** must · **Applies to:** ecosystems: csharp · **Since:** 0.2.0
 
 EnforceCodeStyleInBuild (CSH-004) only enforces what .editorconfig asks for. Without a C# section there is nothing to enforce and the severities are the IDE defaults.
 
@@ -164,7 +164,7 @@ EnforceCodeStyleInBuild (CSH-004) only enforces what .editorconfig asks for. Wit
 
 ## CSH-018 Formatting is verified in the gate
 
-**Level:** proposed · **Applies to:** ecosystems: csharp · **Since:** 0.2.0
+**Level:** must · **Applies to:** ecosystems: csharp · **Since:** 0.2.0
 
 dotnet format --verify-no-changes turns the style rules into a pass/fail gate that works the same locally and in CI, so no PR carries formatting noise.
 

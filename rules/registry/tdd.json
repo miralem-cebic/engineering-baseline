@@ -21,7 +21,7 @@
     "id": "TDD-002",
     "title": "Pure logic has property-based tests",
     "rationale": "Example tests miss the inputs nobody thought of; properties find them (merge, parsing, migrations).",
-    "level": "proposed",
+    "level": "must",
     "since": "0.1.0",
     "ecosystems": [
       "typescript"
@@ -39,7 +39,7 @@
     "id": "TDD-003",
     "title": "The real build is tested end to end",
     "rationale": "Unit tests do not catch what the bundler or the browser does to your code.",
-    "level": "should",
+    "level": "must",
     "since": "0.1.0",
     "ecosystems": [
       "react"

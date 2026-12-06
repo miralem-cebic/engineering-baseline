@@ -2,7 +2,7 @@ import { validateConfig } from './config.js';
 import { isRecord, isNonEmptyString } from './guards.js';
 import { parseJsonc } from './jsonc.js';
 import { selectRules } from './registry.js';
-import { runRules, waiverWarnings } from './runner.js';
+import { runRules } from './runner.js';
 
 /**
  * @typedef {object} FleetProject
@@ -44,15 +44,10 @@ export function parseFleet(text) {
  * @param {(project: FleetProject) => import('./types.js').Context} makeContext
  */
 export async function runFleet(rules, projects, makeContext) {
-  /** @type {{ name: string; results: import('./types.js').RuleResult[]; warnings: string[] }[]} */
+  /** @type {{ name: string; results: import('./types.js').RuleResult[] }[]} */
   const out = [];
   for (const project of projects) {
-    const selected = selectRules(rules, project.config);
-    out.push({
-      name: project.name,
-      results: await runRules(selected, project.config.waivers, makeContext(project)),
-      warnings: waiverWarnings(project.config.waivers, selected, rules),
-    });
+    out.push({ name: project.name, results: await runRules(selectRules(rules, project.config), makeContext(project)) });
   }
   return out;
 }

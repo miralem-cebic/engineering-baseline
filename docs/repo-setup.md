@@ -34,7 +34,7 @@ Root: `README.md`, `LICENSE`, `SECURITY.md`, `CHANGELOG.md`, `CLAUDE.md`, `.edit
 | Secret scanning and push protection | on | REPO-006 |
 | Dependabot alerts and security updates | on | REPO-007 |
 | Default workflow token | read-only | REPO-008 |
-| Rules apply to administrators | on (a solo maintainer may waive) | REPO-009 |
+| Rules apply to administrators | on (a solo maintainer may need the bypass; `REPO-009` stays `proposed`) | REPO-009 |
 
 Apply them with `templates/scripts/apply-repo-settings.sh owner/name "verify,pr-title"` (GitHub CLI, admin rights).
 

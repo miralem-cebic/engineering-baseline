@@ -16,7 +16,7 @@ baseline check          measures one project against the rules for its profile
 baseline fleet          measures many projects, prints a rules × projects matrix
 baseline docs           generates rules/generated/ (CI fails when it is stale)
         ▲
-baseline.json           in each project: ecosystems, topology, surface, waivers
+baseline.json           in each project: ecosystems, topology, surface
 ```
 
 A **profile** is ecosystems × topology × surface:
@@ -25,8 +25,9 @@ A **profile** is ecosystems × topology × surface:
 |---|---|---|
 | `typescript`, `react`, `supabase` (proven) · `swift`, `kotlin`, `csharp`, `python`, `delphi` (proposed) · databases `postgres`, `sqlite`, `sqlcipher`, `mongodb` (proposed; [ADR 9](docs/adr/0009-database-ecosystems.md), [ADR 10](docs/adr/0010-supabase-ecosystem.md), [docs/databases.md](docs/databases.md)) | `local-only` (file://, no server) · `hosted-no-db` (static host, e.g. Netlify) · `hosted-db` (host + database, e.g. Supabase) | `web` (default: serves pages or assets to browsers) · `api` (HTTP API only, no browser content; [ADR 7](docs/adr/0007-api-surface.md)) |
 
-Levels: `must` fails the run, `should` fails with `--strict`, `proposed` is only reported. A project that cannot
-comply yet records a **waiver** with a reason and an expiry date.
+Levels: `must` fails the run, `proposed` is only reported; `should` (fails with `--strict`) is left for manual rules.
+Every rule the checker measures reliably is `must`, and there are no waivers: a project that cannot comply yet stays on
+its pinned baseline version until it can ([ADR 11](docs/adr/0011-measured-rules-are-must.md)).
 
 ## Adopt it in a project
 
@@ -43,8 +44,7 @@ ESLint rules are judged against the project's own resolved config, so without `n
   "baseline": "0.1.0",
   "ecosystems": ["typescript", "react"],
   "topology": "local-only",
-  "repo": "miralem-cebic/teamtodo",
-  "waivers": []
+  "repo": "miralem-cebic/teamtodo"
 }
 ```
 
@@ -71,20 +71,17 @@ For teamtodo this reports 45 pass, 15 fail: one `must` (TS-010, lint without `--
 (test-first and definition of done in `CLAUDE.md`, ADR folder, E2E in the pipeline, floating promises,
 `engines.node`) and eight `proposed`.
 
-**4. Triage.** Fix or waive, most severe first, one small PR per theme:
+**4. Triage.** Fix, most severe first, one small PR per theme:
 
 | Level | What to do |
 |---|---|
-| `must` | Fix now, or add a waiver with a reason and an expiry date |
-| `should` | Plan it; make `--strict` green over time |
+| `must` | Fix it; the conformance job stays red until every `must` rule passes |
+| `should` | Manual rules: review them in the PR that adopts the baseline |
 | `proposed` | Read the rationale in [rules/generated](rules/generated/README.md); adopt what fits |
 
-```json
-"waivers": [{ "rule": "TS-010", "reason": "exhaustive-deps warnings are being cleaned up", "expires": "2026-12-31" }]
-```
-
-A waiver hides the failure until the date, then the rule fails again and says the waiver expired. A waiver whose id
-matches no rule of the project's profile (a typo such as `CSH-0O1`) is reported as a warning.
+There are no waivers. Until a new project passes, keep the conformance job out of the required checks; a project that
+is already on the baseline keeps its pinned version until it passes the next one. A rule that is wrong for a project
+(a false positive) is fixed here, not in the project.
 
 **5. Copy what the templates provide.**
 
@@ -118,8 +115,9 @@ scripts/apply-repo-settings.sh miralem-cebic/teamtodo "verify,pr-title"
 GITHUB_TOKEN=... npx github:miralem-cebic/engineering-baseline check
 ```
 
-**8. Stay current.** A rule that is promoted to `must` turns the conformance job red in every project until it
-is fixed or waived; the PR that promotes it shows the impact (`baseline fleet`).
+**8. Stay current.** Dependabot proposes each release as a pull request that updates the `uses:` line. Merge it when
+the conformance job is green; until then fix what it reports. The PR that promotes a rule here shows the impact on
+every project (`baseline fleet`).
 
 The `uses:` line from step 6 decides which rules apply: the checker runs from the same commit as the workflow, so
 updating that line (Dependabot can) moves workflow and rules together. Change `"baseline"` in `baseline.json` in the

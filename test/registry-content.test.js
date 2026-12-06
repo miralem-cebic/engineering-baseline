@@ -31,11 +31,39 @@ describe('shipped registry', () => {
       assert.ok(rules.some((rule) => rule.surfaces?.includes(surface)), `no rule for ${surface}`);
     }
   });
+});
 
-  it('keeps non-TypeScript ecosystems at proposed until a project proves them', () => {
-    const unproven = rules.filter((rule) => rule.ecosystems?.some((e) => ['swift', 'kotlin', 'csharp', 'python', 'sqlite', 'sqlcipher', 'mongodb'].includes(e)));
-    assert.ok(unproven.length > 0);
-    assert.ok(unproven.every((rule) => rule.level === 'proposed'));
+describe('levels (ADR 0011)', () => {
+  /** @param {import('../src/types.js').Rule} rule */
+  const isManual = (rule) => rule.checks.every((check) => check.type === 'manual');
+  // No project uses these yet (swift, kotlin, the embedded databases), or none was in the fleet run (python, delphi).
+  const UNMEASURED = ['swift', 'kotlin', 'sqlite', 'sqlcipher', 'mongodb', 'python', 'delphi'];
+  const FALSE_POSITIVES = ['DB-008', 'PG-004'];
+
+  it('makes every measured automatic rule must', () => {
+    const below = rules.filter((rule) => rule.level !== 'must' && !isManual(rule));
+    const unexplained = below.filter(
+      (rule) =>
+        !rule.id.startsWith('REPO-') &&
+        !FALSE_POSITIVES.includes(rule.id) &&
+        !(rule.ecosystems ?? []).some((ecosystem) => UNMEASURED.includes(ecosystem)),
+    );
+    assert.deepEqual(unexplained.map((rule) => rule.id), []);
+  });
+
+  it('keeps should for manual rules only', () => {
+    assert.deepEqual(rules.filter((rule) => rule.level === 'should' && !isManual(rule)).map((rule) => rule.id), []);
+  });
+
+  it('keeps unmeasured ecosystems, REPO-* and known false positives at proposed', () => {
+    const held = rules.filter(
+      (rule) =>
+        rule.id.startsWith('REPO-') ||
+        FALSE_POSITIVES.includes(rule.id) ||
+        (rule.ecosystems?.length !== undefined && rule.ecosystems.every((ecosystem) => UNMEASURED.includes(ecosystem))),
+    );
+    assert.ok(held.length > 0);
+    assert.deepEqual(held.filter((rule) => rule.level !== 'proposed' && !isManual(rule)).map((rule) => rule.id), []);
   });
 
   it('gives every must rule a way to fix it or a self-explanatory check', () => {
@@ -54,9 +82,8 @@ describe('GEN-014 lock files', () => {
       fs: createMemoryFs(files),
       eslint: { printConfig: () => Promise.resolve({ ok: /** @type {const} */ (false), error: 'n/a' }) },
       ecosystems: [],
-      now: new Date('2026-10-28'),
     };
-    return (await runRules([rule], [], ctx))[0]?.status;
+    return (await runRules([rule], ctx))[0]?.status;
   }
 
   it('accepts a NuGet lock file in a nested project', async () => {
@@ -78,9 +105,8 @@ describe('SEC-004 actions are pinned to a commit', () => {
       fs: createMemoryFs({ '.github/workflows/ci.yml': workflow }),
       eslint: { printConfig: () => Promise.resolve({ ok: /** @type {const} */ (false), error: 'n/a' }) },
       ecosystems: [],
-      now: new Date('2026-12-03'),
     };
-    return (await runRules([rule], [], ctx))[0]?.status;
+    return (await runRules([rule], ctx))[0]?.status;
   }
   const sha = '3d3c42e5aac5ba805825da76410c181273ba90b1';
 
@@ -136,8 +162,8 @@ describe('HOS rules by surface (ADR 0007)', () => {
     assert.deepEqual(hos({ ecosystems: ['csharp'], topology: 'hosted-db', surface: 'api' }), ['HOS-005', 'HOS-008', ...API_RULES]);
   });
 
-  it('starts the API rules as proposed (ADR 0004)', () => {
-    for (const id of API_RULES) assert.equal(rules.find((r) => r.id === id)?.level, 'proposed', id);
+  it('makes the API rules must once measured on an API project (ADR 0011)', () => {
+    for (const id of API_RULES) assert.equal(rules.find((r) => r.id === id)?.level, 'must', id);
   });
 
   /**
@@ -152,9 +178,8 @@ describe('HOS rules by surface (ADR 0007)', () => {
       fs: createMemoryFs(files),
       eslint: { printConfig: () => Promise.resolve({ ok: /** @type {const} */ (false), error: 'n/a' }) },
       ecosystems: [],
-      now: new Date('2026-11-12'),
     };
-    return new Map((await runRules(selected, [], ctx)).map((r) => [r.rule.id, r.status]));
+    return new Map((await runRules(selected, ctx)).map((r) => [r.rule.id, r.status]));
   }
   /** @param {Map<string, string>} status @param {string} expected */
   const all = (status, expected) => {

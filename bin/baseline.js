@@ -27,7 +27,6 @@ process.exitCode = await main(process.argv.slice(2), {
     await mkdir(dirname(path), { recursive: true });
     await writeFile(path, text, 'utf8');
   },
-  now: new Date(),
   stdout: (text) => process.stdout.write(`${text}\n`),
   stderr: (text) => process.stderr.write(`${text}\n`),
 });

@@ -12,7 +12,7 @@ The fastest feedback loop is the one every contributor and CI can run with one c
 
 ## TDD-002 Pure logic has property-based tests
 
-**Level:** proposed · **Applies to:** ecosystems: typescript · **Since:** 0.1.0
+**Level:** must · **Applies to:** ecosystems: typescript · **Since:** 0.1.0
 
 Example tests miss the inputs nobody thought of; properties find them (merge, parsing, migrations).
 
@@ -20,7 +20,7 @@ Example tests miss the inputs nobody thought of; properties find them (merge, pa
 
 ## TDD-003 The real build is tested end to end
 
-**Level:** should · **Applies to:** ecosystems: react · **Since:** 0.1.0
+**Level:** must · **Applies to:** ecosystems: react · **Since:** 0.1.0
 
 Unit tests do not catch what the bundler or the browser does to your code.
 

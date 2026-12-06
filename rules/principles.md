@@ -58,8 +58,8 @@ budget for bundle size and start-up time and fail the build when it is exceeded.
 ## 8. Rules are data, and they evolve
 
 A rule has a level (`proposed`, `should`, `must`), a scope (ecosystems, topologies) and checks. A new rule
-starts as `proposed`; it is measured on every project before it becomes `must`. A project that cannot comply
-yet records a waiver with a reason and an expiry date. See `docs/adr/`.
+starts as `proposed`; it is measured on every project before it becomes `must`. There are no waivers: a project
+that cannot comply yet stays on its pinned baseline version until it can. See `docs/adr/`.
 
 ## 9. Agents follow the same rules
 

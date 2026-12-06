@@ -74,7 +74,7 @@
     "id": "DB-004",
     "title": "RLS policies have automated tests",
     "rationale": "Policies are code; pgTAP tests prove tenant A cannot read tenant B.",
-    "level": "should",
+    "level": "must",
     "since": "0.1.0",
     "ecosystems": [
       "supabase"
@@ -132,7 +132,7 @@
     "id": "DB-007",
     "title": "Generated database types are committed",
     "rationale": "The client types follow the schema, not memory.",
-    "level": "should",
+    "level": "must",
     "since": "0.1.0",
     "ecosystems": [
       "supabase"
@@ -355,7 +355,7 @@
     "id": "DB-009",
     "title": "Connection strings in the repository carry no credentials",
     "rationale": "A password in a committed connection string is readable by everyone with repository access and stays in the history after it is removed, so rotating it is the only fix. It also ties every environment to one account. Credentials belong in the environment or a secret store (OWASP Secrets Management Cheat Sheet); SQLCipher keys in a Microsoft.Data.Sqlite Password= keyword are covered too.",
-    "level": "proposed",
+    "level": "must",
     "since": "0.5.0",
     "ecosystems": [
       "postgres",
@@ -512,7 +512,7 @@
     "id": "DB-010",
     "title": "The schema is created by code in the repository",
     "rationale": "A table created by hand in a console exists in one database only: it cannot be reviewed, reproduced for a test or a new environment, or applied to the databases already on users' devices. When the schema lives next to the code, every change goes through review and the same history as the code that uses it.",
-    "level": "proposed",
+    "level": "must",
     "since": "0.5.0",
     "ecosystems": [
       "postgres",

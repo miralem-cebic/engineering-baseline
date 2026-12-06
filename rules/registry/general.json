@@ -3,7 +3,7 @@
     "id": "GEN-001",
     "title": "Conventional Commits are enforced in CI",
     "rationale": "A machine-readable history drives changelogs and release notes and makes review faster.",
-    "level": "should",
+    "level": "must",
     "since": "0.1.0",
     "checks": [
       {
@@ -85,7 +85,7 @@
     "id": "GEN-005",
     "title": "LICENSE is present",
     "rationale": "Public code without a licence is not reusable; private code documents its terms.",
-    "level": "should",
+    "level": "must",
     "since": "0.1.0",
     "checks": [
       {
@@ -102,7 +102,7 @@
     "id": "GEN-006",
     "title": "CHANGELOG keeps an Unreleased section",
     "rationale": "User-visible changes are written when they happen, not reconstructed at release time.",
-    "level": "should",
+    "level": "must",
     "since": "0.1.0",
     "checks": [
       {
@@ -120,7 +120,7 @@
     "id": "GEN-007",
     "title": ".editorconfig fixes whitespace and line endings",
     "rationale": "Editors agree on indentation and newlines, so diffs show only real changes.",
-    "level": "should",
+    "level": "must",
     "since": "0.1.0",
     "checks": [
       {
@@ -135,7 +135,7 @@
     "id": "GEN-008",
     "title": "CODEOWNERS names reviewers",
     "rationale": "Every change has an accountable reviewer, also when an agent wrote it.",
-    "level": "should",
+    "level": "must",
     "since": "0.1.0",
     "checks": [
       {
@@ -152,7 +152,7 @@
     "id": "GEN-009",
     "title": "Pull request template asks for the checklist",
     "rationale": "The checklist makes the definition of done visible at the moment it matters.",
-    "level": "should",
+    "level": "must",
     "since": "0.1.0",
     "checks": [
       {
@@ -168,7 +168,7 @@
     "id": "GEN-010",
     "title": "Architecture decisions are recorded",
     "rationale": "Decisions without a recorded reason are re-litigated or silently reversed.",
-    "level": "should",
+    "level": "must",
     "since": "0.1.0",
     "checks": [
       {
@@ -204,7 +204,7 @@
     "id": "GEN-012",
     "title": "Third-party dependencies are justified",
     "rationale": "Every dependency is attack surface and upgrade work; a register states why it is worth it and what the native alternative was.",
-    "level": "proposed",
+    "level": "must",
     "since": "0.1.0",
     "checks": [
       {

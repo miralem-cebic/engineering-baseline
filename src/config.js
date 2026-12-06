@@ -7,24 +7,8 @@ export const SURFACES = /** @type {const} */ (['web', 'api']);
 /** The surface of a project that declares none: it serves browser content (ADR 0007). */
 export const DEFAULT_SURFACE = 'web';
 
-const DATE = /^\d{4}-\d{2}-\d{2}$/;
 // Strict on purpose: the value ends up in an API URL path.
 const REPO = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
-
-/**
- * @param {unknown} value
- * @returns {import('./types.js').Result<import('./types.js').Waiver>}
- */
-function parseWaiver(value) {
-  if (!isRecord(value)) return { ok: false, error: 'waiver must be an object' };
-  const { rule, reason, expires } = value;
-  if (!isNonEmptyString(rule)) return { ok: false, error: 'waiver.rule is required' };
-  if (!isNonEmptyString(reason)) return { ok: false, error: `waiver ${rule}: a reason is required` };
-  if (typeof expires !== 'string' || !DATE.test(expires) || Number.isNaN(Date.parse(expires))) {
-    return { ok: false, error: `waiver ${rule}: expires must be a date YYYY-MM-DD` };
-  }
-  return { ok: true, value: { rule, reason, expires } };
-}
 
 /**
  * Parses and validates baseline.json of a project. Never throws.
@@ -71,15 +55,14 @@ export function validateConfig(raw) {
     return { ok: false, error: `unknown surface ${JSON.stringify(surface)}; known: ${SURFACES.join(', ')}` };
   }
 
-  /** @type {import('./types.js').Waiver[]} */
-  const knownWaivers = [];
-  if (waivers !== undefined) {
-    if (!Array.isArray(waivers)) return { ok: false, error: 'waivers must be a list' };
-    for (const item of waivers) {
-      const waiver = parseWaiver(item);
-      if (!waiver.ok) return waiver;
-      knownWaivers.push(waiver.value);
-    }
+  // An empty list is what older configs carry; it waives nothing and needs no edit.
+  if (waivers !== undefined && !(Array.isArray(waivers) && waivers.length === 0)) {
+    return {
+      ok: false,
+      error:
+        'waivers are not supported (ADR 0011): every rule that applies has to pass. Fix the rule, or stay on the ' +
+        'previous baseline version until it passes',
+    };
   }
 
   if (repo !== undefined && (typeof repo !== 'string' || !REPO.test(repo))) {
@@ -93,23 +76,8 @@ export function validateConfig(raw) {
       ecosystems: knownEcosystems,
       topology: knownTopology,
       ...(knownSurface === undefined ? {} : { surface: knownSurface }),
-      waivers: knownWaivers,
       ...(repo === undefined ? {} : { repo }),
     },
   };
 }
 
-/**
- * A waiver is valid through the end of its expiry day (UTC).
- * @param {readonly import('./types.js').Waiver[]} waivers
- * @param {string} ruleId
- * @param {Date} now
- * @returns {import('./types.js').Waiver | undefined}
- */
-export function activeWaiver(waivers, ruleId, now) {
-  return waivers.find((waiver) => {
-    if (waiver.rule !== ruleId) return false;
-    const endOfDay = Date.parse(`${waiver.expires}T23:59:59.999Z`);
-    return now.getTime() <= endOfDay;
-  });
-}
