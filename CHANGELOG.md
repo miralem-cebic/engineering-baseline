@@ -10,6 +10,10 @@ All notable changes are listed here. The format follows
 
 - `docs/conformance.md` is measured with 0.5.0 on five projects (teamtodo, kontor, cracms, itsmesm, jira-ado-sync) instead of 0.1.0 on three. It lists the waived `must` failures, whose waivers all expire on 2026-12-31, and two false positives of `proposed` rules: `PG-004` reads superseded statements of a migration history, `DB-008` cannot tell constant SQL fragments from input. `fleet.local.json.example` declares `supabase` for cracms and lists itsmesm.
 
+### Fixed
+
+- `eslint-rule` uses only an ESLint installed in the `node_modules` of the project or a parent folder (a monorepo root). Before, an ESLint that Node found through `NODE_PATH` or a global folder counted as the project's own, so a project without installed dependencies could be judged by a foreign ESLint instead of getting `error` (ADR 8).
+
 ## [0.5.0] - 2026-12-05
 
 Versions 0.3.0 and 0.4.0 were not released; rules added in this release say `since 0.5.0`. Supabase projects have one migration step: add `supabase` to `ecosystems` (see Changed and `docs/databases.md`).
