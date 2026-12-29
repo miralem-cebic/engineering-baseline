@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { createMemoryFs, createNodeFs } from '../src/fs.js';
 
 /** @param {import('../src/types.js').Fs} fs */
@@ -93,7 +93,7 @@ describe('node fs confinement (property)', () => {
   it('never reads, lists or walks anything outside the root, whatever the path', async () => {
     const fs = createNodeFs(join(outer, 'root'));
     await fc.assert(
-      fc.asyncProperty(path, async (candidate) => {
+      fc.property(path, async (candidate) => {
         assert.notEqual(await fs.readText(candidate), 'SECRET', candidate);
         assert.ok(!((await fs.list(candidate)) ?? []).includes('secret.txt'), candidate);
         assert.ok(!(await fs.walk(candidate, ['.txt'])).some((file) => file.endsWith('secret.txt') || file.endsWith('leak.txt')), candidate);
