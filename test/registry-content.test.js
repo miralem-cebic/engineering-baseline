@@ -36,8 +36,9 @@ describe('shipped registry', () => {
 describe('levels (ADR 0011)', () => {
   /** @param {import('../src/types.js').Rule} rule */
   const isManual = (rule) => rule.checks.every((check) => check.type === 'manual');
-  // No project uses these yet (swift, kotlin, the embedded databases), or none was in the fleet run (python, delphi).
-  const UNMEASURED = ['swift', 'kotlin', 'sqlite', 'sqlcipher', 'mongodb', 'python', 'delphi'];
+  // No project uses these yet (swift, kotlin, the embedded databases), or none was in the fleet run (python, delphi, cpp,
+  // esphome).
+  const UNMEASURED = ['swift', 'kotlin', 'sqlite', 'sqlcipher', 'mongodb', 'python', 'delphi', 'cpp', 'esphome'];
   const FALSE_POSITIVES = ['DB-008', 'PG-004'];
 
   it('makes every measured automatic rule must', () => {

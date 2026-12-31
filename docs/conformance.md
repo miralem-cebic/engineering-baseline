@@ -10,7 +10,7 @@ C# and the Delphi project, was not available for this run.
 review · ⏭ skipped (does not apply here) · – rule does not apply to the profile.
 
 Rules whose checks are `manual` show 👁 everywhere; they are listed so they are not forgotten. Rules that apply to none
-of the five profiles (Swift, Kotlin, Python, Delphi, SQLite, SQLCipher, MongoDB) are not in the matrix.
+of the five profiles (Swift, Kotlin, Python, Delphi, C++, ESPHome, SQLite, SQLCipher, MongoDB) are not in the matrix.
 
 ## What adopting 0.6.0 needs
 
