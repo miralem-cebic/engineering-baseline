@@ -237,6 +237,15 @@
     "rationale": "Reproducible installs are the base of supply-chain control.",
     "level": "must",
     "since": "0.1.0",
+    "ecosystems": [
+      "typescript",
+      "react",
+      "supabase",
+      "swift",
+      "kotlin",
+      "csharp",
+      "python"
+    ],
     "checks": [
       {
         "type": "file-named",

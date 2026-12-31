@@ -12,8 +12,17 @@ All notable changes are listed here. The format follows
 - `cpp` ecosystem (proposed), rules `CPP-001..004`: warnings fail the build, tests run under sanitizers, no unbounded C string functions, a committed `.clang-format`.
 - `templates/esphome/` and `templates/cpp/`, tested against the new rules, and `docs/esphome.md`.
 
+### Changed
+
+- `GEN-014` applies only to projects with an ecosystem that has a lock file (`typescript`, `react`, `supabase`, `swift`, `kotlin`, `csharp`, `python`). A pure ESPHome, C++ or Delphi project could never pass it. Nothing changes for the projects of the fleet.
+
 ### Fixed
 
+- `ESPH-001`, `ESPH-002`, `ESPH-004` and `ESPH-006` also read lists that are not indented and settings written inline, and an empty password no longer counts as one. `ESPH-001` and `ESPH-002` no longer take `project: name:` in a package fragment for a device name.
+- `ESPH-003` rejects a quoted `"!secret name"`, which is plain text and not a secret, requires `secrets.yaml` in `.gitignore`, and no longer reports every `key:`, such as that of a matrix keypad.
+- `ESPH-005` accepts an image pinned by digest and `esphome/build-action` with a version, and finds untagged Docker Hub images, unpinned `pip install esphome` and the action without a version. `ESPH-007` accepts a command over several lines and a compose service.
+- `CPP-001` accepts `-DCMAKE_COMPILE_WARNING_AS_ERROR=ON` and CMake presets. `CPP-003` leaves out `managed_components/` and `.pio/`.
+- `templates/esphome/` ships a `.gitignore` and `secrets.example.yaml`, and `docs/esphome.md` shows how CI compiles without the real secrets.
 - Updated property tests for `fast-check` 5's ESM exports.
 
 ## [0.6.0] - 2026-12-06

@@ -28,9 +28,9 @@ An open update port lets anyone on the network replace the firmware, and with it
 
 A device file is shared, copied into forum posts and committed. A key in it is public from then on and has to be changed on every device that uses it.
 
-**Verified by:** `repo-not-contains`
+**Verified by:** `repo-not-contains`, `repo-contains`
 
-**How to fix:** Write !secret <name> and keep secrets.yaml out of git.
+**How to fix:** Write !secret <name>, without quotes around it, and list secrets.yaml in .gitignore. See templates/esphome.
 
 ## ESPH-004 The fallback hotspot has a password
 
@@ -50,7 +50,7 @@ ESPHome releases every month and changes drivers and generated code. With a floa
 
 **Verified by:** `repo-contains`, `repo-not-contains`
 
-**How to fix:** Pin the image (ghcr.io/esphome/esphome:<version>, better with its digest) or the package (esphome==<version>). See templates/esphome.
+**How to fix:** Pin the image (ghcr.io/esphome/esphome:<version>, better with its digest), the package (esphome==<version>) or the version input of esphome/build-action. See templates/esphome.
 
 ## ESPH-006 External components and packages are pinned to a commit
 

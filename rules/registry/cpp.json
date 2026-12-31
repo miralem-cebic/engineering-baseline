@@ -25,7 +25,7 @@
           ".ini",
           ".json"
         ],
-        "pattern": "-Werror(?![=\\w-])|/WX\\b|COMPILE_WARNING_AS_ERROR\\s+(?:ON|TRUE|1)\\b"
+        "pattern": "-Werror(?![=\\w-])|/WX\\b|COMPILE_WARNING_AS_ERROR(?::BOOL)?(?:[\\s\"':=]+|\"\\s*:\\s*\\{[^}]*\"value\"\\s*:\\s*\"?)(?:ON|TRUE|true|1)\\b"
       }
     ],
     "hint": "Build your own code with -Wall -Wextra -Werror (MSVC: /W4 /WX, CMake: COMPILE_WARNING_AS_ERROR ON). Leave third-party headers out with -isystem. See templates/cpp/run-tests.sh."
@@ -88,7 +88,7 @@
         ],
         "pattern": "\\b(?:gets|strcpy|strcat|sprintf|vsprintf)\\s*\\(",
         "exclude": [
-          "(^|/)(?:third_party|vendor|external|\\.esphome)/"
+          "(^|/)(?:third_party|vendor|external|managed_components|\\.esphome|\\.pio)/"
         ]
       }
     ],

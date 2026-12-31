@@ -16,11 +16,21 @@ from the tested version, and the setup hotspot accepts a firmware upload without
 
 1. `baseline.json`: `"ecosystems": ["esphome"]`, plus `"cpp"` if there is C++, and a topology (usually `local-only`).
 2. Copy `templates/esphome/` next to the device files. `versions.conf` pins ESPHome, `build.sh` compiles with it.
-   `device.yaml` shows the settings that the rules ask for.
+   `device.yaml` shows the settings that the rules ask for. Copy `secrets.example.yaml` to `secrets.yaml` and replace
+   every value; the `.gitignore` keeps `secrets.yaml` out of git.
 3. For C++, copy `templates/cpp/.clang-format` to the repo root and `templates/cpp/run-tests.sh` to the test folder.
    Host tests need no board: put small stand-ins for the ESP-IDF and ESPHome headers on the include path with
    `-isystem`.
-4. Run both scripts in CI for every pull request.
+4. Run both scripts in CI for every pull request. `secrets.yaml` is not in git, so CI compiles with the example values.
+   That firmware only proves that the build works; never flash it:
+
+   ```yaml
+   - run: cp secrets.example.yaml secrets.yaml && bash build.sh
+     working-directory: esphome
+   ```
+
+`GEN-014` (lock file) does not apply to a project that declares only these two ecosystems, because neither has a lock
+file of its own; `ESPH-005` and `ESPH-006` pin what goes into the firmware.
 
 `test/cpp-esphome-rules.test.js` requires that a project built from the templates passes every rule, and that each
 automatic rule fails when its setting is removed.
@@ -43,10 +53,16 @@ A checker cannot know what your firmware must never do, so this rule is manual. 
 - The checks read text, not merged configuration. `ESPH-001` and `ESPH-002` only look at files with `esphome: name:`, so
   that a shared package fragment is not asked for the key of the device that includes it. An `api:` or `ota:` block
   that exists only in a fragment is not checked.
-- `ESPH-003` finds a literal `password:` or `key:` in files that have an `esphome:`, `wifi:` or `ota:` block, not every
-  secret.
+- `ESPH-002` passes when one entry of the `ota:` block has a password or encryption. `platform: web_server` has neither
+  option: if you use it, set `web_server: auth:` and check it in review.
+- `ESPH-003` finds a literal `password:`, an encryption `key:` and any `key:` that looks like one, in files that have an
+  `esphome:`, `wifi:` or `ota:` block, not every secret. It sees that `.gitignore` lists `secrets.yaml`, not whether the
+  file was committed before.
+- Settings written inline (`ap: {ssid: x}`) are read when they are on one line and start at the block itself; a hotspot
+  inside an inline `wifi: {...}` is not found.
 - `ESPH-006` finds a `ref:` that is no commit and `github://` without a commit. It does not find a git source without
   any `ref:`, or a clone that is kept next to the project.
-- `CPP-001`, `CPP-002`, `ESPH-005` and `ESPH-007` pass when one file in the repository matches. They do not prove that
-  every target is covered or that CI runs the script.
+- `CPP-001`, `CPP-002` and `ESPH-007` pass when one file in the repository matches. They do not prove that every target is
+  covered or that CI runs the script. `ESPH-005` also needs one pinned place, and fails on the floating images, packages
+  and build actions it recognises, not on every one.
 - `CPP-003` also matches inside comments.

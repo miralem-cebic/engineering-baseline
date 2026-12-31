@@ -1,0 +1,4 @@
+# Wi-Fi, API and hotspot secrets; secrets.example.yaml shows which ones are needed.
+secrets.yaml
+# ESPHome build output
+.esphome/

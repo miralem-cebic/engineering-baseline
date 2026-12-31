@@ -18,7 +18,7 @@
           ".yaml",
           ".yml"
         ],
-        "pattern": "^api:[ \\t]*(?:#.*)?$(?!(?:\\r?\\n(?:[ \\t].*|#.*|))*?\\r?\\n[ \\t]+encryption:)(?:(?<=^esphome:.*(?:\\r?\\n(?:[ \\t].*|#.*|))*?\\r?\\n[ \\t]+name:[\\s\\S]*)|(?=[\\s\\S]*^esphome:.*(?:\\r?\\n(?:[ \\t].*|#.*|))*?\\r?\\n[ \\t]+name:))",
+        "pattern": "^api:[ \\t]*(?:\\{(?![^#\\r\\n]*\\bencryption:).*|(?:#.*)?)$(?!(?:\\r?\\n(?:[ \\t].*|-(?:[ \\t].*)?|#.*|))*?\\r?\\n[ \\t]+encryption:)(?:(?<=^(?=^esphome:.*(?:\\r?\\n[ \\t]*(?:#.*)?)*\\r?\\n([ \\t]+)(?:name:|[^ \\t#\\r\\n].*(?:\\r?\\n(?:[ \\t].*|-(?:[ \\t].*)?|#.*|))*?\\r?\\n\\1name:))[\\s\\S]*)|(?=[\\s\\S]*^esphome:.*(?:\\r?\\n[ \\t]*(?:#.*)?)*\\r?\\n([ \\t]+)(?:name:|[^ \\t#\\r\\n].*(?:\\r?\\n(?:[ \\t].*|-(?:[ \\t].*)?|#.*|))*?\\r?\\n\\2name:)))",
         "flags": "m",
         "exclude": [
           "(^|/)\\.esphome/",
@@ -47,7 +47,7 @@
           ".yaml",
           ".yml"
         ],
-        "pattern": "^ota:[ \\t]*(?:#.*)?$(?!(?:\\r?\\n(?:[ \\t].*|#.*|))*?\\r?\\n[ \\t]+(?:-[ \\t]+)?(?:password|encryption):)(?:(?<=^esphome:.*(?:\\r?\\n(?:[ \\t].*|#.*|))*?\\r?\\n[ \\t]+name:[\\s\\S]*)|(?=[\\s\\S]*^esphome:.*(?:\\r?\\n(?:[ \\t].*|#.*|))*?\\r?\\n[ \\t]+name:))",
+        "pattern": "^ota:[ \\t]*(?:(?=[\\[{])(?!\\[[ \\t]*\\])(?![^#\\r\\n]*[{,][ \\t]*(?:encryption:|password:(?![ \\t]*(?:\"\"|'')?[ \\t]*(?:[,}#]|$)))).*|(?:#.*)?)$(?!(?:\\r?\\n(?:[ \\t].*|-(?:[ \\t].*)?|#.*|))*?\\r?\\n(?:[ \\t]+(?:-[ \\t]+)?|-[ \\t]+|[ \\t-][^#\\r\\n]*[{,][ \\t]*)(?:encryption:|password:(?![ \\t]*(?:\"\"|'')?[ \\t]*(?:[,}#]|$))))(?:(?<=^(?=^esphome:.*(?:\\r?\\n[ \\t]*(?:#.*)?)*\\r?\\n([ \\t]+)(?:name:|[^ \\t#\\r\\n].*(?:\\r?\\n(?:[ \\t].*|-(?:[ \\t].*)?|#.*|))*?\\r?\\n\\1name:))[\\s\\S]*)|(?=[\\s\\S]*^esphome:.*(?:\\r?\\n[ \\t]*(?:#.*)?)*\\r?\\n([ \\t]+)(?:name:|[^ \\t#\\r\\n].*(?:\\r?\\n(?:[ \\t].*|-(?:[ \\t].*)?|#.*|))*?\\r?\\n\\2name:)))",
         "flags": "m",
         "exclude": [
           "(^|/)\\.esphome/",
@@ -76,15 +76,29 @@
           ".yaml",
           ".yml"
         ],
-        "pattern": "^[ \\t]+(?:-[ \\t]+)?(?:password|key):(?![ \\t]*[\"\\']?[ \\t]*(?:!secret\\b|\\$\\{?\\w|#|$))(?:(?<=^(?:esphome|wifi|ota):[\\s\\S]*)|(?=[\\s\\S]*^(?:esphome|wifi|ota):))",
+        "pattern": "(?:^(?:[ \\t]+(?:-[ \\t]+)?|-[ \\t]+|[^#\\r\\n]*[{,][ \\t]*)password:(?![ \\t]*(?:!secret\\b|[\"']?[ \\t]*\\$\\{?\\w|[,}#]|$))|(?<=^[ \\t]+(?:-[ \\t]+)?encryption:[ \\t]*(?:#.*)?(?:\\r?\\n[ \\t]*(?:#.*)?)*\\r?\\n)[ \\t]+key:(?![ \\t]*(?:!secret\\b|[\"']?[ \\t]*\\$\\{?\\w|[,}#]|$))|^[^#\\r\\n]*\\bencryption:[ \\t]*\\{[ \\t]*key:(?![ \\t]*(?:!secret\\b|[\"']?[ \\t]*\\$\\{?\\w|[,}#]|$))|^[ \\t]+(?:-[ \\t]+)?key:[ \\t]*[\"']?[A-Za-z0-9+/]{43}=)(?:(?<=^(?:esphome|wifi|ota):[\\s\\S]*)|(?=[\\s\\S]*^(?:esphome|wifi|ota):))",
         "flags": "m",
         "exclude": [
           "(^|/)\\.esphome/",
           "(^|/)secrets\\.ya?ml$"
         ]
+      },
+      {
+        "type": "repo-contains",
+        "dirs": [
+          "."
+        ],
+        "exts": [
+          ".gitignore",
+          ".yaml",
+          ".yml"
+        ],
+        "pattern": "^(?:[^\\s#!]*/)?secrets\\.(?:ya?ml|\\*)[ \\t]*$",
+        "when": "^[^#\\r\\n]*:[ \\t]*!secret\\b",
+        "flags": "m"
       }
     ],
-    "hint": "Write !secret <name> and keep secrets.yaml out of git."
+    "hint": "Write !secret <name>, without quotes around it, and list secrets.yaml in .gitignore. See templates/esphome."
   },
   {
     "id": "ESPH-004",
@@ -105,7 +119,7 @@
           ".yaml",
           ".yml"
         ],
-        "pattern": "^([ \\t]+)ap:[ \\t]*(?:\\{\\}[ \\t]*)?(?:#.*)?$(?!(?:\\r?\\n(?:\\1[ \\t].*|(?!\\1[ \\t])[ \\t]*(?:#.*)?))*?\\r?\\n\\1[ \\t]+password:)(?:(?<=^(?:wifi):[\\s\\S]*)|(?=[\\s\\S]*^(?:wifi):))",
+        "pattern": "^([ \\t]+)ap:[ \\t]*(?:(?=\\{)(?![^#\\r\\n]*[{,][ \\t]*password:(?![ \\t]*(?:\"\"|'')?[ \\t]*(?:[,}#]|$))).*|(?:#.*)?)$(?!(?:\\r?\\n(?:\\1[ \\t].*|(?!\\1[ \\t])[ \\t]*(?:#.*)?))*?\\r?\\n\\1[ \\t]+password:(?![ \\t]*(?:\"\"|'')?[ \\t]*(?:[,}#]|$)))(?:(?<=^(?:wifi):[\\s\\S]*)|(?=[\\s\\S]*^(?:wifi):))",
         "flags": "m",
         "exclude": [
           "(^|/)\\.esphome/",
@@ -142,7 +156,7 @@
           ".toml",
           ".lock"
         ],
-        "pattern": "esphome/esphome:\\d{4}\\.\\d+\\.\\d+|\\besphome==\\d{4}\\.\\d+\\.\\d+|name = \"esphome\"\\s+version = \"\\d"
+        "pattern": "esphome/esphome(?::\\d{4}\\.\\d+\\.\\d+|(?::[\\w.-]+)?@sha256:[0-9a-f]{64})|\\besphome==\\d{4}\\.\\d+\\.\\d+|name = \"esphome\"\\s+version = \"\\d|\\buses:[ \\t]*[\"\\']?esphome/build-action@.*(?:\\r?\\n(?![ \\t]*-[ \\t]).*)*?\\r?\\n[ \\t]+version:[ \\t]*[\"\\']?\\d{4}\\.\\d+\\.\\d+"
       },
       {
         "type": "repo-not-contains",
@@ -161,13 +175,14 @@
           ".toml",
           ".lock"
         ],
-        "pattern": "esphome/esphome:(?:latest|stable|beta|dev)\\b|ghcr\\.io/esphome/esphome(?![\\w:@-])",
+        "pattern": "esphome/esphome:(?:latest|stable|beta|dev)\\b(?!@sha256:)|ghcr\\.io/esphome/esphome(?![\\w:@-])|(?:\\b(?:docker|podman)[ \\t]+(?:run|pull|create)\\b(?:[^\\r\\n#;|&]|\\\\\\r?\\n)*?[ \\t][\"\\']?|\\bimage:[ \\t]*[\"\\']?|^FROM[ \\t]+(?:--\\S+[ \\t]+)?|IMAGE=[\"\\']?)(?:docker\\.io/)?esphome/esphome(?![\\w:@/-])|\\b(?:pip[3x]?|uv[ \\t]+(?:pip|tool))[ \\t]+install\\b(?:[^\\r\\n#;|&]|\\\\\\r?\\n)*?[ \\t][\"\\']?esphome(?![\\w./@-]|[ \\t]*==)|^[ \\t]*(?:-[ \\t]+)?uses:[ \\t]*[\"\\']?esphome/build-action@.*$(?!(?:\\r?\\n(?![ \\t]*-[ \\t]).*)*?\\r?\\n[ \\t]+version:[ \\t]*[\"\\']?(?:\\d{4}\\.\\d+\\.\\d+|\\$\\{\\{))",
         "exclude": [
           "(^|/)\\.esphome/"
-        ]
+        ],
+        "flags": "m"
       }
     ],
-    "hint": "Pin the image (ghcr.io/esphome/esphome:<version>, better with its digest) or the package (esphome==<version>). See templates/esphome."
+    "hint": "Pin the image (ghcr.io/esphome/esphome:<version>, better with its digest), the package (esphome==<version>) or the version input of esphome/build-action. See templates/esphome."
   },
   {
     "id": "ESPH-006",
@@ -188,7 +203,7 @@
           ".yaml",
           ".yml"
         ],
-        "pattern": "^(?:external_components|packages):.*(?:\\r?\\n(?:[ \\t].*|#.*|))*?\\r?\\n[ \\t]+(?:-[ \\t]+)?ref:(?![ \\t]*[\"\\']?[0-9a-f]{40}\\b)",
+        "pattern": "^(?:external_components|packages):(?:[^#\\r\\n]*[{,][ \\t]*|.*(?:\\r?\\n(?:[ \\t].*|-(?:[ \\t].*)?|#.*|))*?\\r?\\n(?:[ \\t]+(?:-[ \\t]+)?|-[ \\t]+|[ \\t-][^#\\r\\n]*[{,][ \\t]*))ref:(?![ \\t]*[\"\\']?[0-9a-f]{40}\\b)",
         "flags": "m",
         "exclude": [
           "(^|/)\\.esphome/",
@@ -235,8 +250,8 @@
           ".yml",
           ".yaml"
         ],
-        "pattern": "esphome[^\\n]*\\bcompile\\b|esphome/build-action",
-        "flags": "i"
+        "pattern": "esphome(?:[^\\\\\\r\\n]|\\\\(?:\\r?\\n)?)*\\bcompile\\b|esphome/build-action|^([ \\t]+)image:.*\\besphome/esphome\\b.*(?:\\r?\\n(?:\\1.*|[ \\t]*(?:#.*)?))*?\\r?\\n\\1command:(?:.*\\r?\\n[ \\t]*-)*.*\\bcompile\\b",
+        "flags": "im"
       }
     ],
     "hint": "Copy templates/esphome/build.sh and run it in CI for every pull request."
