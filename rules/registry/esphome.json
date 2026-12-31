@@ -1,0 +1,260 @@
+[
+  {
+    "id": "ESPH-001",
+    "title": "The native API is encrypted",
+    "rationale": "The native API reads every sensor and operates every control of the device. Without a key, anyone on the network can do the same.",
+    "level": "proposed",
+    "since": "0.7.0",
+    "ecosystems": [
+      "esphome"
+    ],
+    "checks": [
+      {
+        "type": "repo-not-contains",
+        "dirs": [
+          "."
+        ],
+        "exts": [
+          ".yaml",
+          ".yml"
+        ],
+        "pattern": "^api:[ \\t]*(?:#.*)?$(?!(?:\\r?\\n(?:[ \\t].*|#.*|))*?\\r?\\n[ \\t]+encryption:)(?:(?<=^esphome:.*(?:\\r?\\n(?:[ \\t].*|#.*|))*?\\r?\\n[ \\t]+name:[\\s\\S]*)|(?=[\\s\\S]*^esphome:.*(?:\\r?\\n(?:[ \\t].*|#.*|))*?\\r?\\n[ \\t]+name:))",
+        "flags": "m",
+        "exclude": [
+          "(^|/)\\.esphome/",
+          "(^|/)secrets\\.ya?ml$"
+        ]
+      }
+    ],
+    "hint": "Set api: encryption: key: !secret api_key."
+  },
+  {
+    "id": "ESPH-002",
+    "title": "Over-the-air updates are authenticated",
+    "rationale": "An open update port lets anyone on the network replace the firmware, and with it every safeguard inside it.",
+    "level": "proposed",
+    "since": "0.7.0",
+    "ecosystems": [
+      "esphome"
+    ],
+    "checks": [
+      {
+        "type": "repo-not-contains",
+        "dirs": [
+          "."
+        ],
+        "exts": [
+          ".yaml",
+          ".yml"
+        ],
+        "pattern": "^ota:[ \\t]*(?:#.*)?$(?!(?:\\r?\\n(?:[ \\t].*|#.*|))*?\\r?\\n[ \\t]+(?:-[ \\t]+)?(?:password|encryption):)(?:(?<=^esphome:.*(?:\\r?\\n(?:[ \\t].*|#.*|))*?\\r?\\n[ \\t]+name:[\\s\\S]*)|(?=[\\s\\S]*^esphome:.*(?:\\r?\\n(?:[ \\t].*|#.*|))*?\\r?\\n[ \\t]+name:))",
+        "flags": "m",
+        "exclude": [
+          "(^|/)\\.esphome/",
+          "(^|/)secrets\\.ya?ml$"
+        ]
+      }
+    ],
+    "hint": "Give the esphome OTA platform encryption (or a password) from secrets.yaml."
+  },
+  {
+    "id": "ESPH-003",
+    "title": "Keys and passwords come from secrets.yaml",
+    "rationale": "A device file is shared, copied into forum posts and committed. A key in it is public from then on and has to be changed on every device that uses it.",
+    "level": "proposed",
+    "since": "0.7.0",
+    "ecosystems": [
+      "esphome"
+    ],
+    "checks": [
+      {
+        "type": "repo-not-contains",
+        "dirs": [
+          "."
+        ],
+        "exts": [
+          ".yaml",
+          ".yml"
+        ],
+        "pattern": "^[ \\t]+(?:-[ \\t]+)?(?:password|key):(?![ \\t]*[\"\\']?[ \\t]*(?:!secret\\b|\\$\\{?\\w|#|$))(?:(?<=^(?:esphome|wifi|ota):[\\s\\S]*)|(?=[\\s\\S]*^(?:esphome|wifi|ota):))",
+        "flags": "m",
+        "exclude": [
+          "(^|/)\\.esphome/",
+          "(^|/)secrets\\.ya?ml$"
+        ]
+      }
+    ],
+    "hint": "Write !secret <name> and keep secrets.yaml out of git."
+  },
+  {
+    "id": "ESPH-004",
+    "title": "The fallback hotspot has a password",
+    "rationale": "When the Wi-Fi is gone the device opens its fallback hotspot. With captive_portal, that hotspot also accepts a firmware upload that does not ask for the OTA key, so the hotspot password is the only barrier.",
+    "level": "proposed",
+    "since": "0.7.0",
+    "ecosystems": [
+      "esphome"
+    ],
+    "checks": [
+      {
+        "type": "repo-not-contains",
+        "dirs": [
+          "."
+        ],
+        "exts": [
+          ".yaml",
+          ".yml"
+        ],
+        "pattern": "^([ \\t]+)ap:[ \\t]*(?:\\{\\}[ \\t]*)?(?:#.*)?$(?!(?:\\r?\\n(?:\\1[ \\t].*|(?!\\1[ \\t])[ \\t]*(?:#.*)?))*?\\r?\\n\\1[ \\t]+password:)(?:(?<=^(?:wifi):[\\s\\S]*)|(?=[\\s\\S]*^(?:wifi):))",
+        "flags": "m",
+        "exclude": [
+          "(^|/)\\.esphome/",
+          "(^|/)secrets\\.ya?ml$"
+        ]
+      }
+    ],
+    "hint": "Set wifi: ap: password: !secret ap_password. Remove the hotspot once the Wi-Fi at the place of use is reliable."
+  },
+  {
+    "id": "ESPH-005",
+    "title": "The ESPHome version is pinned",
+    "rationale": "ESPHome releases every month and changes drivers and generated code. With a floating tag such as stable, the same configuration builds a different firmware next month, and nobody decided that.",
+    "level": "proposed",
+    "since": "0.7.0",
+    "ecosystems": [
+      "esphome"
+    ],
+    "checks": [
+      {
+        "type": "repo-contains",
+        "dirs": [
+          "."
+        ],
+        "exts": [
+          "Dockerfile",
+          "Makefile",
+          ".sh",
+          ".yml",
+          ".yaml",
+          ".conf",
+          ".env",
+          ".txt",
+          ".toml",
+          ".lock"
+        ],
+        "pattern": "esphome/esphome:\\d{4}\\.\\d+\\.\\d+|\\besphome==\\d{4}\\.\\d+\\.\\d+|name = \"esphome\"\\s+version = \"\\d"
+      },
+      {
+        "type": "repo-not-contains",
+        "dirs": [
+          "."
+        ],
+        "exts": [
+          "Dockerfile",
+          "Makefile",
+          ".sh",
+          ".yml",
+          ".yaml",
+          ".conf",
+          ".env",
+          ".txt",
+          ".toml",
+          ".lock"
+        ],
+        "pattern": "esphome/esphome:(?:latest|stable|beta|dev)\\b|ghcr\\.io/esphome/esphome(?![\\w:@-])",
+        "exclude": [
+          "(^|/)\\.esphome/"
+        ]
+      }
+    ],
+    "hint": "Pin the image (ghcr.io/esphome/esphome:<version>, better with its digest) or the package (esphome==<version>). See templates/esphome."
+  },
+  {
+    "id": "ESPH-006",
+    "title": "External components and packages are pinned to a commit",
+    "rationale": "External components and remote packages are code that runs in your firmware. A branch or tag can move, so the next build can contain something nobody reviewed.",
+    "level": "proposed",
+    "since": "0.7.0",
+    "ecosystems": [
+      "esphome"
+    ],
+    "checks": [
+      {
+        "type": "repo-not-contains",
+        "dirs": [
+          "."
+        ],
+        "exts": [
+          ".yaml",
+          ".yml"
+        ],
+        "pattern": "^(?:external_components|packages):.*(?:\\r?\\n(?:[ \\t].*|#.*|))*?\\r?\\n[ \\t]+(?:-[ \\t]+)?ref:(?![ \\t]*[\"\\']?[0-9a-f]{40}\\b)",
+        "flags": "m",
+        "exclude": [
+          "(^|/)\\.esphome/",
+          "(^|/)secrets\\.ya?ml$"
+        ]
+      },
+      {
+        "type": "repo-not-contains",
+        "dirs": [
+          "."
+        ],
+        "exts": [
+          ".yaml",
+          ".yml"
+        ],
+        "pattern": "^[^#\\r\\n]*github://(?!\\S*@[0-9a-f]{40}\\b)\\S",
+        "flags": "m",
+        "exclude": [
+          "(^|/)\\.esphome/",
+          "(^|/)secrets\\.ya?ml$"
+        ]
+      }
+    ],
+    "hint": "Set ref: to the full commit SHA, or write github://owner/repo/file.yaml@<commit>."
+  },
+  {
+    "id": "ESPH-007",
+    "title": "The firmware is built by a script or pipeline",
+    "rationale": "A build that lives in someone's shell history or in a dashboard cannot be repeated or checked. A script builds the same firmware for a person, an agent and CI.",
+    "level": "proposed",
+    "since": "0.7.0",
+    "ecosystems": [
+      "esphome"
+    ],
+    "checks": [
+      {
+        "type": "repo-contains",
+        "dirs": [
+          "."
+        ],
+        "exts": [
+          "Makefile",
+          ".sh",
+          ".yml",
+          ".yaml"
+        ],
+        "pattern": "esphome[^\\n]*\\bcompile\\b|esphome/build-action",
+        "flags": "i"
+      }
+    ],
+    "hint": "Copy templates/esphome/build.sh and run it in CI for every pull request."
+  },
+  {
+    "id": "ESPH-008",
+    "title": "A safeguard in the firmware cannot go missing unnoticed",
+    "rationale": "Safeguards such as a read-only filter often hang on one line of YAML or one linker option. In the project behind this rule, dropping that option still built a firmware without errors, only without the safeguard.",
+    "level": "proposed",
+    "since": "0.7.0",
+    "ecosystems": [
+      "esphome"
+    ],
+    "checks": [
+      {
+        "type": "manual"
+      }
+    ],
+    "hint": "Make the build fail when the safeguard is not linked in, test its logic on the host, and let CI prove that a build without it fails."
+  }
+]

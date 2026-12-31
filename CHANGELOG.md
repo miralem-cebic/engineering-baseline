@@ -6,6 +6,12 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `esphome` ecosystem (proposed), rules `ESPH-001..008`: encrypted native API, authenticated OTA updates, no literal keys or passwords in device files, a password on the fallback hotspot, a pinned ESPHome version, external components and packages pinned to a commit, a scripted firmware build, and safeguards that cannot go missing unnoticed (manual).
+- `cpp` ecosystem (proposed), rules `CPP-001..004`: warnings fail the build, tests run under sanitizers, no unbounded C string functions, a committed `.clang-format`.
+- `templates/esphome/` and `templates/cpp/`, tested against the new rules, and `docs/esphome.md`.
+
 ### Fixed
 
 - Updated property tests for `fast-check` 5's ESM exports.
