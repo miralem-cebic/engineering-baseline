@@ -6,11 +6,16 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-31
+
+No project gets a new `must` rule: the new ecosystems are opt-in and `proposed`.
+
 ### Added
 
 - `esphome` ecosystem (proposed), rules `ESPH-001..008`: encrypted native API, authenticated OTA updates, no literal keys or passwords in device files, a password on the fallback hotspot, a pinned ESPHome version, external components and packages pinned to a commit, a scripted firmware build, and safeguards that cannot go missing unnoticed (manual).
 - `cpp` ecosystem (proposed), rules `CPP-001..004`: warnings fail the build, tests run under sanitizers, no unbounded C string functions, a committed `.clang-format`.
 - `templates/esphome/` and `templates/cpp/`, tested against the new rules, and `docs/esphome.md`.
+- ADR 12 (the `cpp` and `esphome` ecosystems, and `GEN-014` scoped to ecosystems with a lock file).
 
 ### Changed
 
@@ -23,6 +28,10 @@ All notable changes are listed here. The format follows
 - `ESPH-005` accepts an image pinned by digest and `esphome/build-action` with a version, and finds untagged Docker Hub images, unpinned `pip install esphome` and the action without a version. `ESPH-007` accepts a command over several lines and a compose service.
 - `CPP-001` accepts `-DCMAKE_COMPILE_WARNING_AS_ERROR=ON` and CMake presets. `CPP-003` leaves out `managed_components/` and `.pio/`.
 - `templates/esphome/` ships a `.gitignore` and `secrets.example.yaml`, and `docs/esphome.md` shows how CI compiles without the real secrets.
+- `ESPH-001` and `ESPH-002` recognise a device named inline (`esphome: {name: x}`); an open API or OTA port in such a file passed before.
+- `ESPH-003` finds a literal password or key under `substitutions:`.
+- `ESPH-005` accepts a pinned package with an extra (`esphome[displays]==...`). `ESPH-006` leaves out `package_import_url`, which is not built into the firmware. `ESPH-007` accepts a compose service with `command:` before `image:`, and a comment no longer satisfies it.
+- `CPP-001` no longer takes `/WX-` or `/WX:NO` for warnings as errors. `CPP-001` and `CPP-002` know the Meson options, `CPP-001` also Visual Studio projects.
 - Updated property tests for `fast-check` 5's ESM exports.
 
 ## [0.6.0] - 2026-12-06
