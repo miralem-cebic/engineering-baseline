@@ -124,7 +124,7 @@ A project nobody can start is not a project.
 
 ## GEN-014 A lockfile is committed
 
-**Level:** must · **Applies to:** all projects · **Since:** 0.1.0
+**Level:** must · **Applies to:** ecosystems: typescript, react, supabase, swift, kotlin, csharp, python · **Since:** 0.1.0
 
 Reproducible installs are the base of supply-chain control.
 

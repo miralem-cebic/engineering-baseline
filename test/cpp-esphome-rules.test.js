@@ -82,6 +82,8 @@ describe('C++ and ESPHome rules', () => {
     ['ESPH-002', DEVICE, '    encryption:\n      key: !secret api_key # ESPHome uses one key per device\n', ''],
     ['ESPH-003', DEVICE, '!secret wifi_password', 'hunter2'],
     ['ESPH-003', DEVICE, '!secret wifi_password', '"hunter2"'],
+    // Quoted, it is no secret reference: the password is the text "!secret wifi_password".
+    ['ESPH-003', DEVICE, '!secret wifi_password', '"!secret wifi_password"'],
     ['ESPH-003', DEVICE, '!secret api_key', `${'A'.repeat(43)}=`],
     ['ESPH-004', DEVICE, '  ap:\n    password: !secret ap_password\n', '  ap:\n    ssid: Fallback\n'],
     ['ESPH-004', DEVICE, '  ap:\n    password: !secret ap_password\n', '  ap: {}\n'],
@@ -115,7 +117,7 @@ describe('C++ and ESPHome rules', () => {
     ['ESPH-002', DEVICE, '    encryption:\n      key: !secret api_key # ESPHome uses one key per device\n', '    password: !secret ota_password\n'],
     ['ESPH-002', DEVICE, '    encryption:\n      key: !secret api_key # ESPHome uses one key per device\n', '\n    # comment\n    password: !secret ota_password\n'],
     ['ESPH-003', DEVICE, '!secret wifi_password', '${wifi_password}'],
-    ['ESPH-003', DEVICE, '!secret wifi_password', '  "!secret wifi_password"'],
+    ['ESPH-003', DEVICE, '!secret wifi_password', '"${wifi_password}"'],
     ['ESPH-004', DEVICE, '  ap:\n', '  ap:  # fallback\n    ssid: Fallback\n'],
     ['ESPH-006', DEVICE, 'captive_portal:', `packages:\n  base: github://owner/repo/base.yaml@${COMMIT}`],
   ];
@@ -147,6 +149,89 @@ describe('C++ and ESPHome rules', () => {
     const status = await measure(files);
     assert.equal(status.get('ESPH-001'), 'pass');
     assert.equal(status.get('ESPH-002'), 'pass');
+  });
+
+  const PINNED = 'ghcr.io/esphome/esphome:2026.11.3';
+  const DIGEST = `sha256:${'a'.repeat(64)}`;
+  const KEY = `${'A'.repeat(43)}=`;
+  const ESPHOME = 'esphome:\n  name: x\n';
+  const ACTION = 'jobs:\n  b:\n    steps:\n      - uses: esphome/build-action@v7\n        with:\n          yaml-file: d.yaml\n';
+  /**
+   * Whole files, for spellings that the templates do not use: rule, expected status, what it shows, files.
+   * @type {readonly (readonly [string, 'pass' | 'fail', string, Record<string, string>])[]}
+   */
+  const spellings = [
+    ['CPP-001', 'pass', 'the CMake variable on the command line', { 'b.sh': 'cmake -DCMAKE_COMPILE_WARNING_AS_ERROR=ON .' }],
+    ['CPP-001', 'pass', 'the typed CMake variable', { 'b.sh': 'cmake -DCMAKE_COMPILE_WARNING_AS_ERROR:BOOL=ON .' }],
+    ['CPP-001', 'pass', 'a CMake preset', { 'CMakePresets.json': '{"CMAKE_COMPILE_WARNING_AS_ERROR": "ON"}' }],
+    ['CPP-001', 'pass', 'a typed CMake preset', { 'CMakePresets.json': '{"CMAKE_COMPILE_WARNING_AS_ERROR": {"type": "BOOL", "value": "ON"}}' }],
+    ['CPP-001', 'fail', 'the CMake variable turned off', { 'b.sh': 'cmake -DCMAKE_COMPILE_WARNING_AS_ERROR=OFF .' }],
+    ['CPP-003', 'pass', 'downloaded dependencies', { 'main.cpp': 'f();', '.pio/libdeps/x/a.c': 'strcpy(a, b);', 'managed_components/x/a.c': 'strcpy(a, b);' }],
+
+    ['ESPH-001', 'fail', 'an empty inline api', { 'd.yaml': `${ESPHOME}api: {}\n` }],
+    ['ESPH-001', 'fail', 'an inline api without encryption', { 'd.yaml': `${ESPHOME}api: {port: 6053} # encryption: later\n` }],
+    ['ESPH-001', 'pass', 'an inline api with encryption', { 'd.yaml': `${ESPHOME}api: {encryption: {key: !secret k}}\n` }],
+    ['ESPH-001', 'pass', 'a fragment that only names the project', { 'c.yaml': 'esphome:\n  project:\n    name: a.b\n    version: "1"\napi:\n  actions: []\n' }],
+    ['ESPH-001', 'fail', 'a device whose name follows other options', { 'd.yaml': 'api:\nesphome:\n  # c\n\n  project:\n    name: a.b\n  name: x\n' }],
+
+    ['ESPH-002', 'pass', 'a list that is not indented', { 'd.yaml': `${ESPHOME}ota:\n- platform: esphome\n  password: !secret p\n` }],
+    ['ESPH-002', 'pass', 'a password as first key of a list that is not indented', { 'd.yaml': `${ESPHOME}ota:\n- password: !secret p\n  platform: esphome\n` }],
+    ['ESPH-002', 'fail', 'a list that is not indented and has no password', { 'd.yaml': `${ESPHOME}ota:\n- platform: esphome\nweb:\n  password: !secret p\n` }],
+    ['ESPH-002', 'fail', 'a password in the next YAML document', { 'd.yaml': `${ESPHOME}ota:\n- platform: esphome\n---\n- password: !secret p\n` }],
+    ['ESPH-002', 'fail', 'an empty password', { 'd.yaml': `${ESPHOME}ota:\n  - platform: esphome\n    password: ""\n` }],
+    ['ESPH-002', 'fail', 'a password without a value', { 'd.yaml': `${ESPHOME}ota:\n  - platform: esphome\n    password: # todo\n` }],
+    ['ESPH-002', 'pass', 'an inline entry with a password', { 'd.yaml': `${ESPHOME}ota:\n  - {platform: esphome, password: !secret p}\n` }],
+    ['ESPH-002', 'fail', 'an inline entry without a password', { 'd.yaml': `${ESPHOME}ota: [{platform: esphome}]\n` }],
+    ['ESPH-002', 'pass', 'a fragment that only names the project', { 'c.yaml': 'esphome:\n  project:\n    name: a.b\nota:\n  - platform: esphome\n' }],
+
+    ['ESPH-003', 'pass', 'a key that is no secret', { 'd.yaml': `${ESPHOME}binary_sensor:\n  - platform: matrix_keypad\n    key: 4\n` }],
+    ['ESPH-003', 'fail', 'a literal encryption key', { 'd.yaml': `${ESPHOME}api:\n  encryption: # c\n    key: abc\n` }],
+    ['ESPH-003', 'fail', 'an inline literal encryption key', { 'd.yaml': `${ESPHOME}api: {encryption: {key: "abc"}}\n` }],
+    ['ESPH-003', 'fail', 'a value shaped like an encryption key', { 'd.yaml': `${ESPHOME}x:\n  y: 1\n  key: "${KEY}"\n` }],
+    ['ESPH-003', 'fail', 'an inline literal password', { 'd.yaml': 'wifi:\n  ap: {ssid: F, password: hunter2}\n' }],
+    ['ESPH-003', 'pass', 'inline secrets', { 'd.yaml': `${ESPHOME}api: {encryption: {key: !secret k}}\nota: [{password: !secret p}]\n`, '.gitignore': 'secrets.yaml\n' }],
+    ['ESPH-003', 'fail', 'secrets.yaml that git does not ignore', { 'd.yaml': 'wifi:\n  password: !secret p\n', '.gitignore': '.esphome/\n' }],
+    ['ESPH-003', 'fail', 'secrets.yaml that git is told to keep', { 'd.yaml': 'wifi:\n  password: !secret p\n', '.gitignore': '!secrets.yaml\n' }],
+    ['ESPH-003', 'pass', 'secrets.yaml ignored by path', { 'd.yaml': 'wifi:\n  password: !secret p\n', '.gitignore': '.esphome/\r\n/esphome/secrets.yaml\r\n' }],
+
+    ['ESPH-004', 'fail', 'an inline hotspot without a password', { 'd.yaml': 'wifi:\n  ap: {ssid: F}\n' }],
+    ['ESPH-004', 'pass', 'an inline hotspot with a password', { 'd.yaml': 'wifi:\n  ap: {ssid: F, password: !secret p}\n' }],
+    ['ESPH-004', 'fail', 'an empty password', { 'd.yaml': "wifi:\n  ap:\n    password: ''\n" }],
+    ['ESPH-004', 'fail', 'an empty inline password', { 'd.yaml': 'wifi:\n  ap: {password: "", ssid: F}\n' }],
+
+    ['ESPH-005', 'pass', 'an image pinned only by digest', { Dockerfile: `FROM ghcr.io/esphome/esphome@${DIGEST}\n` }],
+    ['ESPH-005', 'pass', 'a floating tag fixed by a digest', { Dockerfile: `FROM ghcr.io/esphome/esphome:stable@${DIGEST}\n` }],
+    ['ESPH-005', 'fail', 'docker run with an untagged Docker Hub image', { 'a.sh': PINNED, 'b.sh': 'docker run --rm \\\n  esphome/esphome compile d.yaml\n' }],
+    ['ESPH-005', 'fail', 'an untagged Docker Hub image in compose', { 'a.sh': PINNED, 'c.yml': 'services:\n  e:\n    image: esphome/esphome\n' }],
+    ['ESPH-005', 'fail', 'an untagged Docker Hub base image', { 'a.sh': PINNED, Dockerfile: 'FROM esphome/esphome\n' }],
+    ['ESPH-005', 'fail', 'an unpinned package', { 'a.sh': PINNED, 'b.sh': 'pip install esphome\n' }],
+    ['ESPH-005', 'fail', 'a package with a minimum version', { 'a.sh': PINNED, 'b.sh': 'python3 -m pip install -U "esphome>=2026.1.0"\n' }],
+    ['ESPH-005', 'pass', 'a pinned package', { 'b.sh': 'pip install esphome==2026.11.3\n' }],
+    ['ESPH-005', 'pass', 'the name of the source repository', { 'a.sh': `${PINNED}\n# https://github.com/esphome/esphome\n`, 'w.yml': 'with:\n  repository: esphome/esphome\n' }],
+    ['ESPH-005', 'pass', 'the official action with a version', { 'w.yml': `${ACTION}          version: 2026.11.3\n` }],
+    ['ESPH-005', 'fail', 'the official action without a version', { 'a.sh': PINNED, 'w.yml': `${ACTION}      - uses: x/y@v1\n        with:\n          version: 2026.11.3\n` }],
+    ['ESPH-005', 'fail', 'the official action with a floating version', { 'a.sh': PINNED, 'w.yml': `${ACTION}          version: latest\n` }],
+
+    ['ESPH-006', 'fail', 'a branch in a list that is not indented', { 'd.yaml': 'external_components:\n- source:\n    type: git\n    ref: main\n' }],
+    ['ESPH-006', 'fail', 'a branch in an inline source', { 'd.yaml': 'external_components:\n  - source: { type: git, url: u, ref: main }\n' }],
+    ['ESPH-006', 'fail', 'a branch in an inline list', { 'd.yaml': 'external_components: [{source: {type: git, ref: main}}]\n' }],
+    ['ESPH-006', 'pass', 'a commit in an inline source', { 'd.yaml': `external_components:\n- source: { type: git, url: u, ref: ${COMMIT} }\n` }],
+
+    ['ESPH-007', 'pass', 'a command over two lines', { 'b.sh': `docker run --rm ${PINNED} \\\n  compile d.yaml\n` }],
+    ['ESPH-007', 'pass', 'a compose service', { 'c.yml': `services:\n  e:\n    image: ${PINNED}\n    volumes:\n      - .:/config\n    command: compile d.yaml\n` }],
+    ['ESPH-007', 'fail', 'the command of another compose service', { 'c.yml': `services:\n  e:\n    image: ${PINNED}\n  f:\n    image: x\n    command: compile d.yaml\n` }],
+  ];
+  for (const [id, expected, what, files] of spellings) {
+    it(`${id} ${expected === 'pass' ? 'accepts' : 'rejects'} ${what}`, async () => {
+      assert.equal((await measure(files)).get(id), expected);
+    });
+  }
+
+  it('ship example secrets for every secret the device template uses, so that CI can compile it', () => {
+    const files = compliantProject();
+    const used = [...(files[DEVICE] ?? '').matchAll(/!secret (\w+)/g)].map((match) => match[1]);
+    const given = [...(files['esphome/secrets.example.yaml'] ?? '').matchAll(/^(\w+):/gm)].map((match) => match[1]);
+    assert.deepEqual([...new Set(used)].toSorted(), given.toSorted());
   });
 
   it('answer quickly on long YAML files', async () => {

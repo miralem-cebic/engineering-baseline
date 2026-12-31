@@ -95,6 +95,18 @@ describe('GEN-014 lock files', () => {
     assert.equal(await gen014({ 'package-lock.json': '{}' }), 'pass');
     assert.equal(await gen014({ 'README.md': '' }), 'fail');
   });
+
+  it('applies when an ecosystem of the project has a lock file, and not to one that has none', () => {
+    /** @param {import('../src/types.js').Ecosystem[]} ecosystems */
+    const applies = (...ecosystems) =>
+      selectRules(rules, { ecosystems, topology: 'local-only' }).some((rule) => rule.id === 'GEN-014');
+    for (const ecosystem of /** @type {const} */ (['typescript', 'react', 'supabase', 'swift', 'kotlin', 'csharp', 'python'])) {
+      assert.equal(applies(ecosystem), true, ecosystem);
+    }
+    assert.equal(applies('esphome', 'cpp'), false);
+    assert.equal(applies('delphi'), false);
+    assert.equal(applies('esphome', 'python'), true);
+  });
 });
 
 describe('SEC-004 actions are pinned to a commit', () => {
