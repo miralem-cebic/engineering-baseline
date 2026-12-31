@@ -4,7 +4,7 @@
     "title": "Compiler warnings fail the build",
     "rationale": "C++ compiles unsound code and only warns about it. A warning that does not stop the build is read once and then scrolls past; as an error it is the closest thing C++ has to a compiler that refuses.",
     "level": "proposed",
-    "since": "0.7.0",
+    "since": "0.6.1",
     "ecosystems": [
       "cpp"
     ],
@@ -23,9 +23,12 @@
           ".yml",
           ".yaml",
           ".ini",
-          ".json"
+          ".json",
+          "meson.build",
+          ".vcxproj",
+          ".props"
         ],
-        "pattern": "-Werror(?![=\\w-])|/WX\\b|COMPILE_WARNING_AS_ERROR(?::BOOL)?(?:[\\s\"':=]+|\"\\s*:\\s*\\{[^}]*\"value\"\\s*:\\s*\"?)(?:ON|TRUE|true|1)\\b"
+        "pattern": "-Werror(?![=\\w-])|/WX(?![\\w:-])|(?:\\b|-D)werror=true\\b|<TreatWarningAsError>\\s*[Tt]rue\\b|COMPILE_WARNING_AS_ERROR(?::BOOL)?(?:[\\s\"':=]+|\"\\s*:\\s*\\{[^}]*\"value\"\\s*:\\s*\"?)(?:ON|TRUE|true|1)\\b"
       }
     ],
     "hint": "Build your own code with -Wall -Wextra -Werror (MSVC: /W4 /WX, CMake: COMPILE_WARNING_AS_ERROR ON). Leave third-party headers out with -isystem. See templates/cpp/run-tests.sh."
@@ -35,7 +38,7 @@
     "title": "Tests run under sanitizers",
     "rationale": "Memory errors and undefined behaviour often pass a test by luck. The address and undefined behaviour sanitizers turn them into a failure at the line that caused them. Firmware logic gets the same check when its tests run on the host.",
     "level": "proposed",
-    "since": "0.7.0",
+    "since": "0.6.1",
     "ecosystems": [
       "cpp"
     ],
@@ -54,9 +57,10 @@
           ".yml",
           ".yaml",
           ".ini",
-          ".json"
+          ".json",
+          "meson.build"
         ],
-        "pattern": "-fsanitize=[\\w,-]*(?:address|undefined)|/fsanitize=address"
+        "pattern": "-fsanitize=[\\w,-]*(?:address|undefined)|/fsanitize=address|(?:\\b|-D)b_sanitize=[\\w,]*(?:address|undefined)"
       }
     ],
     "hint": "Compile the tests with -fsanitize=address,undefined. See templates/cpp/run-tests.sh."
@@ -66,7 +70,7 @@
     "title": "Unbounded C string functions are not used",
     "rationale": "gets, strcpy, strcat, sprintf and vsprintf write as far as the input is long, not as far as the buffer is. That is the classic way to overwrite memory, and there is a bounded replacement for each.",
     "level": "proposed",
-    "since": "0.7.0",
+    "since": "0.6.1",
     "ecosystems": [
       "cpp"
     ],
@@ -99,7 +103,7 @@
     "title": "The code format is defined by a file",
     "rationale": "C++ has no standard format. A committed .clang-format settles it for editors, people and agents, so diffs show only real changes.",
     "level": "proposed",
-    "since": "0.7.0",
+    "since": "0.6.1",
     "ecosystems": [
       "cpp"
     ],

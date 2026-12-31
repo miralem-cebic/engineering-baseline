@@ -4,7 +4,7 @@
 
 ## CPP-001 Compiler warnings fail the build
 
-**Level:** proposed · **Applies to:** ecosystems: cpp · **Since:** 0.7.0
+**Level:** proposed · **Applies to:** ecosystems: cpp · **Since:** 0.6.1
 
 C++ compiles unsound code and only warns about it. A warning that does not stop the build is read once and then scrolls past; as an error it is the closest thing C++ has to a compiler that refuses.
 
@@ -14,7 +14,7 @@ C++ compiles unsound code and only warns about it. A warning that does not stop 
 
 ## CPP-002 Tests run under sanitizers
 
-**Level:** proposed · **Applies to:** ecosystems: cpp · **Since:** 0.7.0
+**Level:** proposed · **Applies to:** ecosystems: cpp · **Since:** 0.6.1
 
 Memory errors and undefined behaviour often pass a test by luck. The address and undefined behaviour sanitizers turn them into a failure at the line that caused them. Firmware logic gets the same check when its tests run on the host.
 
@@ -24,7 +24,7 @@ Memory errors and undefined behaviour often pass a test by luck. The address and
 
 ## CPP-003 Unbounded C string functions are not used
 
-**Level:** proposed · **Applies to:** ecosystems: cpp · **Since:** 0.7.0
+**Level:** proposed · **Applies to:** ecosystems: cpp · **Since:** 0.6.1
 
 gets, strcpy, strcat, sprintf and vsprintf write as far as the input is long, not as far as the buffer is. That is the classic way to overwrite memory, and there is a bounded replacement for each.
 
@@ -34,7 +34,7 @@ gets, strcpy, strcat, sprintf and vsprintf write as far as the input is long, no
 
 ## CPP-004 The code format is defined by a file
 
-**Level:** proposed · **Applies to:** ecosystems: cpp · **Since:** 0.7.0
+**Level:** proposed · **Applies to:** ecosystems: cpp · **Since:** 0.6.1
 
 C++ has no standard format. A committed .clang-format settles it for editors, people and agents, so diffs show only real changes.
 

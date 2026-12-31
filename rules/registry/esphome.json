@@ -4,7 +4,7 @@
     "title": "The native API is encrypted",
     "rationale": "The native API reads every sensor and operates every control of the device. Without a key, anyone on the network can do the same.",
     "level": "proposed",
-    "since": "0.7.0",
+    "since": "0.6.1",
     "ecosystems": [
       "esphome"
     ],
@@ -18,7 +18,7 @@
           ".yaml",
           ".yml"
         ],
-        "pattern": "^api:[ \\t]*(?:\\{(?![^#\\r\\n]*\\bencryption:).*|(?:#.*)?)$(?!(?:\\r?\\n(?:[ \\t].*|-(?:[ \\t].*)?|#.*|))*?\\r?\\n[ \\t]+encryption:)(?:(?<=^(?=^esphome:.*(?:\\r?\\n[ \\t]*(?:#.*)?)*\\r?\\n([ \\t]+)(?:name:|[^ \\t#\\r\\n].*(?:\\r?\\n(?:[ \\t].*|-(?:[ \\t].*)?|#.*|))*?\\r?\\n\\1name:))[\\s\\S]*)|(?=[\\s\\S]*^esphome:.*(?:\\r?\\n[ \\t]*(?:#.*)?)*\\r?\\n([ \\t]+)(?:name:|[^ \\t#\\r\\n].*(?:\\r?\\n(?:[ \\t].*|-(?:[ \\t].*)?|#.*|))*?\\r?\\n\\2name:)))",
+        "pattern": "^api:[ \\t]*(?:\\{(?![^#\\r\\n]*\\bencryption:).*|(?:#.*)?)$(?!(?:\\r?\\n(?:[ \\t].*|-(?:[ \\t].*)?|#.*|))*?\\r?\\n[ \\t]+encryption:)(?:(?<=^(?=^esphome:(?:[ \\t]*\\{(?:[^{}#\\r\\n]|\\{[^{}\\r\\n]*\\})*?(?<=[{,][ \\t]*)name:|.*(?:\\r?\\n[ \\t]*(?:#.*)?)*\\r?\\n([ \\t]+)(?:name:|[^ \\t#\\r\\n].*(?:\\r?\\n(?:[ \\t].*|-(?:[ \\t].*)?|#.*|))*?\\r?\\n\\1name:)))[\\s\\S]*)|(?=[\\s\\S]*^esphome:(?:[ \\t]*\\{(?:[^{}#\\r\\n]|\\{[^{}\\r\\n]*\\})*?(?<=[{,][ \\t]*)name:|.*(?:\\r?\\n[ \\t]*(?:#.*)?)*\\r?\\n([ \\t]+)(?:name:|[^ \\t#\\r\\n].*(?:\\r?\\n(?:[ \\t].*|-(?:[ \\t].*)?|#.*|))*?\\r?\\n\\2name:))))",
         "flags": "m",
         "exclude": [
           "(^|/)\\.esphome/",
@@ -33,7 +33,7 @@
     "title": "Over-the-air updates are authenticated",
     "rationale": "An open update port lets anyone on the network replace the firmware, and with it every safeguard inside it.",
     "level": "proposed",
-    "since": "0.7.0",
+    "since": "0.6.1",
     "ecosystems": [
       "esphome"
     ],
@@ -47,7 +47,7 @@
           ".yaml",
           ".yml"
         ],
-        "pattern": "^ota:[ \\t]*(?:(?=[\\[{])(?!\\[[ \\t]*\\])(?![^#\\r\\n]*[{,][ \\t]*(?:encryption:|password:(?![ \\t]*(?:\"\"|'')?[ \\t]*(?:[,}#]|$)))).*|(?:#.*)?)$(?!(?:\\r?\\n(?:[ \\t].*|-(?:[ \\t].*)?|#.*|))*?\\r?\\n(?:[ \\t]+(?:-[ \\t]+)?|-[ \\t]+|[ \\t-][^#\\r\\n]*[{,][ \\t]*)(?:encryption:|password:(?![ \\t]*(?:\"\"|'')?[ \\t]*(?:[,}#]|$))))(?:(?<=^(?=^esphome:.*(?:\\r?\\n[ \\t]*(?:#.*)?)*\\r?\\n([ \\t]+)(?:name:|[^ \\t#\\r\\n].*(?:\\r?\\n(?:[ \\t].*|-(?:[ \\t].*)?|#.*|))*?\\r?\\n\\1name:))[\\s\\S]*)|(?=[\\s\\S]*^esphome:.*(?:\\r?\\n[ \\t]*(?:#.*)?)*\\r?\\n([ \\t]+)(?:name:|[^ \\t#\\r\\n].*(?:\\r?\\n(?:[ \\t].*|-(?:[ \\t].*)?|#.*|))*?\\r?\\n\\2name:)))",
+        "pattern": "^ota:[ \\t]*(?:(?=[\\[{])(?!\\[[ \\t]*\\])(?![^#\\r\\n]*[{,][ \\t]*(?:encryption:|password:(?![ \\t]*(?:\"\"|'')?[ \\t]*(?:[,}#]|$)))).*|(?:#.*)?)$(?!(?:\\r?\\n(?:[ \\t].*|-(?:[ \\t].*)?|#.*|))*?\\r?\\n(?:[ \\t]+(?:-[ \\t]+)?|-[ \\t]+|[ \\t-][^#\\r\\n]*[{,][ \\t]*)(?:encryption:|password:(?![ \\t]*(?:\"\"|'')?[ \\t]*(?:[,}#]|$))))(?:(?<=^(?=^esphome:(?:[ \\t]*\\{(?:[^{}#\\r\\n]|\\{[^{}\\r\\n]*\\})*?(?<=[{,][ \\t]*)name:|.*(?:\\r?\\n[ \\t]*(?:#.*)?)*\\r?\\n([ \\t]+)(?:name:|[^ \\t#\\r\\n].*(?:\\r?\\n(?:[ \\t].*|-(?:[ \\t].*)?|#.*|))*?\\r?\\n\\1name:)))[\\s\\S]*)|(?=[\\s\\S]*^esphome:(?:[ \\t]*\\{(?:[^{}#\\r\\n]|\\{[^{}\\r\\n]*\\})*?(?<=[{,][ \\t]*)name:|.*(?:\\r?\\n[ \\t]*(?:#.*)?)*\\r?\\n([ \\t]+)(?:name:|[^ \\t#\\r\\n].*(?:\\r?\\n(?:[ \\t].*|-(?:[ \\t].*)?|#.*|))*?\\r?\\n\\2name:))))",
         "flags": "m",
         "exclude": [
           "(^|/)\\.esphome/",
@@ -62,7 +62,7 @@
     "title": "Keys and passwords come from secrets.yaml",
     "rationale": "A device file is shared, copied into forum posts and committed. A key in it is public from then on and has to be changed on every device that uses it.",
     "level": "proposed",
-    "since": "0.7.0",
+    "since": "0.6.1",
     "ecosystems": [
       "esphome"
     ],
@@ -76,7 +76,7 @@
           ".yaml",
           ".yml"
         ],
-        "pattern": "(?:^(?:[ \\t]+(?:-[ \\t]+)?|-[ \\t]+|[^#\\r\\n]*[{,][ \\t]*)password:(?![ \\t]*(?:!secret\\b|[\"']?[ \\t]*\\$\\{?\\w|[,}#]|$))|(?<=^[ \\t]+(?:-[ \\t]+)?encryption:[ \\t]*(?:#.*)?(?:\\r?\\n[ \\t]*(?:#.*)?)*\\r?\\n)[ \\t]+key:(?![ \\t]*(?:!secret\\b|[\"']?[ \\t]*\\$\\{?\\w|[,}#]|$))|^[^#\\r\\n]*\\bencryption:[ \\t]*\\{[ \\t]*key:(?![ \\t]*(?:!secret\\b|[\"']?[ \\t]*\\$\\{?\\w|[,}#]|$))|^[ \\t]+(?:-[ \\t]+)?key:[ \\t]*[\"']?[A-Za-z0-9+/]{43}=)(?:(?<=^(?:esphome|wifi|ota):[\\s\\S]*)|(?=[\\s\\S]*^(?:esphome|wifi|ota):))",
+        "pattern": "(?:^(?=[ \\t]+[\\w-]*(?:password|(?:api|encryption|noise|ota)_key):(?![ \\t]*(?:!secret\\b|[\"']?[ \\t]*\\$\\{?\\w|(?:\"\"|'')?[ \\t]*(?:#|$))))(?<=^substitutions:.*(?:\\r?\\n(?:[ \\t].*|#.*|))*\\r?\\n)|^(?:[ \\t]+(?:-[ \\t]+)?|-[ \\t]+|[^#\\r\\n]*[{,][ \\t]*)password:(?![ \\t]*(?:!secret\\b|[\"']?[ \\t]*\\$\\{?\\w|[,}#]|$))|(?<=^[ \\t]+(?:-[ \\t]+)?encryption:[ \\t]*(?:#.*)?(?:\\r?\\n[ \\t]*(?:#.*)?)*\\r?\\n)[ \\t]+key:(?![ \\t]*(?:!secret\\b|[\"']?[ \\t]*\\$\\{?\\w|[,}#]|$))|^[^#\\r\\n]*\\bencryption:[ \\t]*\\{[ \\t]*key:(?![ \\t]*(?:!secret\\b|[\"']?[ \\t]*\\$\\{?\\w|[,}#]|$))|^[ \\t]+(?:-[ \\t]+)?key:[ \\t]*[\"']?[A-Za-z0-9+/]{43}=)(?:(?<=^(?:esphome|wifi|ota):[\\s\\S]*)|(?=[\\s\\S]*^(?:esphome|wifi|ota):))",
         "flags": "m",
         "exclude": [
           "(^|/)\\.esphome/",
@@ -105,7 +105,7 @@
     "title": "The fallback hotspot has a password",
     "rationale": "When the Wi-Fi is gone the device opens its fallback hotspot. With captive_portal, that hotspot also accepts a firmware upload that does not ask for the OTA key, so the hotspot password is the only barrier.",
     "level": "proposed",
-    "since": "0.7.0",
+    "since": "0.6.1",
     "ecosystems": [
       "esphome"
     ],
@@ -134,7 +134,7 @@
     "title": "The ESPHome version is pinned",
     "rationale": "ESPHome releases every month and changes drivers and generated code. With a floating tag such as stable, the same configuration builds a different firmware next month, and nobody decided that.",
     "level": "proposed",
-    "since": "0.7.0",
+    "since": "0.6.1",
     "ecosystems": [
       "esphome"
     ],
@@ -156,7 +156,7 @@
           ".toml",
           ".lock"
         ],
-        "pattern": "esphome/esphome(?::\\d{4}\\.\\d+\\.\\d+|(?::[\\w.-]+)?@sha256:[0-9a-f]{64})|\\besphome==\\d{4}\\.\\d+\\.\\d+|name = \"esphome\"\\s+version = \"\\d|\\buses:[ \\t]*[\"\\']?esphome/build-action@.*(?:\\r?\\n(?![ \\t]*-[ \\t]).*)*?\\r?\\n[ \\t]+version:[ \\t]*[\"\\']?\\d{4}\\.\\d+\\.\\d+"
+        "pattern": "esphome/esphome(?::\\d{4}\\.\\d+\\.\\d+|(?::[\\w.-]+)?@sha256:[0-9a-f]{64})|\\besphome(?:\\[[\\w,. -]*\\])?==\\d{4}\\.\\d+\\.\\d+|name = \"esphome\"\\s+version = \"\\d|\\buses:[ \\t]*[\"\\']?esphome/build-action@.*(?:\\r?\\n(?![ \\t]*-[ \\t]).*)*?\\r?\\n[ \\t]+version:[ \\t]*[\"\\']?\\d{4}\\.\\d+\\.\\d+"
       },
       {
         "type": "repo-not-contains",
@@ -175,7 +175,7 @@
           ".toml",
           ".lock"
         ],
-        "pattern": "esphome/esphome:(?:latest|stable|beta|dev)\\b(?!@sha256:)|ghcr\\.io/esphome/esphome(?![\\w:@-])|(?:\\b(?:docker|podman)[ \\t]+(?:run|pull|create)\\b(?:[^\\r\\n#;|&]|\\\\\\r?\\n)*?[ \\t][\"\\']?|\\bimage:[ \\t]*[\"\\']?|^FROM[ \\t]+(?:--\\S+[ \\t]+)?|IMAGE=[\"\\']?)(?:docker\\.io/)?esphome/esphome(?![\\w:@/-])|\\b(?:pip[3x]?|uv[ \\t]+(?:pip|tool))[ \\t]+install\\b(?:[^\\r\\n#;|&]|\\\\\\r?\\n)*?[ \\t][\"\\']?esphome(?![\\w./@-]|[ \\t]*==)|^[ \\t]*(?:-[ \\t]+)?uses:[ \\t]*[\"\\']?esphome/build-action@.*$(?!(?:\\r?\\n(?![ \\t]*-[ \\t]).*)*?\\r?\\n[ \\t]+version:[ \\t]*[\"\\']?(?:\\d{4}\\.\\d+\\.\\d+|\\$\\{\\{))",
+        "pattern": "esphome/esphome:(?:latest|stable|beta|dev)\\b(?!@sha256:)|ghcr\\.io/esphome/esphome(?![\\w:@-])|(?:\\b(?:docker|podman)[ \\t]+(?:run|pull|create)\\b(?:[^\\r\\n#;|&]|\\\\\\r?\\n)*?[ \\t][\"\\']?|\\bimage:[ \\t]*[\"\\']?|^FROM[ \\t]+(?:--\\S+[ \\t]+)?|IMAGE=[\"\\']?)(?:docker\\.io/)?esphome/esphome(?![\\w:@/-])|\\b(?:pip[3x]?|uv[ \\t]+(?:pip|tool))[ \\t]+install\\b(?:[^\\r\\n#;|&]|\\\\\\r?\\n)*?[ \\t][\"\\']?esphome(?![\\w./@-]|(?:\\[[\\w,. -]*\\])?[ \\t]*==)|^[ \\t]*(?:-[ \\t]+)?uses:[ \\t]*[\"\\']?esphome/build-action@.*$(?!(?:\\r?\\n(?![ \\t]*-[ \\t]).*)*?\\r?\\n[ \\t]+version:[ \\t]*[\"\\']?(?:\\d{4}\\.\\d+\\.\\d+|\\$\\{\\{))",
         "exclude": [
           "(^|/)\\.esphome/"
         ],
@@ -189,7 +189,7 @@
     "title": "External components and packages are pinned to a commit",
     "rationale": "External components and remote packages are code that runs in your firmware. A branch or tag can move, so the next build can contain something nobody reviewed.",
     "level": "proposed",
-    "since": "0.7.0",
+    "since": "0.6.1",
     "ecosystems": [
       "esphome"
     ],
@@ -219,7 +219,7 @@
           ".yaml",
           ".yml"
         ],
-        "pattern": "^[^#\\r\\n]*github://(?!\\S*@[0-9a-f]{40}\\b)\\S",
+        "pattern": "^(?![^#\\r\\n]*\\bpackage_import_url:)[^#\\r\\n]*github://(?!\\S*@[0-9a-f]{40}\\b)\\S",
         "flags": "m",
         "exclude": [
           "(^|/)\\.esphome/",
@@ -234,7 +234,7 @@
     "title": "The firmware is built by a script or pipeline",
     "rationale": "A build that lives in someone's shell history or in a dashboard cannot be repeated or checked. A script builds the same firmware for a person, an agent and CI.",
     "level": "proposed",
-    "since": "0.7.0",
+    "since": "0.6.1",
     "ecosystems": [
       "esphome"
     ],
@@ -250,7 +250,7 @@
           ".yml",
           ".yaml"
         ],
-        "pattern": "esphome(?:[^\\\\\\r\\n]|\\\\(?:\\r?\\n)?)*\\bcompile\\b|esphome/build-action|^([ \\t]+)image:.*\\besphome/esphome\\b.*(?:\\r?\\n(?:\\1.*|[ \\t]*(?:#.*)?))*?\\r?\\n\\1command:(?:.*\\r?\\n[ \\t]*-)*.*\\bcompile\\b",
+        "pattern": "^[^#\\r\\n]*esphome(?:(?:[^\\\\#\\r\\n]|\\\\(?:\\r?\\n)?)*\\bcompile\\b|/build-action)|^([ \\t]+)command:(?:.*\\r?\\n[ \\t]*-)*.*\\bcompile\\b.*(?:\\r?\\n(?:\\1.*|[ \\t]*(?:#.*)?))*?\\r?\\n\\1image:.*\\besphome/esphome\\b|^([ \\t]+)image:.*\\besphome/esphome\\b.*(?:\\r?\\n(?:\\2.*|[ \\t]*(?:#.*)?))*?\\r?\\n\\2command:(?:.*\\r?\\n[ \\t]*-)*.*\\bcompile\\b",
         "flags": "im"
       }
     ],
@@ -261,7 +261,7 @@
     "title": "A safeguard in the firmware cannot go missing unnoticed",
     "rationale": "Safeguards such as a read-only filter often hang on one line of YAML or one linker option. In the project behind this rule, dropping that option still built a firmware without errors, only without the safeguard.",
     "level": "proposed",
-    "since": "0.7.0",
+    "since": "0.6.1",
     "ecosystems": [
       "esphome"
     ],

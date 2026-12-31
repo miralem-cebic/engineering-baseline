@@ -56,8 +56,9 @@ A checker cannot know what your firmware must never do, so this rule is manual. 
 - `ESPH-002` passes when one entry of the `ota:` block has a password or encryption. `platform: web_server` has neither
   option: if you use it, set `web_server: auth:` and check it in review.
 - `ESPH-003` finds a literal `password:`, an encryption `key:` and any `key:` that looks like one, in files that have an
-  `esphome:`, `wifi:` or `ota:` block, not every secret. It sees that `.gitignore` lists `secrets.yaml`, not whether the
-  file was committed before.
+  `esphome:`, `wifi:` or `ota:` block, not every secret. Under `substitutions:` it reads settings on their own line, and
+  finds a literal when the name ends in `password`, `api_key`, `encryption_key`, `noise_key` or `ota_key`. It sees that
+  `.gitignore` lists `secrets.yaml`, not whether the file was committed before.
 - Settings written inline (`ap: {ssid: x}`) are read when they are on one line and start at the block itself; a hotspot
   inside an inline `wifi: {...}` is not found.
 - `ESPH-006` finds a `ref:` that is no commit and `github://` without a commit. It does not find a git source without

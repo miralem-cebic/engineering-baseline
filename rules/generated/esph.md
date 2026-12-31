@@ -4,7 +4,7 @@
 
 ## ESPH-001 The native API is encrypted
 
-**Level:** proposed · **Applies to:** ecosystems: esphome · **Since:** 0.7.0
+**Level:** proposed · **Applies to:** ecosystems: esphome · **Since:** 0.6.1
 
 The native API reads every sensor and operates every control of the device. Without a key, anyone on the network can do the same.
 
@@ -14,7 +14,7 @@ The native API reads every sensor and operates every control of the device. With
 
 ## ESPH-002 Over-the-air updates are authenticated
 
-**Level:** proposed · **Applies to:** ecosystems: esphome · **Since:** 0.7.0
+**Level:** proposed · **Applies to:** ecosystems: esphome · **Since:** 0.6.1
 
 An open update port lets anyone on the network replace the firmware, and with it every safeguard inside it.
 
@@ -24,7 +24,7 @@ An open update port lets anyone on the network replace the firmware, and with it
 
 ## ESPH-003 Keys and passwords come from secrets.yaml
 
-**Level:** proposed · **Applies to:** ecosystems: esphome · **Since:** 0.7.0
+**Level:** proposed · **Applies to:** ecosystems: esphome · **Since:** 0.6.1
 
 A device file is shared, copied into forum posts and committed. A key in it is public from then on and has to be changed on every device that uses it.
 
@@ -34,7 +34,7 @@ A device file is shared, copied into forum posts and committed. A key in it is p
 
 ## ESPH-004 The fallback hotspot has a password
 
-**Level:** proposed · **Applies to:** ecosystems: esphome · **Since:** 0.7.0
+**Level:** proposed · **Applies to:** ecosystems: esphome · **Since:** 0.6.1
 
 When the Wi-Fi is gone the device opens its fallback hotspot. With captive_portal, that hotspot also accepts a firmware upload that does not ask for the OTA key, so the hotspot password is the only barrier.
 
@@ -44,7 +44,7 @@ When the Wi-Fi is gone the device opens its fallback hotspot. With captive_porta
 
 ## ESPH-005 The ESPHome version is pinned
 
-**Level:** proposed · **Applies to:** ecosystems: esphome · **Since:** 0.7.0
+**Level:** proposed · **Applies to:** ecosystems: esphome · **Since:** 0.6.1
 
 ESPHome releases every month and changes drivers and generated code. With a floating tag such as stable, the same configuration builds a different firmware next month, and nobody decided that.
 
@@ -54,7 +54,7 @@ ESPHome releases every month and changes drivers and generated code. With a floa
 
 ## ESPH-006 External components and packages are pinned to a commit
 
-**Level:** proposed · **Applies to:** ecosystems: esphome · **Since:** 0.7.0
+**Level:** proposed · **Applies to:** ecosystems: esphome · **Since:** 0.6.1
 
 External components and remote packages are code that runs in your firmware. A branch or tag can move, so the next build can contain something nobody reviewed.
 
@@ -64,7 +64,7 @@ External components and remote packages are code that runs in your firmware. A b
 
 ## ESPH-007 The firmware is built by a script or pipeline
 
-**Level:** proposed · **Applies to:** ecosystems: esphome · **Since:** 0.7.0
+**Level:** proposed · **Applies to:** ecosystems: esphome · **Since:** 0.6.1
 
 A build that lives in someone's shell history or in a dashboard cannot be repeated or checked. A script builds the same firmware for a person, an agent and CI.
 
@@ -74,7 +74,7 @@ A build that lives in someone's shell history or in a dashboard cannot be repeat
 
 ## ESPH-008 A safeguard in the firmware cannot go missing unnoticed
 
-**Level:** proposed · **Applies to:** ecosystems: esphome · **Since:** 0.7.0
+**Level:** proposed · **Applies to:** ecosystems: esphome · **Since:** 0.6.1
 
 Safeguards such as a read-only filter often hang on one line of YAML or one linker option. In the project behind this rule, dropping that option still built a firmware without errors, only without the safeguard.
 
